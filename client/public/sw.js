@@ -4,11 +4,13 @@ const PRECACHE_ASSETS = [
   '/',
   '/index.html',
   '/manifest.json',
+  '/manifest-v3.json',
+  '/admin-manifest-v3.json',
   '/admin-manifest.json',
   '/version.json',
-  '/favicon-v2.svg',
-  '/icons/icon-192-v2.png',
-  '/icons/icon-512-v2.png',
+  '/favicon-v3.svg',
+  '/icons/icon-192-v3.png',
+  '/icons/icon-512-v3.png',
   '/sounds/bgm-game.mp3',
   '/sounds/bgm-lobby%20and%20home.mp3'
 ];
@@ -144,8 +146,8 @@ self.addEventListener('push', (event) => {
   const pushId = data.pushId || data.id || null;
   const options = {
     body: data.body || 'Open Bingo to play now!',
-    icon: data.icon || '/icons/icon-192-v2.png',
-    badge: '/favicon-v2.svg',
+    icon: data.icon || '/icons/icon-192-v3.png',
+    badge: '/favicon-v3.svg',
     data: {
       url: data.url || '/',
       pushId: pushId
