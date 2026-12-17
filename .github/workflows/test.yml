@@ -1,0 +1,55 @@
+name: Tests
+
+# Runs on every push and pull request, and is called by deploy.yml so a deploy only happens when
+# the tests pass. Client unit tests use node:test; server tests boot the real server on
+# 127.0.0.1 with a temporary data folder (no database) and talk to it over socket.io.
+
+on:
+  push:
+    branches-ignore: [main] # main runs these through deploy.yml
+  pull_request:
+  workflow_call:
+  workflow_dispatch:
+
+concurrency:
+  group: tests-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [20, 22]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+          cache-dependency-path: |
+            client/package-lock.json
+            server/package-lock.json
+
+      - name: Install server
+        working-directory: server
+        run: npm ci --no-audit --no-fund
+
+      - name: Install client
+        working-directory: client
+        run: npm ci --no-audit --no-fund
+
+      - name: Build client
+        working-directory: client
+        run: npm run build
+
+      - name: Client unit tests
+        working-directory: client
+        run: npm test
+
+      - name: Server tests
+        working-directory: server
+        run: npm test

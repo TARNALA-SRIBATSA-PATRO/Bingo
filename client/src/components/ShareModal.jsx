@@ -3,10 +3,14 @@ import { copyToClipboard } from '../utils/shareUtils';
 import { CopyIcon, CheckIcon, ShareIcon } from './Icons';
 import './ShareModal.css';
 import useModalA11y from '../hooks/useModalA11y';
+import useBackClosable from '../hooks/useBackClosable';
+import { useT } from '../i18n';
 
 export default function ShareModal({ data, onClose }) {
   const panelRef = useRef(null);
+  const t = useT();
   useModalA11y(panelRef, onClose, Boolean(data));
+  useBackClosable(Boolean(data), onClose);
   const [copiedLink, setCopiedLink] = useState(false);
   const [copiedCode, setCopiedCode] = useState(false);
 
@@ -30,7 +34,7 @@ export default function ShareModal({ data, onClose }) {
   };
 
   const whatsappUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(
-    shareText || `Join my bingo room, code ${roomId}: ${shareUrl}`
+    shareText || t('share.joinText', { code: roomId, url: shareUrl })
   )}`;
 
   return (
@@ -39,9 +43,9 @@ export default function ShareModal({ data, onClose }) {
         <div className="share-modal-header">
           <div className="share-modal-title">
             <ShareIcon size={20} />
-            <h3>Share Game</h3>
+            <h3>{t('share.title')}</h3>
           </div>
-          <button className="share-close-btn" onClick={onClose} type="button" aria-label="Close">
+          <button className="share-close-btn" onClick={onClose} type="button" aria-label={t('common.close')}>
             <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <line x1="18" y1="6" x2="6" y2="18" />
               <line x1="6" y1="6" x2="18" y2="18" />
@@ -49,14 +53,12 @@ export default function ShareModal({ data, onClose }) {
           </button>
         </div>
 
-        <p className="share-modal-subtitle">
-          Invite friends to join this round using the room code or link below:
-        </p>
+        <p className="share-modal-subtitle">{t('share.subtitle')}</p>
 
         {/* Room Code Box */}
         <div className="share-item-card">
           <div className="share-item-meta">
-            <span className="share-item-label">Room Code</span>
+            <span className="share-item-label">{t('share.roomCode')}</span>
             <span className="share-code-value">{roomId}</span>
           </div>
           <button 
@@ -65,14 +67,14 @@ export default function ShareModal({ data, onClose }) {
             type="button"
           >
             {copiedCode ? <CheckIcon size={14} /> : <CopyIcon size={14} />}
-            <span>{copiedCode ? 'Copied' : 'Copy'}</span>
+            <span>{copiedCode ? t('common.copied') : t('common.copy')}</span>
           </button>
         </div>
 
         {/* Game Link Box */}
         <div className="share-item-card">
           <div className="share-item-meta">
-            <span className="share-item-label">Direct Invite Link</span>
+            <span className="share-item-label">{t('share.inviteLink')}</span>
             <input 
               className="share-link-input" 
               readOnly 
@@ -86,7 +88,7 @@ export default function ShareModal({ data, onClose }) {
             type="button"
           >
             {copiedLink ? <CheckIcon size={14} /> : <CopyIcon size={14} />}
-            <span>{copiedLink ? 'Copied' : 'Copy'}</span>
+            <span>{copiedLink ? t('common.copied') : t('common.copy')}</span>
           </button>
         </div>
 
@@ -98,10 +100,10 @@ export default function ShareModal({ data, onClose }) {
             rel="noopener noreferrer" 
             className="btn btn-whatsapp"
           >
-            Share on WhatsApp
+            {t('share.whatsapp')}
           </a>
           <button className="btn btn-ghost" onClick={onClose} type="button">
-            Done
+            {t('share.done')}
           </button>
         </div>
       </div>

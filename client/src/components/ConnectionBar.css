@@ -1,0 +1,47 @@
+/* Connection line on the room screens (ConnectionBar.jsx). In the page flow under the header, so it
+   pushes the content down a little instead of covering the round bar or the card. */
+.conn-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  padding: 5px 12px;
+  padding-left: calc(12px + var(--safe-left));
+  padding-right: calc(12px + var(--safe-right));
+  background: var(--bad-soft);
+  border-bottom: 1px solid var(--line-strong);
+  color: var(--ink);
+  font-size: 0.85rem;
+  line-height: 1.3;
+  flex-shrink: 0;
+  animation: conn-bar-in var(--t) var(--ease);
+}
+.conn-bar-dot { display: inline-flex; color: var(--bad); flex-shrink: 0; animation: conn-bar-pulse 1.4s ease-in-out infinite; }
+.conn-bar-text { flex: 1; min-width: 0; }
+.conn-bar-text strong { color: var(--bad); font-weight: 600; }
+.conn-bar-btn { flex-shrink: 0; min-height: 30px; }
+.conn-bar.is-back { background: var(--ok-soft); justify-content: center; }
+.conn-bar.is-back svg { color: var(--ok); flex-shrink: 0; }
+.conn-bar.is-back .conn-bar-text { flex: 0 1 auto; font-weight: 600; }
+
+@keyframes conn-bar-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes conn-bar-pulse { 50% { opacity: 0.45; } }
+@media (prefers-reduced-motion: reduce) {
+  .conn-bar, .conn-bar-dot { animation: none; }
+}
+
+/* Landscape phones size the card from the screen height (GamePage.css); while the line shows, the
+   card gives up its height too, so nothing runs off the bottom or under the round bar. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .conn-bar { min-height: 30px; padding-top: 3px; padding-bottom: 3px; }
+  html.screen-fixed .game-page.has-conn-bar .board-wrap,
+  html.screen-fixed .game-page.has-conn-bar .no-card {
+    width: calc(100vh / var(--zoom, 1) - 94px - var(--safe-top) - var(--safe-bottom));
+    width: calc(100dvh / var(--zoom, 1) - 94px - var(--safe-top) - var(--safe-bottom));
+  }
+  html.screen-fixed .game-page.has-conn-bar.has-round-bar .board-wrap,
+  html.screen-fixed .game-page.has-conn-bar.has-round-bar .no-card {
+    width: calc(100vh / var(--zoom, 1) - 142px - var(--safe-top) - var(--safe-bottom));
+    width: calc(100dvh / var(--zoom, 1) - 142px - var(--safe-top) - var(--safe-bottom));
+  }
+}

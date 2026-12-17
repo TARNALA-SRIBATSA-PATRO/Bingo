@@ -1,0 +1,29 @@
+/* Home screen streak chip (components/StreakChip.jsx). */
+.streak-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface-2);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background var(--t-fast) var(--ease);
+}
+.streak-chip svg { color: var(--brass); flex-shrink: 0; }
+.streak-chip:hover { background: var(--surface-3); }
+.streak-chip:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+.streak-chip.today { border-color: color-mix(in srgb, var(--brass) 55%, var(--line-strong)); }
+.streak-chip-note { color: var(--ink-3); font-weight: 500; }
+
+/* Landscape phones: a little smaller so the column still fits. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .streak-chip { min-height: 26px; font-size: 0.78rem; }
+}

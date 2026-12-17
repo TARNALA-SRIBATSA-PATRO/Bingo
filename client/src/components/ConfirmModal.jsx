@@ -3,18 +3,20 @@ import React from 'react';
 import { LogOutIcon } from './Icons';
 import './ConfirmModal.css';
 import useModalA11y from '../hooks/useModalA11y';
+import { useT } from '../i18n';
 
 export default function ConfirmModal({
   isOpen,
-  title = 'Are you sure?',
+  title,
   message = '',
-  confirmText = 'Leave',
-  cancelText = 'Cancel',
+  confirmText,
+  cancelText,
   confirmVariant = 'danger',
   onConfirm,
   onCancel
 }) {
   const panelRef = useRef(null);
+  const t = useT();
   useModalA11y(panelRef, onCancel, isOpen);
   if (!isOpen) return null;
 
@@ -25,7 +27,7 @@ export default function ConfirmModal({
           <LogOutIcon size={24} className="confirm-icon-svg" />
         </div>
         
-        <h3 className="confirm-modal-title">{title}</h3>
+        <h3 className="confirm-modal-title">{title || t('confirm.title')}</h3>
         {message && <p className="confirm-modal-message">{message}</p>}
 
         <div className="confirm-modal-actions">
@@ -34,14 +36,14 @@ export default function ConfirmModal({
             className={`btn ${confirmVariant === 'danger' ? 'btn-danger' : 'btn-primary'} confirm-btn-action`}
             onClick={onConfirm}
           >
-            {confirmText}
+            {confirmText || t('confirm.leave')}
           </button>
           <button 
             type="button" 
             className="btn btn-ghost confirm-btn-cancel"
             onClick={onCancel}
           >
-            {cancelText}
+            {cancelText || t('common.cancel')}
           </button>
         </div>
       </div>

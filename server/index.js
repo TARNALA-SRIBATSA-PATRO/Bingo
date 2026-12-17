@@ -56,6 +56,26 @@ import {
   verifyAdminToken,
   ADMIN_PATH
 } from './adminAuth.js';
+import { registerSupport } from './support.js';
+import { registerAnnouncements } from './announcements.js';
+import { registerSeasonalEvents } from './seasonalEvents.js';
+import { registerModeration, maskAbuse, isChatMuted, isRemovedFrom, REMOVED_MESSAGE, removalKind } from './moderation.js';
+import {
+  registerRoomExtras, accessOf, normalizeAccess, chatAllowed, noteRosterSeat, noteRosterLeave, KICKED_MESSAGE
+} from './roomExtras.js';
+import { registerFriends, noteSeat, notifyTurn } from './friends.js';
+import { registerLeaderboard, recordRound as recordLeaderboardRound } from './leaderboard.js';
+import {
+  normalizeSettings, settingsOf, hasWon, goalText, patternHits, freshRoundStats, noteCall, computeAwards
+} from './gameModes.js';
+import {
+  registerSpectators, emitWatchView, emitWatchClosed, stopWatching, watchRoomName, watcherCount
+} from './spectators.js';
+import { registerMatchmaking, dequeue } from './matchmaking.js';
+import { recordClientError, registerClientErrors, clientErrorAllowed } from './clientErrors.js';
+import { trustProxyHops, requestIp } from './clientIp.js';
+import { normalizeName } from './names.js';
+import { registerVoice } from './voice.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -109,6 +129,10 @@ const VERSION_PAYLOAD = JSON.stringify({
 
 const app = express();
 app.disable('x-powered-by');
+// req.ip is the right-most address not added by our own proxies (Render puts one in front), so a
+// client cannot pick its own address by sending an X-Forwarded-For header.
+// Sockets use the same rule (clientIp.js), so both sides agree on the client's address.
+app.set('trust proxy', trustProxyHops());
 
 // Enforce strict security headers (Anti-sniffing, Anti-clickjacking, HSTS, Referrer Policy)
 app.use((req, res, next) => {
@@ -117,7 +141,7 @@ app.use((req, res, next) => {
   res.setHeader('X-XSS-Protection', '1; mode=block');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains; preload');
-  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=()');
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(self), geolocation=(), payment=()');
   next();
 });
 
@@ -139,6 +163,15 @@ app.get(['/version.json', '/api/version'], (req, res) => {
   res.send(VERSION_PAYLOAD);
 });
 
+// Plain HTML content pages for search engines (client/public/*.html), served at clean URLs so the
+// SPA fallback below never answers for them.
+for (const page of ['bingo-rules', 'play-bingo-online-with-friends']) {
+  app.get([`/${page}`, `/${page}/`], (req, res, next) => {
+    res.setHeader('Cache-Control', 'no-cache');
+    res.sendFile(path.join(__dirname, `../client/dist/${page}.html`), err => { if (err) next(); });
+  });
+}
+
 // Static assets with aggressive caching for hashed files and zero-cache for critical files
 app.use(express.static(path.join(__dirname, '../client/dist'), {
   maxAge: '1y',
@@ -148,7 +181,7 @@ app.use(express.static(path.join(__dirname, '../client/dist'), {
       filePath.endsWith('sw.js') ||
       filePath.endsWith('version.json') ||
       filePath.endsWith('manifest.json') ||
-      filePath.endsWith('index.html')
+      filePath.endsWith('.html')
     ) {
       res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
       res.setHeader('Pragma', 'no-cache');
@@ -230,6 +263,12 @@ const MAX_LEFT_PLAYERS = 10;
 const SEAT_TIMEOUT_MS = 60 * 1000;          // away between rounds
 const AWAY_LIMIT_MS = 10 * 60 * 1000;       // away during a round
 const TURN_SKIP_MS = 20 * 1000;             // an away player's turn passes after this
+// When everyone else in a running round is away, the one player still there wins after this long.
+// Long enough that a network blip does not end the round; an explicit leave ends it at once.
+const FORFEIT_MS = Number(process.env.BINGO_FORFEIT_MS) > 0 ? Number(process.env.BINGO_FORFEIT_MS) : 90 * 1000;
+// After a restart every restored seat starts out away at the same moment; the first player back
+// must not win against slower reconnects, so no forfeit lands sooner than this after a restore.
+const RESTORE_FORFEIT_GRACE_MS = Number(process.env.BINGO_RESTORE_GRACE_MS) > 0 ? Number(process.env.BINGO_RESTORE_GRACE_MS) : 120 * 1000;
 const HOST_AWAY_START_MS = 20 * 1000;       // after this long without the host, a ready player may start the next round
 const SNAPSHOT_MAX_AGE_MS = 30 * 60 * 1000; // restored on boot only if saved within this
 const SNAPSHOT_DEBOUNCE_MS = 1000;
@@ -286,6 +325,26 @@ function serializePlayer(p) {
   };
 }
 
+// Award tracking for the round in progress (gameModes.js), bounded for the snapshot: a first line
+// with a few names and per-caller line counts for at most a handful of seats.
+function compactRoundStats(stats) {
+  if (!stats || typeof stats !== 'object') return null;
+  const fl = stats.firstLine;
+  const firstLine = fl && Array.isArray(fl.ids) && fl.ids.length
+    ? {
+        ids: fl.ids.slice(0, 8).map(id => String(id).slice(0, 40)),
+        names: (Array.isArray(fl.names) ? fl.names : []).slice(0, 8).map(n => String(n).slice(0, 24)),
+        call: Number(fl.call) || 0
+      }
+    : null;
+  const callerLines = Object.create(null);
+  const entries = stats.callerLines && typeof stats.callerLines === 'object' ? Object.entries(stats.callerLines) : [];
+  for (const [id, n] of entries.slice(0, 16)) {
+    if (Number.isFinite(n) && n > 0) callerLines[String(id).slice(0, 40)] = Math.min(Math.floor(n), 1000);
+  }
+  return { firstLine, callerLines };
+}
+
 function serializeRoom(room) {
   const players = {};
   for (const [id, p] of Object.entries(room.players)) players[id] = serializePlayer(p);
@@ -306,6 +365,9 @@ function serializeRoom(room) {
     roundPlayerCount: room.roundPlayerCount || 0,
     matchStartTime: room.matchStartTime || null,
     lastActivity: room.lastActivity || Date.now(),
+    settings: settingsOf(room),
+    access: accessOf(room), // roomExtras.js: private/public, chat on/off
+    roundStats: compactRoundStats(room.roundStats),
     savedAt: Date.now()
   };
 }
@@ -357,8 +419,12 @@ function restoreRooms(snapshot) {
         currentGameIndex: saved.currentGameIndex || 1,
         roundPlayerCount: saved.roundPlayerCount || 0,
         matchStartTime: saved.matchStartTime || null,
+        settings: normalizeSettings(saved.settings), // Classic for snapshots from before game modes
+        access: normalizeAccess(saved.access), // private with chat on for older snapshots
+        roundStats: compactRoundStats(saved.roundStats) || freshRoundStats(), // awards survive a restart
         createdAt: saved.createdAt || now,
         lastActivity: now,
+        restoredAt: now,
         deletionTimer: null,
         turnTimer: null,
         turnDeadline: null,
@@ -427,11 +493,17 @@ function flushRoomsNow() {
 // ---------------------------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------------------------
+const DEVICE_ID_RE = /^[A-Za-z0-9_-]{16,64}$/;
+const cleanDeviceId = (v) => (typeof v === 'string' && DEVICE_ID_RE.test(v) ? v : null);
+
 function makePlayer(name, { id, token, wins = 0, socketId = null } = {}) {
   return {
     id: id || newId(6),
     token: token || newId(18),
     name,
+    // The install the seat was taken from (set in attachSocket, never broadcast); keeps a player
+    // the admin removed out of the room (moderation.js).
+    deviceId: null,
     socketId,
     board: [],
     markedCells: new Set(),
@@ -477,14 +549,33 @@ function cleanupRoom(roomId, reason = 'empty') {
 
   if (room.deletionTimer) clearTimeout(room.deletionTimer);
   if (room.turnTimer) clearTimeout(room.turnTimer);
+  if (room.forfeitTimer) clearTimeout(room.forfeitTimer);
   room.deletionTimer = null;
   room.turnTimer = null;
+  room.forfeitTimer = null;
 
   for (const player of Object.values(room.players || {})) {
     if (player.seatTimer) clearTimeout(player.seatTimer);
     player.seatTimer = null;
   }
 
+  emitWatchClosed(io, room);
+  // Sockets still in the room's channels (seats, watchers) leave them and forget the room, so a
+  // later room with the same code never reaches them and their next action is not misrouted.
+  try {
+    const adapterRooms = io.sockets.adapter.rooms;
+    for (const channel of [roomId, watchRoomName(roomId)]) {
+      for (const sid of adapterRooms.get(channel) || []) {
+        const s = io.sockets.sockets.get(sid);
+        if (!s) continue;
+        if (s.data.roomId === roomId) { s.data.roomId = null; s.data.playerId = null; }
+        if (s.data.watching === roomId) s.data.watching = null;
+      }
+    }
+    io.in([roomId, watchRoomName(roomId)]).socketsLeave([roomId, watchRoomName(roomId)]);
+  } catch (err) {
+    console.warn('[room] Could not clear sockets of a closed room:', err.message);
+  }
   delete rooms[roomId];
   scheduleSnapshot();
 }
@@ -524,7 +615,7 @@ function rememberLeftPlayer(room, player) {
   for (const [key, p] of Object.entries(room.leftPlayers)) {
     if (p.name.toLowerCase() === lower) delete room.leftPlayers[key];
   }
-  room.leftPlayers[player.id] = { id: player.id, token: player.token, name: player.name, wins: player.wins || 0 };
+  room.leftPlayers[player.id] = { id: player.id, token: player.token, name: player.name, wins: player.wins || 0, leftAt: Date.now() };
   const keys = Object.keys(room.leftPlayers);
   while (keys.length > MAX_LEFT_PLAYERS) delete room.leftPlayers[keys.shift()];
 }
@@ -573,6 +664,10 @@ function broadcastRoom(room) {
     connected: p.connected !== false,
     awaySince: p.connected === false ? (p.awaySince || null) : null,
     seatExpiresAt: p.connected === false ? (p.seatExpiresAt || null) : null,
+    // Pattern mode: how many of the pattern's cells are marked (a count only; the card stays hidden).
+    patternHits: settingsOf(room).mode === 'pattern' && Array.isArray(p.board) && p.board.length === 5
+      ? patternHits(p.board, p.markedCells || new Set(), settingsOf(room).pattern)
+      : null,
     _rawBoard: p.board || []
   }));
 
@@ -581,7 +676,12 @@ function broadcastRoom(room) {
     version: room.version || 0,
     creatorId: room.creatorId,
     status: room.status,
-    leftPlayers: room.leftPlayers || {},
+    // Players who left keep their name and wins on the scoreboard. Their seat token stays on the
+    // server: anyone holding it could take the seat back.
+    leftPlayers: Object.fromEntries(Object.entries(room.leftPlayers || {}).map(([key, p]) => [
+      key,
+      { id: p.id, name: p.name, wins: p.wins || 0, leftAt: p.leftAt || null }
+    ])),
     currentTurnIndex: room.currentTurnIndex,
     calledNumbers: room.calledNumbers || [],
     calledHistory: room.calledHistory || [],
@@ -589,7 +689,18 @@ function broadcastRoom(room) {
     gameHistory: room.gameHistory || [],
     currentGameIndex: room.currentGameIndex,
     turnDeadline: room.turnDeadline || null,
+    // Length of the running turn clock, so the turn ring can show how much of it is left.
+    turnTotalMs: room.turnDeadline ? (room.turnTotalMs || null) : null,
     turnSkippedFor: room.turnSkippedFor || null,
+    // Speed mode: the number the server called for a player whose time ran out ({ id, name, number }).
+    turnAutoFor: room.turnAutoFor || null,
+    // When everyone else in the round is away: the time the one player left wins the round.
+    forfeitAt: room.forfeitAt || null,
+    // Game mode (gameModes.js) and how many people are watching (spectators.js).
+    settings: settingsOf(room),
+    // Room options (roomExtras.js): { visibility: 'private' | 'public', chat }.
+    access: accessOf(room),
+    watchers: watcherCount(room),
     // Server clock, so clients can measure how long the host has been away without trusting their own.
     serverNow: Date.now()
   };
@@ -608,10 +719,12 @@ function broadcastRoom(room) {
       wins: bp.wins,
       connected: bp.connected,
       awaySince: bp.awaySince,
-      seatExpiresAt: bp.seatExpiresAt
+      seatExpiresAt: bp.seatExpiresAt,
+      patternHits: bp.patternHits
     }));
     targetSocket.emit('room:update', { ...baseData, players });
   }
+  emitWatchView(io, room);
 }
 
 function checkBingo(board, markedSet) {
@@ -701,23 +814,60 @@ function armSeatTimer(room, player) {
 
 // When the player whose turn it is has dropped out, the turn passes after TURN_SKIP_MS so the table
 // is not blocked, as long as someone is there to play.
+//
+// Speed mode (settings.turnSeconds) puts every turn on that clock: when it runs out for a player who
+// is here, the server calls a random open number for them (applyCall with auto). Unrelated events
+// (a chat, someone else reconnecting) do not restart a Speed turn clock.
 function armTurnTimer(room) {
+  const speedMs = settingsOf(room).turnSeconds ? settingsOf(room).turnSeconds * 1000 : 0;
+  const cur0 = room.status === 'playing' && room.turnOrder.length ? currentTurnPlayer(room) : null;
+  const turnKey = cur0 ? `${room.currentGameIndex}|${room.calledNumbers.length}|${room.currentTurnIndex}|${cur0.id}|${cur0.connected !== false}` : null;
+  if (speedMs && room.turnTimer && turnKey && room.turnKey === turnKey) {
+    armForfeitTimer(room);
+    return;
+  }
   if (room.turnTimer) clearTimeout(room.turnTimer);
   room.turnTimer = null;
   room.turnDeadline = null;
+  room.turnTotalMs = null;
+  room.turnKey = null;
+  armForfeitTimer(room);
+  notifyTurn(room); // friends.js: "It's your turn" push when the player's app is hidden or away
   if (room.status !== 'playing' || room.turnOrder.length === 0) return;
   const current = currentTurnPlayer(room);
-  if (!current || current.connected !== false) return;
+  if (!current) return;
+  if (current.connected !== false && !speedMs) return;
   if (connectedPlayers(room).length === 0) return;
 
-  room.turnDeadline = Date.now() + TURN_SKIP_MS;
+  const waitMs = speedMs || TURN_SKIP_MS;
+  room.turnDeadline = Date.now() + waitMs;
+  room.turnTotalMs = waitMs;
+  room.turnKey = turnKey;
   room.turnTimer = setTimeout(() => {
     room.turnTimer = null;
     room.turnDeadline = null;
+    room.turnKey = null;
     const cur = rooms[room.id];
     if (!cur || cur.status !== 'playing' || cur.turnOrder.length === 0) return;
     const p = currentTurnPlayer(cur);
-    if (!p || p.connected !== false) return;
+    if (!p) return;
+    if (p.connected !== false) {
+      // Speed mode: time ran out for a player who is here; a random open number is called for them.
+      if (!speedMs) return;
+      const open = [];
+      for (let n = 1; n <= 25; n++) if (!cur.calledNumbers.includes(n)) open.push(n);
+      if (!open.length) return;
+      const number = open[Math.floor(Math.random() * open.length)];
+      cur.turnAutoFor = { id: p.id, name: p.name, number };
+      logEvent('info', 'turn-auto-called', `${p.name} ran out of time in ${cur.id}; ${number} was called for them`, {
+        roomId: cur.id,
+        playerName: p.name,
+        round: cur.currentGameIndex
+      });
+      applyCall(cur, p, number, { auto: true });
+      cur.turnAutoFor = null;
+      return;
+    }
     cur.currentTurnIndex = (cur.currentTurnIndex + 1) % cur.turnOrder.length;
     cur.turnSkippedFor = { id: p.id, name: p.name };
     logEvent('info', 'turn-skipped', `${p.name}'s turn in ${cur.id} was skipped (away)`, {
@@ -729,16 +879,75 @@ function armTurnTimer(room) {
     armTurnTimer(cur);
     broadcastRoom(cur);
     cur.turnSkippedFor = null;
-  }, TURN_SKIP_MS);
+  }, waitMs);
 }
 
-function finishRound(room, winners, draw) {
+// The players still in the running round (in the turn order and still seated).
+function roundPlayers(room) {
+  return (room.turnOrder || []).map(id => room.players[id]).filter(Boolean);
+}
+
+// A round where every other player is away is won by the one player still there, once the last of
+// the others has been away for FORFEIT_MS. Someone coming back cancels it. Re-armed with the turn
+// clock, so every connection change and every leave passes through here.
+function armForfeitTimer(room) {
+  if (room.forfeitTimer) clearTimeout(room.forfeitTimer);
+  room.forfeitTimer = null;
+  room.forfeitAt = null;
+  if (room.status !== 'playing') return;
+  const inRound = roundPlayers(room);
+  const here = inRound.filter(p => p.connected !== false);
+  if (inRound.length < 2 || here.length !== 1) return;
+  const away = inRound.filter(p => p.connected === false);
+  const lastAway = Math.max(...away.map(p => p.awaySince || Date.now()));
+  room.forfeitAt = Math.max(
+    lastAway + FORFEIT_MS,
+    room.restoredAt ? room.restoredAt + RESTORE_FORFEIT_GRACE_MS : 0
+  );
+  room.forfeitTimer = setTimeout(() => {
+    room.forfeitTimer = null;
+    room.forfeitAt = null;
+    const cur = rooms[room.id];
+    if (cur !== room || cur.status !== 'playing') return;
+    const players = roundPlayers(cur);
+    const stillHere = players.filter(p => p.connected !== false);
+    if (players.length < 2 || stillHere.length !== 1) return;
+    const gone = players.filter(p => p.connected === false);
+    logEvent('info', 'round-forfeit', `${stillHere[0].name} won round ${cur.currentGameIndex} in ${cur.id}: ${gone.map(p => p.name).join(', ')} away`, {
+      roomId: cur.id,
+      round: cur.currentGameIndex,
+      playerName: stillHere[0].name
+    });
+    finishRound(cur, [stillHere[0]], false, { reason: 'opponent-left', leftNames: gone.map(p => p.name) });
+  }, Math.max(0, room.forfeitAt - Date.now()));
+}
+
+// How a round ended, sent with game:over and kept in the round history:
+//   'bingo'         one player completed five lines
+//   'draw'          two or more completed five lines on the same call (draw: true, no wins given)
+//   'opponent-left' everyone else in the round left, or was away past FORFEIT_MS (leftNames says who)
+//   'abandoned'     nobody in the round is left; no winner
+function finishRound(room, winners, draw, { reason, leftNames } = {}) {
+  draw = Boolean(draw);
+  reason = reason || (draw ? 'draw' : 'bingo');
+  // Who left during this round, unless the caller already named them.
+  leftNames = Array.isArray(leftNames) && leftNames.length ? leftNames : (room.roundLeavers || []);
+  room.roundLeavers = [];
   room.status = 'finished';
   if (!draw) winners.forEach(w => { w.wins = (w.wins || 0) + 1; });
+  // gameModes.js: what the round was played for ("three lines") and 1-3 small awards.
+  const goal = goalText(settingsOf(room));
+  let awards = [];
+  try { awards = computeAwards(room, winners, roundPlayers(room)); } catch (err) { console.warn('[room] Awards skipped:', err.message); }
   room.gameHistory.push({
     gameIndex: room.currentGameIndex,
     winners: winners.map(w => ({ name: w.name, id: w.id })),
-    ...(draw ? { draw: true } : {})
+    ...(draw ? { draw: true, tied: winners.map(w => ({ name: w.name, id: w.id })) } : {}),
+    reason,
+    ...(reason === 'opponent-left' ? { leftNames } : {}),
+    mode: settingsOf(room).mode,
+    goal,
+    awards
   });
   // Cap game history to 20 to prevent unbounded memory growth
   if (room.gameHistory.length > 20) room.gameHistory.shift();
@@ -780,6 +989,8 @@ function finishRound(room, winners, draw) {
   } catch (err) {
     console.warn('[admin] Round stats skipped:', err.message);
   }
+  // Weekly friends leaderboard and the invite reward (leaderboard.js); never throws.
+  recordLeaderboardRound(room, winners, draw, reason);
 
   armTurnTimer(room);
   // The round held every seat; from here on an away seat is held for the between-round time,
@@ -790,10 +1001,17 @@ function finishRound(room, winners, draw) {
 
   markChanged(room);
   broadcastRoom(room);
-  io.to(room.id).emit('game:over', {
+  io.to(room.id).to(watchRoomName(room.id)).emit('game:over', {
     roomId: room.id,
+    // On a draw, winners lists the tied players (kept for older clients) and tied repeats them;
+    // nobody's wins go up. Show "draw" whenever draw is true, never "X won".
     winners: winners.map(w => ({ name: w.name, id: w.id, wins: w.wins })),
     draw,
+    tied: draw ? winners.map(w => ({ name: w.name, id: w.id })) : [],
+    reason,
+    leftNames,
+    goal,
+    awards,
     gameHistory: room.gameHistory
   });
 }
@@ -809,6 +1027,7 @@ function startNextRound(room, triggeredBy = 'host', byPlayer = null) {
   room.status = 'filling';
   room.calledNumbers = [];
   room.calledHistory = [];
+  room.roundStats = freshRoundStats();
   room.currentTurnIndex = 0;
   room.turnOrder = [];
   room.roundPlayerCount = 0;
@@ -833,7 +1052,7 @@ function startNextRound(room, triggeredBy = 'host', byPlayer = null) {
 
   markChanged(room);
   armTurnTimer(room);
-  io.to(room.id).emit('game:replaying', { roomId: room.id, gameIndex: room.currentGameIndex });
+  io.to(room.id).to(watchRoomName(room.id)).emit('game:replaying', { roomId: room.id, gameIndex: room.currentGameIndex });
   broadcastRoom(room);
   return true;
 }
@@ -854,11 +1073,17 @@ function hostAwayMs(room) {
   return Date.now() - (host.awaySince || Date.now());
 }
 
-// A round with one player left in it ends in their favour.
+// A round with one player left in it ends in their favour. Only seats that are in this round's turn
+// order count: someone sitting the round out does not keep it going. A seat that is merely away is
+// still in the round; armForfeitTimer settles that case after FORFEIT_MS.
 function checkSinglePlayerWin(room) {
-  if (room.status !== 'playing' || Object.keys(room.players).length !== 1) return;
-  const lastPlayer = Object.values(room.players)[0];
-  finishRound(room, [lastPlayer], false);
+  if (room.status !== 'playing') return;
+  const inRound = roundPlayers(room);
+  if (inRound.length === 1) {
+    finishRound(room, [inRound[0]], false, { reason: 'opponent-left' });
+  } else if (inRound.length === 0) {
+    finishRound(room, [], false, { reason: 'abandoned' });
+  }
 }
 
 function touchRoomActivity(room, savedBy = null) {
@@ -936,7 +1161,12 @@ function removeSeat(room, playerId, reason = 'left') {
     reason,
     status: room.status
   });
+  // A player who leaves a running round is named in its result ("X won, Y left").
+  if (room.status === 'playing' && room.turnOrder.includes(playerId)) {
+    room.roundLeavers = [...(room.roundLeavers || []), player.name];
+  }
   rememberLeftPlayer(room, player);
+  noteRosterLeave(room, player);
   delete room.players[playerId];
   removeFromTurnOrder(room, playerId);
 
@@ -949,23 +1179,34 @@ function removeSeat(room, playerId, reason = 'left') {
   if (Object.keys(room.players).length === 1) touchRoomActivity(room);
 
   markChanged(room);
+  io.to(room.id).emit('player:left', { roomId: room.id, name: player.name, reason });
+  // With one player left in the round it ends now in their favour; with two or more it goes on
+  // without the leaver (they are out of the turn order and no longer counted for ready checks).
   checkSinglePlayerWin(room);
   armTurnTimer(room);
   broadcastRoom(room);
-  io.to(room.id).emit('player:left', { roomId: room.id, name: player.name });
   startIfAllReady(room);
   return true;
 }
 
 function attachSocket(socket, room, player) {
+  // A seat taken any other way ends a quick-match search (matchmaking.js); no-op when not queued,
+  // including quick match's own seating, which takes the group off the queue first.
+  dequeue(socket.id);
   player.socketId = socket.id;
   player.connected = true;
   player.awaySince = null;
   armSeatTimer(room, player);
+  // A watcher who takes a seat stops watching (spectators.js).
+  const watched = stopWatching(socket, rooms);
+  if (watched && watched !== room) broadcastRoom(watched);
   socket.join(room.id);
   socket.data.roomId = room.id;
   socket.data.playerId = player.id;
   socket.data.name = player.name;
+  player.deviceId = socket.data.deviceId || socket.data.joinDeviceId || player.deviceId || null;
+  noteSeat(socket, room, player);
+  noteRosterSeat(room, player); // roomExtras.js: who to invite to a rematch
 }
 
 function seatReply(room, player) {
@@ -999,9 +1240,14 @@ function seatReturningPlayer(socket, room, { player, wasLeft, fresh }, cb) {
 }
 
 // A socket belongs to one room at a time. Before it creates or joins another, its current seat is
-// given up exactly as if it had pressed Leave.
-function leaveRoom(socket) {
+// given up exactly as if it had pressed Leave. `keep` names a room this call must never leave: the
+// one the socket is about to join, so opening your own invite link cannot empty and close it.
+//
+// A host who leaves hands the room to the next connected player (removeSeat picks them); the room
+// only closes when its last seat goes.
+function leaveRoom(socket, { keep = null } = {}) {
   const { roomId, playerId } = socket.data;
+  if (keep && roomId === keep) return;
   const room = roomId && rooms[roomId];
   socket.data.roomId = null;
   socket.data.playerId = null;
@@ -1012,15 +1258,150 @@ function leaveRoom(socket) {
   // A seat that moved to another connection is not this socket's to give up.
   if (!player || player.socketId !== socket.id) return;
 
-  if (room.creatorId === playerId && Object.keys(room.players).length > 1) {
-    // The others are told; the leaver already knows.
-    socket.to(roomId).emit('room:destroyed', { roomId, message: 'The host closed the room.' });
-    cleanupRoom(roomId, 'creator-left');
+  removeSeat(room, playerId, 'left');
+}
+
+// A room code no live room uses.
+function freshRoomId() {
+  let roomId = generateRoomId().toUpperCase();
+  let attempts = 0;
+  while (rooms[roomId] && attempts < 20) {
+    roomId = generateRoomId().toUpperCase();
+    attempts++;
+  }
+  return roomId;
+}
+
+// A new room in setup with `creator` as host; more players are added by the caller.
+function newRoomRecord(roomId, creator) {
+  return {
+    id: roomId,
+    version: 0,
+    creatorId: creator.id,
+    players: { [creator.id]: creator },
+    status: 'filling',
+    currentTurnIndex: 0,
+    calledNumbers: [],
+    calledHistory: [], // [{number, calledById}]
+    turnOrder: [],
+    gameHistory: [],
+    leftPlayers: {},
+    currentGameIndex: 1,
+    roundPlayerCount: 0,
+    matchStartTime: null,
+    createdAt: Date.now(),
+    lastActivity: Date.now(),
+    deletionTimer: null,
+    turnTimer: null,
+    turnDeadline: null,
+    turnSkippedFor: null
+  };
+}
+
+// A number is called: by the player whose turn it is (game:callNumber), or by the server for them
+// when a Speed turn runs out (auto). Marks every card, finishes the round when someone meets the
+// room's goal (gameModes.js hasWon; Classic: five lines), otherwise passes the turn.
+function applyCall(room, player, number, { auto = false } = {}) {
+  room.calledNumbers.push(number);
+  room.calledHistory.push({ number, calledById: player.id });
+  const settings = settingsOf(room);
+
+  // Mark number for all players and check bingo
+  const winners = [];
+  const gains = [];
+  for (const p of Object.values(room.players)) {
+    if (!Array.isArray(p.board) || p.board.length !== 5) continue;
+    const flat = p.board.flat();
+    if (flat.includes(number)) {
+      p.markedCells.add(number);
+    }
+
+    const before = p.bingoLines.size;
+    const newLines = checkBingo(p.board, p.markedCells);
+    newLines.forEach(l => p.bingoLines.add(l));
+    gains.push({ player: p, gained: p.bingoLines.size - before });
+
+    if (hasWon(p, settings)) {
+      winners.push(p);
+    }
+  }
+  try { noteCall(room, player, gains, room.calledNumbers.length); } catch {}
+
+  if (winners.length > 0) {
+    // Two or more players reaching the goal on the same call is a draw: no wins awarded
+    finishRound(room, winners, winners.length > 1);
     return;
   }
 
-  removeSeat(room, playerId, 'left');
+  // Next turn
+  room.currentTurnIndex = (room.currentTurnIndex + 1) % room.turnOrder.length;
+  markChanged(room);
+  armTurnTimer(room);
+  broadcastRoom(room);
+  io.to(room.id).to(watchRoomName(room.id)).emit('game:numberCalled', {
+    roomId: room.id,
+    number,
+    calledBy: player.name,
+    nextTurn: room.turnOrder[room.currentTurnIndex],
+    ...(auto ? { auto: true } : {})
+  });
 }
+
+// Quick match (matchmaking.js): seat a group of waiting players in one new room, the first as host.
+// Returns [{ socket, reply }] with the same reply a room:join gets, plus the seated name.
+// A new room with this socket as host, in the given game mode (roomExtras.js rematch). The same
+// steps as room:create after its checks.
+function openRoomFor(socket, name, settings) {
+  name = normalizeName(name);
+  if (!name) return { error: 'Enter a name first.' };
+  leaveRoom(socket);
+  const roomId = freshRoomId();
+  const player = makePlayer(name, { socketId: socket.id });
+  const room = newRoomRecord(roomId, player);
+  room.settings = normalizeSettings(settings);
+  rooms[roomId] = room;
+  attachSocket(socket, room, player);
+  markChanged(room);
+  recordMultiplayerRoomCreated();
+  incrementFunnel('roomsCreated');
+  logEvent('info', 'room-created', `${name} made rematch room ${roomId}`, { roomId, playerName: name, rematch: true });
+  return { room, player };
+}
+
+function createMatchRoom(entries) {
+  const roomId = freshRoomId();
+  let room = null;
+  const seats = [];
+  for (const { socket, name } of entries) {
+    leaveRoom(socket);
+    const player = makePlayer(name, { socketId: socket.id });
+    if (!room) {
+      room = newRoomRecord(roomId, player);
+      room.quickMatch = true;
+      rooms[roomId] = room;
+    } else {
+      room.players[player.id] = player;
+    }
+    attachSocket(socket, room, player);
+    seats.push({ socket, reply: { ...seatReply(room, player), name } });
+  }
+  markChanged(room);
+  touchRoomActivity(room);
+  // matchmaking.js sends match:found right after this returns; the first room:update follows it,
+  // so the client already knows the room is its own when the frame arrives (GameContext).
+  setImmediate(() => { if (rooms[roomId] === room) broadcastRoom(room); });
+  recordMultiplayerRoomCreated();
+  incrementFunnel('roomsCreated');
+  logEvent('info', 'room-created', `Quick match room ${roomId} for ${entries.map(e => e.name).join(', ')}`, { roomId, quickMatch: true });
+  return seats;
+}
+
+// Room chat limits. Reactions are a fixed set of emoji; the client shows the same list.
+const CHAT_MAX_LENGTH = 140;
+const CHAT_WINDOW_MS = 5000;
+const CHAT_MAX_PER_WINDOW = 5;
+// Emoji are allowed in chat only. Lengths count characters (code points), not UTF-16 units.
+const CHAT_REACTIONS = new Set(['👍', '😂', '😮', '🔥', '👏', '😢']);
 
 // ---------------------------------------------------------------------------------------------
 // Socket handlers
@@ -1051,41 +1432,16 @@ io.on('connection', (socket) => {
   };
 
   // Create room
-  on('room:create', ({ name }, cb) => {
-    name = String(name || '').trim();
+  on('room:create', ({ name, settings, deviceId }, cb) => {
+    name = normalizeName(name); // names.js: no control characters, 20 characters, masked
     if (!name) return cb(rejected('room:create', null, 'Enter a name first.'));
+    if (cleanDeviceId(deviceId)) socket.data.joinDeviceId = deviceId;
     leaveRoom(socket);
 
-    let roomId = generateRoomId().toUpperCase();
-    let attempts = 0;
-    while (rooms[roomId] && attempts < 20) {
-      roomId = generateRoomId().toUpperCase();
-      attempts++;
-    }
-
+    const roomId = freshRoomId();
     const player = makePlayer(name, { socketId: socket.id });
-    const room = {
-      id: roomId,
-      version: 0,
-      creatorId: player.id,
-      players: { [player.id]: player },
-      status: 'filling',
-      currentTurnIndex: 0,
-      calledNumbers: [],
-      calledHistory: [], // [{number, calledById}]
-      turnOrder: [],
-      gameHistory: [],
-      leftPlayers: {},
-      currentGameIndex: 1,
-      roundPlayerCount: 0,
-      matchStartTime: null,
-      createdAt: Date.now(),
-      lastActivity: Date.now(),
-      deletionTimer: null,
-      turnTimer: null,
-      turnDeadline: null,
-      turnSkippedFor: null
-    };
+    const room = newRoomRecord(roomId, player);
+    room.settings = normalizeSettings(settings); // gameModes.js; missing or unknown is Classic
     rooms[roomId] = room;
     attachSocket(socket, room, player);
     markChanged(room);
@@ -1098,45 +1454,85 @@ io.on('connection', (socket) => {
   });
 
   // Join room
-  on('room:join', ({ name, roomId }, cb) => {
-    name = String(name || '').trim();
+  on('room:join', ({ name, roomId, deviceId }, cb) => {
+    name = normalizeName(name); // names.js: no control characters, 20 characters, masked
     roomId = String(roomId || '').trim().toUpperCase();
     if (!name) return cb(rejected('room:join', null, 'Enter a name first.'));
     const room = rooms[roomId];
     if (!room) return cb(rejected('room:join', null, 'Room not found'));
     const lower = name.toLowerCase();
+    if (cleanDeviceId(deviceId)) socket.data.joinDeviceId = deviceId;
+    // Removed by the admin (moderation.js): not under this name, nor from this install.
+    if (isRemovedFrom(room, { name, deviceId: socket.data.deviceId || socket.data.joinDeviceId })) {
+      // Kicked by the host (roomExtras.js) or removed by the admin: one list, the reason picks the message.
+      const kicked = removalKind(room, { name, deviceId: socket.data.deviceId || socket.data.joinDeviceId }) === 'host';
+      return cb({ ...rejected('room:join', room, kicked ? KICKED_MESSAGE : REMOVED_MESSAGE), removed: true, kicked });
+    }
+
+    // This connection already has a seat here (the host opening their own invite link, a double
+    // tap): that seat is the answer. Nothing is given up, so the room cannot empty and close.
+    const own = socket.data.roomId === roomId ? room.players[socket.data.playerId] : null;
+    if (own && own.socketId === socket.id) {
+      touchRoomActivity(room);
+      cb(seatReply(room, own));
+      broadcastRoom(room);
+      return;
+    }
 
     const seated = Object.values(room.players).find(p => p.name.toLowerCase() === lower);
     if (seated) {
       if (seated.connected !== false) return cb(rejected('room:join', room, 'Name already taken in this room'));
       if (room.status === 'playing') {
-        return cb(rejected('room:join', room, 'A player with that name is in the round and may come back. Pick another name or wait for the round to end.'));
+        return cb(rejected('room:join', room, 'A player with that name is in this round and may come back. Pick another name, or wait for the round to end.'));
       }
-      // Between rounds an abandoned seat with this name goes, and the newcomer takes a fresh one
-      // with those wins.
-      removeSeat(room, seated.id, 'kicked');
-      if (!rooms[roomId]) return cb(rejected('room:join', null, 'Room not found'));
+      // Between rounds or during setup, the away seat with this name is taken over: same wins, new
+      // credentials (the old device's token stops working). It is replaced in place rather than
+      // removed, so a room whose only seat is that away player is not closed. A name alone proves
+      // nothing, so the host role does not come with it: it passes to another player who is here,
+      // and only goes to the newcomer when nobody else is connected.
+      leaveRoom(socket, { keep: roomId });
+      if (seated.seatTimer) clearTimeout(seated.seatTimer);
+      seated.seatTimer = null;
+      const player = makePlayer(seated.name, { wins: seated.wins, socketId: socket.id });
+      delete room.players[seated.id];
+      removeFromTurnOrder(room, seated.id);
+      room.players[player.id] = player;
+      if (room.creatorId === seated.id) {
+        const otherHere = connectedPlayers(room).find(p => p.id !== player.id);
+        room.creatorId = otherHere ? otherHere.id : player.id;
+      }
+      attachSocket(socket, room, player);
+      markChanged(room);
+      touchRoomActivity(room);
+      incrementFunnel('roomsJoined');
+      logEvent('info', 'room-joined', `${name} took back their away seat in ${roomId}`, { roomId, playerName: name, returning: true });
+      cb(seatReply(room, player));
+      broadcastRoom(room);
+      startIfAllReady(room);
+      return;
     }
 
+    if (room.status === 'playing') {
+      // canWatch: the client offers to watch the round instead (spectators.js room:watch).
+      return cb({ ...rejected('room:join', room, 'A round is in progress in that room. You can watch it and join once it ends.'), canWatch: true });
+    }
+    if (Object.keys(room.players).length >= MAX_PLAYERS) {
+      return cb(rejected('room:join', room, `Room is full (max ${MAX_PLAYERS} players)`));
+    }
+
+    // Someone who left this room earlier gets their wins back under the same name, during setup or
+    // between rounds.
     const left = Object.values(room.leftPlayers || {}).find(p => p.name.toLowerCase() === lower);
     if (left) {
-      if (socket.data.roomId !== roomId) leaveRoom(socket);
+      leaveRoom(socket, { keep: roomId });
       incrementFunnel('roomsJoined');
       logEvent('info', 'room-joined', `${name} joined ${roomId} again`, { roomId, playerName: name, returning: true });
       return seatReturningPlayer(socket, room, { player: left, wasLeft: true, fresh: true }, cb);
     }
 
-    if (room.status === 'playing') {
-      return cb(rejected('room:join', room, 'A round is in progress in that room. You can join once it ends and the host starts the next one.'));
-    }
-    if (room.status === 'finished') {
-      return cb(rejected('room:join', room, 'That room is between rounds. You can join once the host starts the next one.'));
-    }
-    if (Object.keys(room.players).length >= MAX_PLAYERS) {
-      return cb(rejected('room:join', room, 'Room is full (max 4 players)'));
-    }
-
-    leaveRoom(socket);
+    // A newcomer may take a seat during setup ('filling') or between rounds ('finished'); between
+    // rounds they wait for the next round like everyone else.
+    leaveRoom(socket, { keep: roomId });
     const player = makePlayer(name, { socketId: socket.id });
     room.players[player.id] = player;
     attachSocket(socket, room, player);
@@ -1173,7 +1569,12 @@ io.on('connection', (socket) => {
       return cb(rejected('room:rejoin', room, 'Player not found in room', false));
     }
 
-    if (socket.data.roomId && socket.data.roomId !== roomId) leaveRoom(socket);
+    // A seat that was given up comes back only if there is still room at the table.
+    if (seat.wasLeft && Object.keys(room.players).length >= MAX_PLAYERS) {
+      return cb(rejected('room:rejoin', room, `Room is full (max ${MAX_PLAYERS} players)`));
+    }
+
+    leaveRoom(socket, { keep: roomId });
     logEvent('info', 'rejoin-ok', `${seat.player.name} rejoined ${roomId}${seat.wasLeft ? ' (seat restored)' : ''}`, {
       roomId,
       playerName: seat.player.name,
@@ -1251,6 +1652,7 @@ io.on('connection', (socket) => {
     room.currentTurnIndex = 0;
     room.calledNumbers = [];
     room.calledHistory = [];
+    room.roundStats = freshRoundStats(); // gameModes.js awards
     room.matchStartTime = Date.now();
     room.roundPlayerCount = playerIds.length;
     incrementFunnel('roundsStarted');
@@ -1265,7 +1667,7 @@ io.on('connection', (socket) => {
     armTurnTimer(room);
     cb({ success: true });
     broadcastRoom(room);
-    io.to(room.id).emit('game:started', { roomId: room.id, currentTurn: room.turnOrder[0] });
+    io.to(room.id).to(watchRoomName(room.id)).emit('game:started', { roomId: room.id, currentTurn: room.turnOrder[0] });
   });
 
   // Call a number (current turn player)
@@ -1290,45 +1692,7 @@ io.on('connection', (socket) => {
     const turnPlayer = currentTurnPlayer(room);
     if (!turnPlayer || turnPlayer.id !== player.id) return cb(rejected('game:callNumber', room, 'Not your turn'));
 
-    room.calledNumbers.push(number);
-    room.calledHistory.push({ number, calledById: player.id });
-
-    // Mark number for all players and check bingo
-    const winners = [];
-    for (const p of Object.values(room.players)) {
-      if (!Array.isArray(p.board) || p.board.length !== 5) continue;
-      const flat = p.board.flat();
-      if (flat.includes(number)) {
-        p.markedCells.add(number);
-      }
-
-      const newLines = checkBingo(p.board, p.markedCells);
-      newLines.forEach(l => p.bingoLines.add(l));
-
-      // B-I-N-G-O: 5 lines = win
-      if (p.bingoLines.size >= 5) {
-        winners.push(p);
-      }
-    }
-
-    if (winners.length > 0) {
-      // Two or more players completing five lines on the same call is a draw: no wins awarded
-      finishRound(room, winners, winners.length > 1);
-      return cb({ success: true });
-    }
-
-    // Next turn
-    room.currentTurnIndex = (room.currentTurnIndex + 1) % room.turnOrder.length;
-    markChanged(room);
-    armTurnTimer(room);
-    broadcastRoom(room);
-    io.to(room.id).emit('game:numberCalled', {
-      roomId: room.id,
-      number,
-      calledBy: player.name,
-      nextTurn: room.turnOrder[room.currentTurnIndex]
-    });
-
+    applyCall(room, player, number);
     cb({ success: true });
   });
 
@@ -1386,12 +1750,35 @@ io.on('connection', (socket) => {
     startIfAllReady(room);
   });
 
+  // Game mode (gameModes.js): the host may change it while cards are being filled.
+  on('room:settings', ({ settings }, cb) => {
+    const { room, player } = mySeat();
+    if (!room) return cb(rejected('room:settings', null, 'Room not found'));
+    if (!player || room.creatorId !== player.id) return cb(rejected('room:settings', room, 'Only the host can change the game mode.'));
+    if (room.status !== 'filling') return cb(rejected('room:settings', room, 'The game mode can only change before the round starts.'));
+    room.settings = normalizeSettings(settings);
+    touchRoomActivity(room);
+    markChanged(room);
+    cb({ success: true, settings: room.settings });
+    broadcastRoom(room);
+  });
+
+  // Watching a running round (spectators.js).
+  registerSpectators(io, socket, { rooms, roomsReady, onChange: broadcastRoom });
+
+  // Room options, open rooms list, kick before a round, rematch (roomExtras.js).
+  registerRoomExtras(io, socket, {
+    rooms, roomsReady, mySeat, removeSeat, broadcastRoom, markChanged, touchRoomActivity,
+    openRoomFor, seatReply, maxPlayers: MAX_PLAYERS, rejected
+  });
+
   // Transfer Creator
   on('room:transferCreator', ({ targetId }, cb) => {
     const { room, player } = mySeat();
     if (!room) return cb(rejected('room:transferCreator', null, 'Room not found'));
     if (!player || room.creatorId !== player.id) return cb(rejected('room:transferCreator', room, 'Only creator can transfer privilege'));
-    const target = room.players[targetId];
+    // Own seats only: "constructor" and friends are not players.
+    const target = typeof targetId === 'string' && Object.hasOwn(room.players, targetId) ? room.players[targetId] : null;
     if (!target) return cb(rejected('room:transferCreator', room, 'Target player not found'));
     if (target.connected === false) return cb(rejected('room:transferCreator', room, `${target.name} is not connected right now.`));
     if (room.creatorId === targetId) return cb({ success: true });
@@ -1403,8 +1790,74 @@ io.on('connection', (socket) => {
     broadcastRoom(room);
   });
 
+  // Room chat: a short text, a preset phrase or a reaction chip. Sent to everyone in the room, or
+  // with `to` set to a seat id, only to that player and the sender. Every refusal answers with a
+  // reason.
+  on('chat:send', ({ kind, text, to }, cb) => {
+    const { room, player, elsewhere } = mySeat();
+    if (!room) return cb({ success: false, error: 'Room not found' });
+    if (elsewhere) return cb({ success: false, error: 'Your seat is open in another tab.' });
+    if (!player) return cb({ success: false, error: 'Player not found' });
+
+    kind = kind === 'reaction' ? 'reaction' : 'text';
+    const clean = String(text || '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim();
+    if (!clean) return cb({ success: false, error: 'Type a message first.' });
+    if (kind === 'reaction' && !CHAT_REACTIONS.has(clean)) return cb({ success: false, error: 'Unknown reaction.' });
+    if (Array.from(clean).length > CHAT_MAX_LENGTH) return cb({ success: false, error: `Keep messages to ${CHAT_MAX_LENGTH} characters.` });
+    if (isChatMuted(room, player)) return cb({ success: false, error: 'The admin muted your chat in this room.' });
+    // The host's chat switch (roomExtras.js) covers reactions too.
+    if (!chatAllowed(room)) return cb({ success: false, error: 'The host turned chat off in this room.', chatOff: true });
+    const shown = kind === 'text' ? maskAbuse(clean).text : clean; // see moderation.js
+
+    let recipient = null;
+    if (to !== undefined && to !== null && to !== '' && to !== 'all') {
+      recipient = typeof to === 'string' && Object.prototype.hasOwnProperty.call(room.players, to) ? room.players[to] : null;
+      if (!recipient) return cb({ success: false, error: 'That player is not in this room.' });
+      if (recipient.id === player.id) return cb({ success: false, error: 'Pick another player.' });
+      if (recipient.isBot) return cb({ success: false, error: 'The bot cannot read messages.' });
+      if (recipient.connected === false || !recipient.socketId) return cb({ success: false, error: `${recipient.name} is away right now.` });
+    }
+
+    // Messages and reactions share one limit per seat.
+    const now = Date.now();
+    const recent = (player.chatTimes || []).filter(t => now - t < CHAT_WINDOW_MS);
+    if (recent.length >= CHAT_MAX_PER_WINDOW) {
+      player.chatTimes = recent;
+      return cb({ success: false, error: 'Slow down a little before the next message.' });
+    }
+    recent.push(now);
+    player.chatTimes = recent;
+
+    touchRoomActivity(room);
+    const message = {
+      id: newId(6),
+      roomId: room.id,
+      fromId: player.id,
+      fromName: player.name,
+      kind,
+      text: shown,
+      to: recipient ? recipient.id : null,
+      toName: recipient ? recipient.name : null,
+      at: now
+    };
+
+    if (recipient) {
+      socket.emit('chat:message', message);
+      const target = io.sockets.sockets.get(recipient.socketId);
+      if (target) target.emit('chat:message', message);
+    } else {
+      // Public messages and reactions also reach watchers (read-only); private ones never do.
+      io.to(room.id).to(watchRoomName(room.id)).emit('chat:message', message);
+    }
+    cb({ success: true, id: message.id });
+  });
+
   // Leave room explicitly
-  on('room:leave', (_, cb) => {
+  on('room:leave', (payload, cb) => {
+    // { roomId } (optional): give up the seat only if it is in that room. The client uses it to
+    // hand back a quick-match seat it did not want without touching a seat taken since.
+    const only = typeof payload?.roomId === 'string' ? payload.roomId.trim().toUpperCase() : null;
+    if (only && socket.data.roomId !== only) return cb({ success: true, left: false });
     leaveRoom(socket);
     cb({ success: true });
   });
@@ -1502,6 +1955,8 @@ app.post('/api/analytics/event', (req, res) => {
     incrementFunnel('lobbyOpens');
   } else if (event === 'client_error') {
     // Browser-side crashes reported by the client; kept short and capped by the client itself.
+    // The server caps each address too (30 per 10 min); extra reports are dropped quietly.
+    if (!clientErrorAllowed(requestIp(req))) return res.json({ success: true, dropped: true });
     const b = req.body || {};
     logEvent('error', 'client-error', String(b.message || 'Client error').slice(0, 200), {
       kind: String(b.kind || '').slice(0, 40),
@@ -1510,6 +1965,7 @@ app.post('/api/analytics/event', (req, res) => {
       stack: String(b.stack || '').slice(0, 600),
       ua: String(b.ua || '').slice(0, 160)
     });
+    recordClientError(b); // grouped report for the admin dashboard, see clientErrors.js
   }
   res.json({ success: true });
 });
@@ -1545,6 +2001,29 @@ app.post('/api/analytics/sync-offline', (req, res) => {
   const syncedCount = syncOfflineEvents(events);
   res.json({ success: true, syncedCount });
 });
+
+// Player support inbox (POST /api/support, /api/admin/support*), see support.js
+registerSupport(app, io);
+// Grouped client errors for the admin dashboard (GET /api/admin/client-errors), see clientErrors.js
+registerClientErrors(app, { requireAdminAuth });
+// Admin banner (GET /api/announcement, /api/admin/announcement) and chat moderation (mute/remove).
+registerAnnouncements(app, io);
+registerSeasonalEvents(app, io);
+registerModeration(app, io, {
+  getRoom: (id) => rooms[id],
+  removeSeat: (room, playerId) => removeSeat(room, playerId, 'removed')
+});
+
+// Friends, presence, invites and turn pushes, see friends.js
+registerFriends(app, io, { getRoom: (id) => rooms[id] || null, ready: roomsReady });
+
+// Push-to-talk voice: signaling relay between seats of one room and presence, see voice.js
+registerVoice(app, io, { getRoom: (id) => rooms[id] || null });
+// Weekly friends leaderboard and the invite reward (leaderboard:week, progress:sync), see leaderboard.js
+registerLeaderboard(io, { ready: roomsReady });
+
+// Quick match queue (match:find / match:cancel / match:found), see matchmaking.js
+registerMatchmaking(io, { createMatchRoom, ready: roomsReady, logEvent });
 
 // Web Push APIs
 app.get('/api/push/vapid-public-key', (req, res) => {

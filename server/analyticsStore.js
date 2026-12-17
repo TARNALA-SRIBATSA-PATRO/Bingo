@@ -31,7 +31,8 @@ export { generateSmartNotificationCampaign, getContextualMatrix, formatTimeIST, 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const DATA_DIR = path.join(__dirname, 'data');
+// BINGO_DATA_DIR keeps test and scratch runs away from server/data.
+const DATA_DIR = process.env.BINGO_DATA_DIR ? path.resolve(process.env.BINGO_DATA_DIR) : path.join(__dirname, 'data');
 const DATA_FILE = path.join(DATA_DIR, 'analytics.json');
 
 // Permanent stable VAPID keys (can be overridden via environment variables)
@@ -86,6 +87,18 @@ const defaultState = {
   adminEvents: [], // last 200 admin log events (see adminEvents.js)
   funnelDaily: {}, // { 'YYYY-MM-DD' (IST): { roomsCreated, roomsJoined, cardsSubmitted, roundsStarted, roundsFinished, replays, botGamesStarted, lobbyOpens } }
   roundStats: [] // last 500 multiplayer rounds: { at, roomId, round, playerCount, calls, durationMs, draw, winnerName, loserMaxLines, avgTurnMs }
+};
+
+// Extra keys owned by other modules (support.js): database key -> memoryStore field. They are
+// persisted like everything else (disk cache always, PostgreSQL when configured).
+const EXTRA_DB_KEYS = {
+  support_messages: 'supportMessages',
+  admin_push_subscriptions: 'adminPushSubscriptions',
+  friends_data: 'friendsData', // friends.js: friend profiles, requests, device push subscriptions
+  announcement: 'announcement', // announcements.js: the current admin banner
+  client_errors: 'clientErrors', // clientErrors.js: grouped browser errors for the admin dashboard
+  leaderboard_data: 'leaderboardData', // leaderboard.js: weekly wins (this and last week), invite rewards
+  seasonal_events: 'seasonalEvents' // seasonalEvents.js: festival event plans, on/off switch, Gemini call count
 };
 
 let memoryStore = { ...defaultState };
@@ -184,6 +197,9 @@ async function loadStore() {
         if (Array.isArray(dbRows.admin_events)) memoryStore.adminEvents = dbRows.admin_events;
         if (dbRows.funnel_daily && typeof dbRows.funnel_daily === 'object') memoryStore.funnelDaily = { ...memoryStore.funnelDaily, ...dbRows.funnel_daily };
         if (Array.isArray(dbRows.round_stats)) memoryStore.roundStats = dbRows.round_stats;
+        for (const [dbKey, field] of Object.entries(EXTRA_DB_KEYS)) {
+          if (dbRows[dbKey] !== undefined && dbRows[dbKey] !== null) memoryStore[field] = dbRows[dbKey];
+        }
         if (dbRows.admin_security && dbRows.admin_security.passwordHash) {
           memoryStore.adminSecurity = { ...defaultState.adminSecurity, ...dbRows.admin_security };
         }
@@ -262,6 +278,7 @@ async function flushStore() {
         else if (k === 'scheduling_notices') await saveKeyToDatabase('scheduling_notices', memoryStore.schedulingNotices);
         else if (k === 'admin_security') await saveKeyToDatabase('admin_security', memoryStore.adminSecurity);
         else if (k === 'rooms') await saveKeyToDatabase('rooms', memoryStore.rooms || {});
+        else if (EXTRA_DB_KEYS[k]) ok = await saveKeyToDatabase(k, memoryStore[EXTRA_DB_KEYS[k]] ?? null);
         if (ok === false) allOk = false;
       }
       lastFlushAt = Date.now();
@@ -958,8 +975,16 @@ export function updateAiAutoPilotConfig({ enabled, geminiApiKey }) {
   return memoryStore.aiAutoPilot;
 }
 
+// The tick runs often; one run at a time, and after a run that failed or found nothing to send
+// the next try waits AUTOPILOT_RETRY_MS (memory only: a restart may try once more).
+const AUTOPILOT_RETRY_MS = 30 * 60 * 1000;
+let autoPilotInFlight = false;
+let autoPilotFailedAt = 0;
+
 export async function processAiAutoPilotTick() {
   if (!memoryStore.aiAutoPilot || !memoryStore.aiAutoPilot.enabled) return;
+  if (autoPilotInFlight) return;
+  if (autoPilotFailedAt && Date.now() - autoPilotFailedAt < AUTOPILOT_RETRY_MS) return;
 
   const todayKey = getTodayKeyIST();
   if (memoryStore.aiAutoPilot.lastScheduledDate === todayKey) return;
@@ -972,6 +997,8 @@ export async function processAiAutoPilotTick() {
     return;
   }
 
+  autoPilotInFlight = true;
+  let scheduled = false;
   try {
     const stats = getAdminDashboardStats();
     const historyData = getSentTodayAndRecent();
@@ -1005,10 +1032,14 @@ export async function processAiAutoPilotTick() {
       memoryStore.aiAutoPilot.lastScheduledDate = todayKey;
       memoryStore.aiAutoPilot.lastRunAt = Date.now();
       scheduleFlush('ai_auto_pilot');
+      scheduled = true;
       console.log(`[AI Auto-Pilot] Auto-scheduled daily campaign (2hr+ buffer, preferred slot: ${preferredSlotKey}): "${topPick.title}" for ${formatTimeIST(triggerTime, true)}`);
     }
   } catch (err) {
     console.error('[AI Auto-Pilot] Error in auto-pilot tick:', err);
+  } finally {
+    autoPilotInFlight = false;
+    autoPilotFailedAt = scheduled ? 0 : Date.now();
   }
 }
 
@@ -1414,7 +1445,7 @@ export async function sendBroadcastPushNotification({ title, message, url }) {
 
   const pushPromises = subscriptions.map(async (item) => {
     try {
-      await webpush.sendNotification(item.subscription, payload);
+      await webpush.sendNotification(item.subscription, payload, { timeout: 10000 });
       deliveredCount++;
     } catch (err) {
       failedCount++;
@@ -1600,6 +1631,20 @@ export function restoreBackupData(backupData) {
 }
 
 // Initialize on module import
+// Generic accessors for the extra keys above (support inbox, admin push subscriptions).
+export function saveStoreKey(dbKey, value) {
+  const field = EXTRA_DB_KEYS[dbKey];
+  if (!field) return false;
+  memoryStore[field] = value;
+  scheduleFlush(dbKey);
+  return true;
+}
+
+export function loadStoreKey(dbKey) {
+  const field = EXTRA_DB_KEYS[dbKey];
+  return field ? memoryStore[field] : undefined;
+}
+
 // Room snapshots live in the store too, so a restart becomes a short pause for the players in a room.
 export function saveRoomsSnapshot(snapshot) {
   memoryStore.rooms = snapshot || {};

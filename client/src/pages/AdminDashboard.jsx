@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { getOrCreateSecretUserId } from '../services/analytics';
 import { getDeferredInstallPrompt, clearDeferredInstallPrompt } from '../components/InstallPwaButton';
+import { useSocket } from '../context/SocketContext';
+import AdminSeasonalEventsCard from '../components/AdminSeasonalEventsCard';
 import './AdminDashboard.css';
 
 // SVG Icons
@@ -919,6 +921,595 @@ function AdminEventLog({ token, onUnauthorized }) {
   );
 }
 
+// S. Support inbox (player messages sent from the app's Support dialog)
+const SUPPORT_FILTERS = [
+  { key: 'open', label: 'Open' },
+  { key: 'unread', label: 'Unread' },
+  { key: 'resolved', label: 'Resolved' },
+  { key: 'reports', label: 'Reports' },
+  { key: 'all', label: 'All' }
+];
+const SUPPORT_TOPIC_LABELS = { bug: 'Bug', feedback: 'Feedback', question: 'Question', other: 'Other', report: 'Report' };
+
+function supportUrlBase64ToUint8Array(base64String) {
+  const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
+  const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+  const raw = window.atob(base64);
+  const out = new Uint8Array(raw.length);
+  for (let i = 0; i < raw.length; ++i) out[i] = raw.charCodeAt(i);
+  return out;
+}
+
+// The service worker is registered by main.jsx; in dev it may be missing, so never wait forever.
+async function getSupportSwRegistration() {
+  if (!('serviceWorker' in navigator)) return null;
+  try {
+    const existing = await navigator.serviceWorker.getRegistration();
+    if (existing) return existing;
+    return await Promise.race([
+      navigator.serviceWorker.ready,
+      new Promise(resolve => setTimeout(() => resolve(null), 4000))
+    ]);
+  } catch {
+    return null;
+  }
+}
+
+function supportBrowserLabel(ua) {
+  const s = String(ua || '');
+  const os = /Android/i.test(s) ? 'Android' : /iPhone|iPad|iPod/i.test(s) ? 'iOS' : /Windows/i.test(s) ? 'Windows' : /Mac OS X|Macintosh/i.test(s) ? 'macOS' : /Linux/i.test(s) ? 'Linux' : '';
+  const br = /Edg\//.test(s) ? 'Edge' : /SamsungBrowser/.test(s) ? 'Samsung' : /Firefox\//.test(s) ? 'Firefox' : /Chrome\//.test(s) ? 'Chrome' : /Safari\//.test(s) ? 'Safari' : '';
+  return [br, os].filter(Boolean).join(' on ') || 'Unknown';
+}
+
+function AdminSupportCard({ token, onUnauthorized, onUnreadChange }) {
+  const { socket, connected } = useSocket() || {};
+  const [filter, setFilter] = useState('open');
+  const [expandedId, setExpandedId] = useState(null);
+  const [busyId, setBusyId] = useState(null);
+  const [feedback, setFeedback] = useState(null); // { type, text }
+  const [notifyState, setNotifyState] = useState('checking'); // checking | unsupported | denied | off | on | local
+  const [notifyBusy, setNotifyBusy] = useState(false);
+  const [liveCount, setLiveCount] = useState(null);
+  const notifyStateRef = useRef(notifyState);
+  const { data, status, isRefreshing, fetchedAt, refresh } = useAdminPoll('/api/admin/support', token, { onUnauthorized });
+  const messages = useMemo(() => (Array.isArray(data?.messages) ? data.messages : []), [data]);
+  const unread = liveCount ?? (typeof data?.unread === 'number' ? data.unread : 0);
+
+  useEffect(() => { notifyStateRef.current = notifyState; }, [notifyState]);
+
+  // A fresh poll result replaces whatever the socket said last.
+  useEffect(() => {
+    const timer = setTimeout(() => setLiveCount(null), 0);
+    return () => clearTimeout(timer);
+  }, [data]);
+
+  useEffect(() => {
+    onUnreadChange?.(unread);
+  }, [unread, onUnreadChange]);
+
+  useEffect(() => {
+    if (!feedback) return;
+    const timer = setTimeout(() => setFeedback(null), 5000);
+    return () => clearTimeout(timer);
+  }, [feedback]);
+
+  // Live updates: join the admin support room on every (re)connect.
+  useEffect(() => {
+    if (!socket || !token) return undefined;
+    const watch = () => socket.emit('admin:support:watch', token, () => {});
+    if (socket.connected) watch();
+    socket.on('connect', watch);
+    const onNew = (payload) => {
+      if (typeof payload?.unread === 'number') setLiveCount(payload.unread);
+      refresh();
+      const msg = payload?.message;
+      // Fallback when web push is not set up on this device: a system notification from the open page.
+      const pushOn = notifyStateRef.current === 'on';
+      if (msg && document.hidden && !pushOn && typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+        const title = `Support: ${SUPPORT_TOPIC_LABELS[msg.topic] || 'Message'} from ${msg.playerName || 'a player'}`;
+        const body = String(msg.message || '').slice(0, 140);
+        getSupportSwRegistration().then((reg) => {
+          const options = { body, tag: `bingo-support-${msg.id}`, icon: '/icons/icon-192-v3.png', data: { kind: 'support', url: `${window.location.pathname}#support` } };
+          if (reg && reg.showNotification) return reg.showNotification(title, options);
+          const n = new Notification(title, options);
+          n.onclick = () => { window.focus(); n.close(); };
+          return null;
+        }).catch(() => {});
+      }
+    };
+    const onChanged = (payload) => {
+      if (typeof payload?.unread === 'number') setLiveCount(payload.unread);
+    };
+    socket.on('support:new', onNew);
+    socket.on('support:changed', onChanged);
+    return () => {
+      socket.off('connect', watch);
+      socket.off('support:new', onNew);
+      socket.off('support:changed', onChanged);
+      try { socket.emit('admin:support:unwatch'); } catch {}
+    };
+  }, [socket, connected, token, refresh]);
+
+  // Work out whether this device already gets support notifications.
+  useEffect(() => {
+    let cancelled = false;
+    const check = async () => {
+      if (typeof Notification === 'undefined') { if (!cancelled) setNotifyState('unsupported'); return; }
+      if (Notification.permission === 'denied') { if (!cancelled) setNotifyState('denied'); return; }
+      if (Notification.permission !== 'granted') { if (!cancelled) setNotifyState('off'); return; }
+      const reg = await getSupportSwRegistration();
+      const sub = reg && reg.pushManager ? await reg.pushManager.getSubscription().catch(() => null) : null;
+      if (!sub) { if (!cancelled) setNotifyState('local'); return; }
+      try {
+        const res = await fetch('/api/admin/support/push/status', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-admin-token': token },
+          body: JSON.stringify({ endpoint: sub.endpoint })
+        });
+        const json = await res.json().catch(() => null);
+        if (!cancelled) setNotifyState(json?.subscribed ? 'on' : 'local');
+      } catch {
+        if (!cancelled) setNotifyState('local');
+      }
+    };
+    if (token) check();
+    return () => { cancelled = true; };
+  }, [token]);
+
+  const enableNotifications = async () => {
+    if (typeof Notification === 'undefined') { setNotifyState('unsupported'); return; }
+    setNotifyBusy(true);
+    try {
+      const permission = await Notification.requestPermission();
+      if (permission !== 'granted') {
+        setNotifyState(permission === 'denied' ? 'denied' : 'off');
+        setFeedback({ type: 'error', text: 'Notifications were not allowed. Allow them in the browser site settings to get support alerts.' });
+        return;
+      }
+      const reg = await getSupportSwRegistration();
+      if (!reg || !reg.pushManager) {
+        setNotifyState('local');
+        setFeedback({ type: 'success', text: 'Push is not available here. You will still get an alert while this dashboard is open in the background.' });
+        return;
+      }
+      const keyRes = await fetch('/api/push/vapid-public-key');
+      const { publicKey } = await keyRes.json();
+      if (!publicKey) throw new Error('No VAPID key');
+      let sub = await reg.pushManager.getSubscription();
+      if (!sub) {
+        sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: supportUrlBase64ToUint8Array(publicKey) });
+      }
+      const res = await fetch('/api/admin/support/push/subscribe', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-admin-token': token },
+        body: JSON.stringify({ subscription: sub.toJSON ? sub.toJSON() : sub })
+      });
+      if (res.status === 401) { onUnauthorized?.(); return; }
+      const json = await res.json().catch(() => null);
+      if (!res.ok || !json?.success) throw new Error(json?.error || 'Subscribe failed');
+      setNotifyState('on');
+      setFeedback({ type: 'success', text: 'Support notifications are on for this device.' });
+    } catch (err) {
+      setNotifyState(typeof Notification !== 'undefined' && Notification.permission === 'granted' ? 'local' : 'off');
+      setFeedback({ type: 'error', text: `Could not turn on push (${err?.message || 'unknown error'}). Alerts still show while this dashboard is open.` });
+    } finally {
+      setNotifyBusy(false);
+    }
+  };
+
+  const disableNotifications = async () => {
+    setNotifyBusy(true);
+    try {
+      const reg = await getSupportSwRegistration();
+      const sub = reg && reg.pushManager ? await reg.pushManager.getSubscription() : null;
+      if (sub) {
+        await fetch('/api/admin/support/push/unsubscribe', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-admin-token': token },
+          body: JSON.stringify({ endpoint: sub.endpoint })
+        });
+      }
+      setNotifyState('local');
+      setFeedback({ type: 'success', text: 'Support push is off for this device.' });
+    } catch {
+      setFeedback({ type: 'error', text: 'Could not turn support push off.' });
+    } finally {
+      setNotifyBusy(false);
+    }
+  };
+
+  const sendTest = async () => {
+    setNotifyBusy(true);
+    try {
+      const res = await fetch('/api/admin/support/push/test', { method: 'POST', headers: { 'x-admin-token': token } });
+      if (res.status === 401) { onUnauthorized?.(); return; }
+      const json = await res.json().catch(() => null);
+      setFeedback({ type: json?.delivered ? 'success' : 'error', text: `Test sent: ${json?.delivered || 0} delivered, ${json?.failed || 0} failed.` });
+    } catch {
+      setFeedback({ type: 'error', text: 'Could not send the test notification.' });
+    } finally {
+      setNotifyBusy(false);
+    }
+  };
+
+  const act = useCallback(async (id, action) => {
+    setBusyId(id);
+    try {
+      const res = await fetch(`/api/admin/support/${encodeURIComponent(id)}`, {
+        method: action === 'delete' ? 'DELETE' : 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-admin-token': token },
+        body: action === 'delete' ? undefined : JSON.stringify({ action })
+      });
+      if (res.status === 401) { onUnauthorized?.(); return false; }
+      const json = await res.json().catch(() => null);
+      if (!res.ok || json?.success === false) {
+        setFeedback({ type: 'error', text: json?.error || 'Could not update the message.' });
+        return false;
+      }
+      if (typeof json?.unread === 'number') setLiveCount(json.unread);
+      refresh();
+      return true;
+    } catch {
+      setFeedback({ type: 'error', text: 'Network error while updating the message.' });
+      return false;
+    } finally {
+      setBusyId(null);
+    }
+  }, [token, onUnauthorized, refresh]);
+
+  const markAllRead = async () => {
+    try {
+      const res = await fetch('/api/admin/support-read-all', { method: 'POST', headers: { 'x-admin-token': token } });
+      if (res.status === 401) { onUnauthorized?.(); return; }
+      setLiveCount(0);
+      refresh();
+    } catch {}
+  };
+
+  const toggleOpen = (msg) => {
+    const opening = expandedId !== msg.id;
+    setExpandedId(opening ? msg.id : null);
+    if (opening && !msg.read) act(msg.id, 'read');
+  };
+
+  const visible = messages.filter((m) => {
+    if (filter === 'open') return !m.resolved;
+    if (filter === 'unread') return !m.read;
+    if (filter === 'resolved') return m.resolved;
+    if (filter === 'reports') return m.topic === 'report';
+    return true;
+  });
+
+  const notifyLabel = {
+    checking: 'Checking notifications',
+    unsupported: 'Notifications not supported in this browser',
+    denied: 'Notifications blocked in browser settings',
+    off: 'Notify me about support messages',
+    local: 'Notify me about support messages',
+    on: 'Turn off support push'
+  }[notifyState];
+
+  return (
+    <div className="admin-chart-card admin-ops-card" id="support">
+      <OpsCardHeader
+        title="Support Inbox"
+        chip={status === 'ok' || status === 'stale' ? `${unread} unread` : null}
+        subtitle="Messages players send from the Support option in the app. Opening a message marks it read."
+        onRefresh={refresh}
+        isRefreshing={isRefreshing}
+        status={status}
+        fetchedAt={fetchedAt}
+      />
+      <div className="admin-ops-toolbar" style={{ flexWrap: 'wrap' }}>
+        <div className="admin-range-pills" style={{ margin: 0 }}>
+          {SUPPORT_FILTERS.map((f) => (
+            <button
+              key={f.key}
+              type="button"
+              className={`admin-range-pill ${filter === f.key ? 'active' : ''}`}
+              onClick={() => { setFilter(f.key); setExpandedId(null); }}
+            >
+              {f.label}
+            </button>
+          ))}
+        </div>
+        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginLeft: 'auto' }}>
+          {unread > 0 && (
+            <button type="button" className="admin-icon-btn admin-ops-btn" onClick={markAllRead}>Mark all read</button>
+          )}
+          <button
+            type="button"
+            className={`admin-icon-btn admin-ops-btn ${notifyState === 'on' ? '' : 'admin-ops-btn-primary'}`}
+            disabled={notifyBusy || notifyState === 'checking' || notifyState === 'unsupported' || notifyState === 'denied'}
+            onClick={notifyState === 'on' ? disableNotifications : enableNotifications}
+            title={notifyState === 'local' ? 'Alerts currently show only while this dashboard is open. Turn on push to get them when it is closed.' : undefined}
+          >
+            <BellIcon size={14} color="currentColor" />
+            <span style={{ marginLeft: '6px' }}>{notifyBusy ? 'Working' : notifyLabel}</span>
+          </button>
+          {notifyState === 'on' && (
+            <button type="button" className="admin-icon-btn admin-ops-btn" disabled={notifyBusy} onClick={sendTest}>Send test</button>
+          )}
+        </div>
+      </div>
+      {typeof data?.pushSubscribers === 'number' && (
+        <div style={{ fontSize: '0.75rem', color: '#64748b', margin: '-4px 0 10px' }}>
+          {data.pushSubscribers} admin device{data.pushSubscribers === 1 ? '' : 's'} get support push. Live updates {connected ? 'connected' : 'reconnecting'}.
+        </div>
+      )}
+      {feedback && (
+        <div className={`admin-push-status ${feedback.type}`} style={{ marginTop: 0, marginBottom: '10px' }}>{feedback.text}</div>
+      )}
+      {status === 'loading' || status === 'unavailable' ? (
+        <OpsEmpty status={status} />
+      ) : visible.length === 0 ? (
+        <OpsEmpty status={status}>{messages.length === 0 ? 'No support messages yet.' : 'Nothing in this view.'}</OpsEmpty>
+      ) : (
+        <div className="admin-ops-events" role="list" style={{ maxHeight: '520px' }}>
+          {visible.map((m) => {
+            const isOpen = expandedId === m.id;
+            const busy = busyId === m.id;
+            return (
+              <div key={m.id} className={`admin-ops-event ${isOpen ? 'open' : ''}`} role="listitem">
+                <button
+                  type="button"
+                  className="admin-ops-event-row"
+                  onClick={() => toggleOpen(m)}
+                  aria-expanded={isOpen}
+                  title={fmtIstFull(m.createdAt)}
+                >
+                  <span className={`admin-ops-dot ${m.read ? 'grey' : 'blue'}`} aria-label={m.read ? 'read' : 'unread'} />
+                  <span className="admin-ops-event-time">{fmtAgo(m.createdAt)}</span>
+                  <span className={`admin-metric-chip admin-ops-event-type ${m.topic === 'bug' ? 'playing' : 'active'}`}>{SUPPORT_TOPIC_LABELS[m.topic] || m.topic}</span>
+                  <span className="admin-ops-event-message" style={{ fontWeight: m.read ? 400 : 700 }}>
+                    <span style={{ color: '#e2e8f0' }}>{m.playerName || 'Anonymous'}</span>
+                    <span style={{ color: '#64748b' }}> - </span>
+                    {m.message}
+                  </span>
+                  {m.resolved && <span className="admin-metric-chip finished">resolved</span>}
+                  <span className="admin-metric-chip" style={{ flexShrink: 0 }}>{m.standalone ? 'App' : 'Browser'}</span>
+                </button>
+                {isOpen && (
+                  <div className="admin-ops-event-meta">
+                    <div style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', color: '#e2e8f0', fontSize: '0.9rem', lineHeight: 1.5, marginBottom: '10px' }}>
+                      {m.message}
+                    </div>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '6px 16px', fontSize: '0.78rem', color: '#94a3b8', marginBottom: '10px' }}>
+                      <span>Sent: <span style={{ color: '#cbd5e1' }}>{fmtIstFull(m.createdAt)}</span></span>
+                      <span>Reply to: <span style={{ color: '#cbd5e1', userSelect: 'all' }}>{m.contact || 'not given'}</span></span>
+                      <span>Player: <span style={{ color: '#cbd5e1' }}>{m.playerName || 'unknown'}</span>{m.playerId ? <span style={{ fontFamily: 'monospace', color: '#64748b' }}> {m.playerId}</span> : null}</span>
+                      <span>Version: <span style={{ color: '#cbd5e1' }}>{m.version || '--'}</span></span>
+                      <span>Opened as: <span style={{ color: '#cbd5e1' }}>{m.standalone ? 'Installed app' : 'Browser tab'}</span></span>
+                      <span>Device: <span style={{ color: '#cbd5e1' }}>{supportBrowserLabel(m.userAgent)}</span></span>
+                      <span>Page: <span style={{ color: '#cbd5e1', fontFamily: 'monospace' }}>{m.path || '--'}</span></span>
+                      {m.resolvedAt && <span>Resolved: <span style={{ color: '#cbd5e1' }}>{fmtIstFull(m.resolvedAt)}</span></span>}
+                    </div>
+                    {m.userAgent && (
+                      <div style={{ fontSize: '0.7rem', color: '#64748b', fontFamily: 'monospace', overflowWrap: 'anywhere', marginBottom: '10px' }}>{m.userAgent}</div>
+                    )}
+                    {m.topic === 'report' && m.report && (
+                      <AdminReportDetails report={m.report} token={token} onUnauthorized={onUnauthorized} />
+                    )}
+                    <div className="admin-ops-actions">
+                      <button type="button" className="admin-icon-btn admin-ops-btn" disabled={busy} onClick={() => act(m.id, m.read ? 'unread' : 'read')}>
+                        {m.read ? 'Mark unread' : 'Mark read'}
+                      </button>
+                      <button type="button" className="admin-icon-btn admin-ops-btn admin-ops-btn-primary" disabled={busy} onClick={() => act(m.id, m.resolved ? 'reopen' : 'resolve')}>
+                        {m.resolved ? 'Reopen' : 'Resolve'}
+                      </button>
+                      <button
+                        type="button"
+                        className="admin-icon-btn admin-ops-btn admin-danger"
+                        disabled={busy}
+                        onClick={async () => {
+                          if (!window.confirm('Delete this support message? This cannot be undone.')) return;
+                          const ok = await act(m.id, 'delete');
+                          if (ok) setExpandedId(null);
+                        }}
+                      >
+                        Delete
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// S2. A player report inside the support inbox: who, which room, the chat the reporter saw, and
+// actions on the live room (server/moderation.js).
+function AdminReportDetails({ report, token, onUnauthorized }) {
+  const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState(null);
+  const run = async (action, body) => {
+    if (!report.roomId) return;
+    setBusy(true);
+    setResult(null);
+    try {
+      const res = await fetch(`/api/admin/rooms/${encodeURIComponent(report.roomId)}/${action}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-admin-token': token },
+        body: JSON.stringify({ playerId: report.reportedId, playerName: report.reportedName, ...body })
+      });
+      if (res.status === 401) { onUnauthorized?.(); return; }
+      const json = await res.json().catch(() => null);
+      setResult({ type: res.ok && json?.success ? 'success' : 'error', text: json?.message || json?.error || 'Could not reach the room.' });
+    } catch {
+      setResult({ type: 'error', text: 'Network error while acting on the room.' });
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <div style={{ marginBottom: '10px', padding: '10px', border: '1px solid #334155', borderRadius: '8px' }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px 16px', fontSize: '0.78rem', color: '#94a3b8', marginBottom: '8px' }}>
+        <span>Reported: <span style={{ color: '#e2e8f0', fontWeight: 600 }}>{report.reportedName || 'unknown'}</span></span>
+        <span>Room: <span style={{ color: '#cbd5e1', fontFamily: 'monospace' }}>{report.roomId || '--'}</span></span>
+        {report.reason && <span>Reason: <span style={{ color: '#cbd5e1' }}>{report.reason}</span></span>}
+      </div>
+      {Array.isArray(report.chat) && report.chat.length > 0 ? (
+        <div style={{ fontSize: '0.8rem', lineHeight: 1.45, marginBottom: '8px', maxHeight: '180px', overflowY: 'auto' }}>
+          {report.chat.map((c, i) => (
+            <div key={i} style={{ color: c.fromName === report.reportedName ? '#fca5a5' : '#cbd5e1', overflowWrap: 'anywhere' }}>
+              <span style={{ color: '#64748b' }}>{c.at ? fmtIstClock(c.at) : ''} </span>
+              <strong>{c.fromName || '?'}</strong>{c.toName ? <span style={{ color: '#64748b' }}> to {c.toName}</span> : null}: {c.text}
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div style={{ fontSize: '0.78rem', color: '#64748b', marginBottom: '8px' }}>No chat messages were attached.</div>
+      )}
+      <div className="admin-ops-actions">
+        <button type="button" className="admin-icon-btn admin-ops-btn" disabled={busy || !report.roomId} onClick={() => run('mute', { muted: true })}>Mute in room</button>
+        <button type="button" className="admin-icon-btn admin-ops-btn" disabled={busy || !report.roomId} onClick={() => run('mute', { muted: false })}>Unmute</button>
+        <button
+          type="button"
+          className="admin-icon-btn admin-ops-btn admin-danger"
+          disabled={busy || !report.roomId}
+          onClick={() => { if (window.confirm(`Remove ${report.reportedName || 'this player'} from room ${report.roomId}?`)) run('remove', {}); }}
+        >
+          Remove from room
+        </button>
+      </div>
+      {result && <div className={`admin-push-status ${result.type}`} style={{ marginTop: '8px' }}>{result.text}</div>}
+    </div>
+  );
+}
+
+// S3. Announcement banner shown to every player (server/announcements.js).
+const ANNOUNCE_EXPIRY = [
+  { value: '', label: 'No expiry' },
+  { value: '60', label: '1 hour' },
+  { value: '360', label: '6 hours' },
+  { value: '1440', label: '1 day' },
+  { value: '10080', label: '7 days' }
+];
+
+function AdminAnnouncementCard({ token, onUnauthorized }) {
+  const [current, setCurrent] = useState(null);
+  const [active, setActive] = useState(false);
+  const [status, setStatus] = useState('loading');
+  const [fetchedAt, setFetchedAt] = useState(null);
+  const [text, setText] = useState('');
+  const [level, setLevel] = useState('info');
+  const [expiry, setExpiry] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [feedback, setFeedback] = useState(null);
+
+  const load = useCallback(async () => {
+    try {
+      const res = await fetch('/api/admin/announcement', { headers: { 'x-admin-token': token } });
+      if (res.status === 401) { onUnauthorized?.(); return; }
+      const json = await res.json();
+      setCurrent(json.announcement || null);
+      setActive(Boolean(json.active));
+      setStatus('ok');
+      setFetchedAt(Date.now());
+    } catch {
+      setStatus(s => (s === 'loading' ? 'unavailable' : 'stale'));
+    }
+  }, [token, onUnauthorized]);
+  useEffect(() => { load(); }, [load]);
+
+  const post = async () => {
+    setBusy(true);
+    setFeedback(null);
+    try {
+      const res = await fetch('/api/admin/announcement', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-admin-token': token },
+        body: JSON.stringify({ text, level, expiresInMinutes: expiry ? Number(expiry) : null })
+      });
+      if (res.status === 401) { onUnauthorized?.(); return; }
+      const json = await res.json().catch(() => null);
+      if (!res.ok || !json?.success) { setFeedback({ type: 'error', text: json?.error || 'Could not post the announcement.' }); return; }
+      setCurrent(json.announcement);
+      setActive(true);
+      setText('');
+      setFeedback({ type: 'success', text: 'Announcement is live for every player.' });
+    } catch {
+      setFeedback({ type: 'error', text: 'Network error while posting.' });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const takeDown = async () => {
+    setBusy(true);
+    setFeedback(null);
+    try {
+      const res = await fetch('/api/admin/announcement', { method: 'DELETE', headers: { 'x-admin-token': token } });
+      if (res.status === 401) { onUnauthorized?.(); return; }
+      setCurrent(null);
+      setActive(false);
+      setFeedback({ type: 'success', text: 'Announcement taken down.' });
+    } catch {
+      setFeedback({ type: 'error', text: 'Network error while taking it down.' });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="admin-chart-card admin-ops-card" id="announcement">
+      <OpsCardHeader
+        title="Announcement"
+        chip={active ? 'live' : null}
+        subtitle="A short bar shown to every player in the app. In a round it shows once as a brief notice."
+        onRefresh={load}
+        isRefreshing={busy}
+        status={status}
+        fetchedAt={fetchedAt}
+      />
+      {current && (
+        <div style={{ fontSize: '0.85rem', color: '#e2e8f0', marginBottom: '10px', overflowWrap: 'anywhere' }}>
+          <span className={`admin-metric-chip ${current.level === 'warning' ? 'playing' : 'active'}`} style={{ marginRight: '8px' }}>{current.level}</span>
+          {current.text}
+          <div style={{ fontSize: '0.75rem', color: '#64748b', marginTop: '4px' }}>
+            Posted {fmtIstFull(current.createdAt)}{current.expiresAt ? `, ${active ? 'expires' : 'expired'} ${fmtIstFull(current.expiresAt)}` : ', no expiry'}
+          </div>
+        </div>
+      )}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+        <textarea
+          className="admin-input"
+          rows={2}
+          maxLength={200}
+          placeholder="Message for all players, up to 200 characters"
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          style={{ resize: 'vertical', minHeight: '56px' }}
+        />
+        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
+          <select className="admin-input" value={level} onChange={(e) => setLevel(e.target.value)} style={{ width: 'auto' }}>
+            <option value="info">Info</option>
+            <option value="warning">Warning</option>
+          </select>
+          <select className="admin-input" value={expiry} onChange={(e) => setExpiry(e.target.value)} style={{ width: 'auto' }}>
+            {ANNOUNCE_EXPIRY.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+          </select>
+          <span style={{ fontSize: '0.75rem', color: '#64748b' }}>{text.length}/200</span>
+          <div style={{ marginLeft: 'auto', display: 'flex', gap: '8px' }}>
+            {current && active && (
+              <button type="button" className="admin-icon-btn admin-ops-btn admin-danger" disabled={busy} onClick={takeDown}>Take down</button>
+            )}
+            <button type="button" className="admin-icon-btn admin-ops-btn admin-ops-btn-primary" disabled={busy || text.trim().length < 3} onClick={post}>
+              {current && active ? 'Replace' : 'Post'}
+            </button>
+          </div>
+        </div>
+      </div>
+      {feedback && <div className={`admin-push-status ${feedback.type}`} style={{ marginTop: '10px' }}>{feedback.text}</div>}
+    </div>
+  );
+}
+
 // D. Funnel and retention
 const FUNNEL_STEPS = [
   { key: 'roomsCreated', label: 'Rooms created' },
@@ -927,6 +1518,94 @@ const FUNNEL_STEPS = [
   { key: 'roundsStarted', label: 'Rounds started' },
   { key: 'roundsFinished', label: 'Rounds finished' }
 ];
+
+// C2. Client errors: browser errors reported by the app (utils/clientErrors.js), grouped by
+// message and source on the server (server/clientErrors.js).
+const CLIENT_ERROR_RANGES = [{ key: '24h', label: '24 hours' }, { key: '7d', label: '7 days' }];
+
+function AdminClientErrorsCard({ token, onUnauthorized }) {
+  const [range, setRange] = useState('24h');
+  const [expandedKey, setExpandedKey] = useState(null);
+  const { data, status, isRefreshing, fetchedAt, refresh } = useAdminPoll(
+    `/api/admin/client-errors?range=${range}`, token, { paused: expandedKey !== null, onUnauthorized }
+  );
+  const groups = Array.isArray(data?.groups) ? data.groups : [];
+  const versions = Array.isArray(data?.versions) ? data.versions : [];
+  const countList = (list) => list.map((v) => `${v.name} (${v.count})`).join(', ');
+
+  return (
+    <div className="admin-chart-card admin-ops-card" id="client-errors">
+      <OpsCardHeader
+        title="Client Errors"
+        chip={data ? `${data.total || 0} in ${range === '7d' ? '7 days' : '24 hours'}` : null}
+        subtitle="Errors from players' browsers, grouped by message and where they happened. Click a row for the stack. Refresh pauses while one is open."
+        onRefresh={refresh}
+        isRefreshing={isRefreshing}
+        status={status}
+        fetchedAt={fetchedAt}
+        paused={expandedKey !== null}
+      />
+      <div className="admin-ops-toolbar">
+        <div className="admin-range-pills" style={{ margin: 0 }}>
+          {CLIENT_ERROR_RANGES.map((r) => (
+            <button
+              key={r.key}
+              type="button"
+              className={`admin-range-pill ${range === r.key ? 'active' : ''}`}
+              onClick={() => { setRange(r.key); setExpandedKey(null); }}
+            >
+              {r.label}
+            </button>
+          ))}
+        </div>
+        {versions.length > 0 && (
+          <span style={{ fontSize: '0.78rem', color: '#94a3b8' }}>Versions: {countList(versions)}</span>
+        )}
+      </div>
+      {!data ? (
+        <OpsEmpty status={status} />
+      ) : groups.length === 0 ? (
+        <OpsEmpty status={status}>No client errors in this period.</OpsEmpty>
+      ) : (
+        <div className="admin-ops-events" role="list">
+          {groups.map((g) => {
+            const isOpen = expandedKey === g.key;
+            return (
+              <div key={g.key} className={`admin-ops-event ${isOpen ? 'open' : ''}`} role="listitem">
+                <button
+                  type="button"
+                  className="admin-ops-event-row"
+                  onClick={() => setExpandedKey(isOpen ? null : g.key)}
+                  aria-expanded={isOpen}
+                  title={`Last seen ${fmtIstFull(g.lastSeen)}`}
+                >
+                  <span className="admin-metric-chip" style={{ minWidth: '3.2em', justifyContent: 'center', color: '#f87171', background: 'rgba(248, 113, 113, 0.12)', borderColor: 'rgba(248, 113, 113, 0.3)' }}>{g.count}</span>
+                  <span className="admin-ops-event-message">
+                    {g.message}
+                    <span style={{ display: 'block', fontSize: '0.74rem', color: '#64748b' }}>
+                      {g.source || 'no stack'}, last seen {fmtAgo(g.lastSeen)}
+                    </span>
+                  </span>
+                  <span className="admin-metric-chip admin-ops-event-type">{g.kind || 'error'}</span>
+                </button>
+                {isOpen && (
+                  <div className="admin-ops-event-meta">
+                    <div style={{ fontSize: '0.78rem', color: '#94a3b8', display: 'grid', gap: '4px', marginBottom: '8px' }}>
+                      <span>First seen in this period {fmtIstFull(g.firstSeen)}, last seen {fmtIstFull(g.lastSeen)}</span>
+                      <span>Versions: {countList(g.versions || []) || 'unknown'}</span>
+                      <span>Pages: {countList(g.paths || []) || 'unknown'}</span>
+                    </div>
+                    {g.stack ? <pre>{g.stack}</pre> : <span style={{ color: '#64748b', fontSize: '0.8rem' }}>No stack was sent.</span>}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
 
 function sumDays(days, key) {
   return days.reduce((acc, d) => acc + (Number(d?.[key]) || 0), 0);
@@ -1381,6 +2060,37 @@ export default function AdminDashboard() {
   // Extend / Refresh Session
   // Ops sections call this when the server answers 401
   const handleAdminUnauthorized = useCallback(() => handleLogout(true), [handleLogout]);
+
+  // Support inbox unread count, reported by AdminSupportCard; shown on the header button, the tab
+  // title and the installed app's icon badge (where the platform supports it).
+  const [supportUnread, setSupportUnread] = useState(0);
+  const handleSupportUnread = useCallback((n) => setSupportUnread(Number(n) || 0), []);
+  const baseTitleRef = useRef(typeof document !== 'undefined' ? document.title : '');
+  useEffect(() => {
+    const base = baseTitleRef.current || 'Bingo Control Center';
+    document.title = supportUnread > 0 ? `(${supportUnread}) ${base}` : base;
+    try {
+      if (supportUnread > 0 && navigator.setAppBadge) navigator.setAppBadge(supportUnread).catch(() => {});
+      else if (navigator.clearAppBadge) navigator.clearAppBadge().catch(() => {});
+    } catch {}
+  }, [supportUnread]);
+  const scrollToSupport = useCallback(() => {
+    document.getElementById('support')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, []);
+  // Opened from a support notification (#support): bring the inbox into view once it renders.
+  useEffect(() => {
+    if (!token || window.location.hash !== '#support') return undefined;
+    const timer = setTimeout(scrollToSupport, 600);
+    return () => clearTimeout(timer);
+  }, [token, scrollToSupport]);
+  useEffect(() => {
+    if (!('serviceWorker' in navigator)) return undefined;
+    const onMessage = (event) => {
+      if (event.data?.type === 'SUPPORT_NOTIFICATION_CLICK') scrollToSupport();
+    };
+    navigator.serviceWorker.addEventListener('message', onMessage);
+    return () => navigator.serviceWorker.removeEventListener('message', onMessage);
+  }, [scrollToSupport]);
 
   const extendSession = useCallback(async () => {
     if (!token) return;
@@ -2148,6 +2858,28 @@ export default function AdminDashboard() {
         </div>
 
         <div className="admin-header-actions">
+          <button
+            type="button"
+            className="admin-icon-btn"
+            onClick={scrollToSupport}
+            title={supportUnread > 0 ? `${supportUnread} unread support message${supportUnread === 1 ? '' : 's'}` : 'Support inbox'}
+            aria-label={supportUnread > 0 ? `Support inbox, ${supportUnread} unread` : 'Support inbox'}
+            style={{ position: 'relative' }}
+          >
+            <BellIcon size={18} color={supportUnread > 0 ? '#f59e0b' : '#94a3b8'} />
+            {supportUnread > 0 && (
+              <span
+                aria-hidden="true"
+                style={{
+                  position: 'absolute', top: '-6px', right: '-6px', minWidth: '18px', height: '18px', padding: '0 5px',
+                  borderRadius: '9px', background: '#ef4444', color: '#fff', fontSize: '0.68rem', fontWeight: 700,
+                  display: 'inline-flex', alignItems: 'center', justifyContent: 'center', lineHeight: 1
+                }}
+              >
+                {supportUnread > 99 ? '99+' : supportUnread}
+              </span>
+            )}
+          </button>
           {!isStandaloneApp && (
             <button
               type="button"
@@ -2466,8 +3198,12 @@ export default function AdminDashboard() {
       {/* Operations: health, live rooms, event log, funnel, balance */}
       <div className="admin-ops-stack">
         <AdminHealthStrip token={token} onUnauthorized={handleAdminUnauthorized} />
+        <AdminSupportCard token={token} onUnauthorized={handleAdminUnauthorized} onUnreadChange={handleSupportUnread} />
+        <AdminAnnouncementCard token={token} onUnauthorized={handleAdminUnauthorized} />
+        <AdminSeasonalEventsCard token={token} onUnauthorized={handleAdminUnauthorized} />
         <AdminLiveRooms token={token} onUnauthorized={handleAdminUnauthorized} />
         <AdminEventLog token={token} onUnauthorized={handleAdminUnauthorized} />
+        <AdminClientErrorsCard token={token} onUnauthorized={handleAdminUnauthorized} />
         <AdminFunnelCard token={token} onUnauthorized={handleAdminUnauthorized} />
         <AdminBalanceCard token={token} onUnauthorized={handleAdminUnauthorized} />
       </div>

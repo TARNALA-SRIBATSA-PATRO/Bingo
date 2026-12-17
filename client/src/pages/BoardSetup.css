@@ -22,6 +22,8 @@
 }
 .setup-header-actions { display: flex; align-items: center; gap: 8px; }
 .setup-header .round-tag { min-width: 76px; justify-content: center; }
+.setup-header .leave-btn { width: 44px; height: 44px; }
+.setup-header .room-chip { margin-right: auto; }
 
 .room-chip {
   display: inline-flex;
@@ -267,8 +269,8 @@
 @media (max-width: 768px) {
   .board-setup-page { overflow-y: auto; }
   .setup-header { flex-wrap: wrap; gap: 8px 10px; }
-  .setup-header .room-chip { order: 1; flex: 1 1 auto; }
-  .setup-header-actions { order: 2; }
+  .setup-header .room-chip { order: 1; flex: 0 1 auto; min-width: 0; }
+  .setup-header-actions { order: 2; margin-left: auto; }
   .setup-header .round-tag { order: 3; width: 100%; justify-content: center; }
   .setup-main { grid-template-columns: 1fr; align-items: start; padding: 14px; gap: 14px; }
   .players-sidebar { position: static; max-height: none; }
@@ -276,10 +278,161 @@
 
 @media (max-width: 480px) {
   .setup-header { padding-left: calc(10px + var(--safe-left)); padding-right: calc(10px + var(--safe-right)); }
-  .room-chip { height: 40px; padding-left: 10px; gap: 6px; }
+  .setup-header .room-chip { height: 36px; padding-left: 10px; gap: 6px; }
+  .setup-header .leave-btn { width: 36px; height: 36px; }
   .room-code { font-size: 0.95rem; }
   .setup-main { padding: 12px 10px; }
   .board-grid { padding: 8px; gap: 5px; }
   .board-cell { font-size: 1rem; }
   .controls-row > .btn { padding: 0 8px; font-size: 0.8rem; }
 }
+
+/* Room chat in the setup sidebar: a divider instead of a second panel border. */
+.setup-chat { padding-top: 12px; border-top: 1px solid var(--line); }
+
+/* ------------------------------------------------------------------------------------------------
+   Phone: one fixed screen. Header, title, the card sized to what is left, the controls, and a bar
+   that opens players, chat and scores as a bottom sheet (and holds Start for the host).
+   ---------------------------------------------------------------------------------------------- */
+.setup-fit { display: contents; }
+.setup-phone-bar, .setup-phone-error { display: none; }
+
+@media (max-width: 768px) {
+  html.screen-fixed .board-setup-page { height: 100%; overflow: hidden; }
+  html.screen-fixed .setup-header { padding-top: calc(6px + var(--safe-top)); padding-bottom: 6px; gap: 6px 8px; }
+  html.screen-fixed .setup-header .round-tag { display: none; }
+  html.screen-fixed .setup-main {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 8px 10px calc(8px + var(--safe-bottom));
+  }
+  html.screen-fixed .board-section { flex: 1; min-height: 0; gap: 8px; width: 100%; }
+  html.screen-fixed .setup-title { min-height: 0; flex-shrink: 0; }
+  html.screen-fixed .board-section .coach-tip { max-width: none; padding: 4px 10px; flex-shrink: 0; }
+  html.screen-fixed .board-section .coach-tip-text p { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  html.screen-fixed .board-section .coach-tip-text p + p { display: none; }
+
+  html.screen-fixed .setup-fit {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    container-type: size;
+  }
+  html.screen-fixed .board-grid {
+    max-width: none;
+    width: min(100%, calc(100dvh / var(--zoom, 1) - 380px));
+    width: min(100cqw, 100cqh);
+    padding: 6px;
+    gap: 4px;
+  }
+  html.screen-fixed .board-controls { max-width: none; gap: 6px; flex-shrink: 0; }
+  html.screen-fixed .board-help { display: none; }
+  html.screen-fixed .controls-row > .btn,
+  html.screen-fixed .clear-btn { min-height: 40px; height: 40px; }
+  html.screen-fixed .clear-btn { width: 40px; }
+
+  html.screen-fixed .setup-phone-bar { display: flex; gap: 8px; flex-shrink: 0; }
+  html.screen-fixed .setup-phone-bar .btn { min-height: 44px; }
+  html.screen-fixed .setup-sheet-btn { flex: 1; min-width: 0; }
+  html.screen-fixed .setup-sheet-btn span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  html.screen-fixed .setup-phone-error { display: block; flex-shrink: 0; }
+
+  html.screen-fixed .players-sidebar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    top: auto;
+    bottom: 0;
+    z-index: 60;
+    max-height: calc(75vh / var(--zoom, 1));
+    max-height: calc(75dvh / var(--zoom, 1));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0 14px calc(14px + var(--safe-bottom));
+    background: var(--bg-raised);
+    border: none;
+    border-top: 1px solid var(--line-strong);
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    transform: translateY(100%);
+    visibility: hidden;
+    transition: transform var(--t) var(--ease), visibility 0s linear var(--t);
+  }
+  html.screen-fixed .players-sidebar.sheet-open { transform: none; visibility: visible; transition: transform var(--t) var(--ease); }
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  html.screen-fixed .board-setup-page { height: 100%; overflow: hidden; }
+  html.screen-fixed .setup-header { padding-top: calc(4px + var(--safe-top)); padding-bottom: 4px; flex-wrap: nowrap; }
+  html.screen-fixed .setup-header .leave-btn { width: 38px; height: 38px; }
+  html.screen-fixed .setup-header .room-chip { height: 38px; }
+  html.screen-fixed .setup-main {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-auto-rows: auto;
+    align-content: start;
+    gap: 6px 14px;
+    padding: 6px calc(10px + var(--safe-right)) calc(6px + var(--safe-bottom)) calc(10px + var(--safe-left));
+    align-items: start;
+  }
+  html.screen-fixed .board-section {
+    display: contents;
+  }
+  html.screen-fixed .setup-fit { display: block; container-type: normal; width: auto; grid-column: 1; grid-row: 1 / span 6; align-self: start; }
+  html.screen-fixed .setup-title,
+  html.screen-fixed .board-section .coach-tip,
+  html.screen-fixed .board-controls,
+  html.screen-fixed .ready-badge { grid-column: 2; }
+  html.screen-fixed .board-grid {
+    max-width: none;
+    width: calc(100vh / var(--zoom, 1) - 66px - var(--safe-top) - var(--safe-bottom));
+    width: calc(100dvh / var(--zoom, 1) - 66px - var(--safe-top) - var(--safe-bottom));
+    padding: 5px;
+    gap: 4px;
+  }
+  html.screen-fixed .board-cell { font-size: 1rem; }
+  html.screen-fixed .board-help { display: none; }
+  html.screen-fixed .board-controls { max-width: none; gap: 6px; }
+  html.screen-fixed .setup-phone-bar { display: flex; gap: 8px; grid-column: 2; }
+  html.screen-fixed .setup-phone-bar .btn { min-height: 42px; }
+  html.screen-fixed .setup-sheet-btn { flex: 1; min-width: 0; }
+  html.screen-fixed .setup-sheet-btn span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  html.screen-fixed .setup-phone-error { display: block; grid-column: 2; }
+
+  html.screen-fixed .players-sidebar {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: auto;
+    z-index: 60;
+    width: min(360px, 60vw);
+    max-height: none;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0 calc(12px + var(--safe-right)) 12px 12px;
+    background: var(--bg-raised);
+    border: none;
+    border-left: 1px solid var(--line-strong);
+    border-radius: 0;
+    transform: translateX(100%);
+    visibility: hidden;
+    transition: transform var(--t) var(--ease), visibility 0s linear var(--t);
+  }
+  html.screen-fixed .players-sidebar.sheet-open { transform: none; visibility: visible; transition: transform var(--t) var(--ease); }
+}
+
+/* Game mode: a tag beside the title and the host's picker at the top of the players panel. */
+.setup-mode-tag { margin-left: auto; align-self: center; white-space: nowrap; }
+.setup-mode { margin-bottom: 14px; }
+.setup-room-settings:not(:empty) { margin-bottom: 14px; }
+.setup-mode-line { margin: 0 0 12px; font-size: 0.9rem; color: var(--ink); display: flex; gap: 8px; align-items: baseline; }
+.setup-title { flex-wrap: wrap; row-gap: 4px; }
+.setup-title h2, .fill-count { white-space: nowrap; }

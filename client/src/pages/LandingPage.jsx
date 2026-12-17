@@ -1,15 +1,14 @@
 import { useNavigate } from 'react-router-dom';
 import TopActions from '../components/TopActions';
+import StreakChip from '../components/StreakChip';
 import { PlayIcon, BookIcon } from '../components/Icons';
+import { useIsInstalledApp } from '../utils/phoneLayout';
+import useFixedScreen from '../hooks/useFixedScreen';
+import { useT } from '../i18n';
 import './LandingPage.css';
 
-const FAQ = [
-  { q: 'Does it cost anything?', a: 'No. There are no purchases, subscriptions or ads.' },
-  { q: 'Do I need an account?', a: 'No. Type a name, make a room and share the code.' },
-  { q: 'How do I play with friends?', a: 'One person creates a room and gets a 6-character code and a link. Everyone else enters the code or opens the link. Up to 4 people can be in a room.' },
-  { q: 'Can I play on my own?', a: 'Yes. Pick "Play against the bot" in the lobby. It works offline once the page has loaded.' },
-  { q: 'Does it keep score?', a: 'Each room keeps a list of who won each round and a running win count while the room is open.' }
-];
+// home.faq1q/home.faq1a ... home.faq5q/home.faq5a in i18n/en.js
+const FAQ = [1, 2, 3, 4, 5];
 
 // A finished-looking card for the hero: two players' marks and one completed row.
 const HERO_CARD = [
@@ -25,9 +24,16 @@ const MARKS = { 14: CORAL, 7: SKY, 22: CORAL, 3: SKY, 19: CORAL, 25: SKY, 13: CO
 
 export default function LandingPage() {
   const navigate = useNavigate();
+  const t = useT();
+  // The installed app shows only the game: no how-it-works or FAQ sections,
+  // which are there for people finding the site in a browser.
+  const installed = useIsInstalledApp();
+  // In the installed app the home screen is one fixed screen on phones. In a browser tab the
+  // first screen still fits without scrolling, and the sections below stay for search.
+  useFixedScreen(installed);
 
   return (
-    <div className="landing-page">
+    <div className={`landing-page${installed ? ' is-app' : ''}`}>
       <TopActions />
 
       <main className="landing-content">
@@ -38,19 +44,17 @@ export default function LandingPage() {
                 <span key={letter} className="brand-tile">{letter}</span>
               ))}
             </div>
-            <h1 className="landing-h1">Bingo with friends, in the browser</h1>
-            <p className="landing-lead">
-              Fill a 5×5 card, take turns calling numbers, first to five lines wins.
-              Up to four players, or the bot. No sign-up.
-            </p>
+            <h1 className="landing-h1">{installed ? t('home.h1App') : t('home.h1Web')}</h1>
+            <p className="landing-lead">{t('home.lead')}</p>
+            <StreakChip />
             <div className="landing-buttons">
               <button className="btn btn-primary btn-large" onClick={() => navigate('/lobby')}>
                 <PlayIcon size={18} />
-                Play
+                {t('common.play')}
               </button>
               <button className="btn btn-secondary btn-large" onClick={() => navigate('/how-to-play')}>
                 <BookIcon size={18} />
-                How to play
+                {t('common.howToPlay')}
               </button>
             </div>
           </div>
@@ -72,48 +76,50 @@ export default function LandingPage() {
             <div className="hero-call">
               <span className="hero-ball" style={{ '--ball': CORAL }}>6</span>
               <span className="hero-call-text">
-                <strong>Alex called 6</strong>
-                <span>Row 1 complete</span>
+                <strong>{t('home.heroCall')}</strong>
+                <span>{t('home.heroRow')}</span>
               </span>
             </div>
           </div>
         </section>
 
-        <section className="landing-steps" aria-label="How it works">
+        {!installed && (<>
+        <section className="landing-steps" aria-label={t('home.stepsLabel')}>
           <ol>
             <li>
               <span className="step-num">1</span>
               <div>
-                <strong>Make a room</strong>
-                <p>Share the 6-character code or the link.</p>
+                <strong>{t('home.step1')}</strong>
+                <p>{t('home.step1Text')}</p>
               </div>
             </li>
             <li>
               <span className="step-num">2</span>
               <div>
-                <strong>Arrange your card</strong>
-                <p>Place 1 to 25 however you like, or shuffle.</p>
+                <strong>{t('home.step2')}</strong>
+                <p>{t('home.step2Text')}</p>
               </div>
             </li>
             <li>
               <span className="step-num">3</span>
               <div>
-                <strong>Call numbers in turn</strong>
-                <p>Every call is marked on every card. Five lines wins.</p>
+                <strong>{t('home.step3')}</strong>
+                <p>{t('home.step3Text')}</p>
               </div>
             </li>
           </ol>
         </section>
 
-        <section className="landing-faq" aria-label="Questions">
-          <h2 className="eyebrow">Questions</h2>
-          {FAQ.map(({ q, a }) => (
-            <details key={q} className="faq-item">
-              <summary>{q}</summary>
-              <p>{a}</p>
+        <section className="landing-faq" aria-label={t('home.faqTitle')}>
+          <h2 className="eyebrow">{t('home.faqTitle')}</h2>
+          {FAQ.map((n) => (
+            <details key={n} className="faq-item">
+              <summary>{t(`home.faq${n}q`)}</summary>
+              <p>{t(`home.faq${n}a`)}</p>
             </details>
           ))}
         </section>
+        </>)}
       </main>
     </div>
   );

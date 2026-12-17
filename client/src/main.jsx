@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import App from './App.jsx';
 import { installPhoneLayout } from './utils/phoneLayout';
 import { installGlobalErrorReporting } from './utils/clientErrors';
+import { initI18n } from './i18n';
 
 installPhoneLayout();
 installGlobalErrorReporting();
@@ -15,11 +16,14 @@ try {
   if ((mem && mem <= 2) || (cores && cores <= 2) || saveData) document.documentElement.classList.add('lite');
 } catch {}
 
-createRoot(document.getElementById('root')).render(
+// The saved language is ready before the first paint (Hindi is a small separate download); a
+// failed or slow load falls back to English after a short wait.
+const renderApp = () => createRoot(document.getElementById('root')).render(
   <StrictMode>
     <App />
   </StrictMode>
 );
+Promise.race([initI18n(), new Promise(resolve => setTimeout(resolve, 1500))]).finally(renderApp);
 
 // A new service worker only takes over while the player is on the home page or
 // in the lobby, so an update never reloads the page in the middle of a round.
@@ -32,8 +36,12 @@ function isSafeToUpdateNow() {
 
 if ('serviceWorker' in navigator) {
   let refreshing = false;
+  // On a first visit the page has no controller; the new worker claiming it (sw.js activate) is
+  // not an update and must not reload the page (that dropped an invite link's ?room= code).
+  let hadController = Boolean(navigator.serviceWorker.controller);
 
   navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadController) { hadController = true; return; }
     if (refreshing) return;
     if (!isSafeToUpdateNow()) {
       window.__BINGO_PENDING_RELOAD__ = true;

@@ -1,0 +1,105 @@
+/*
+  Festival card themes for seasonal events (utils/seasonalEvent.js, server/seasonalEvents.js).
+  Same mechanism as styles/cardThemes.css: html.card-theme-<id> remaps the App.css tokens inside
+  the card grids only, and .ct-swatch.<id> shows the same colours in the theme picker. Colours are
+  App.css tokens mixed with color-mix; the --ct-* captures come from cardThemes.css.
+*/
+
+/* Lights (Diwali): lamp gold on deep brown. */
+html.card-theme-fest-lights .board-grid,
+html.card-theme-fest-lights .game-board,
+.ct-swatch.fest-lights {
+  --surface: color-mix(in srgb, var(--brass-deep) 14%, var(--ct-edge));
+  --surface-2: color-mix(in srgb, var(--brass-deep) 22%, var(--ct-edge));
+  --surface-3: color-mix(in srgb, var(--brass-deep) 30%, var(--ct-edge));
+  --bg-raised: color-mix(in srgb, var(--brass-deep) 8%, var(--ct-edge));
+  --line-strong: color-mix(in srgb, var(--brass) 50%, var(--ct-edge));
+}
+
+/* Colours (Holi): rose and sky mixed into the felt. */
+html.card-theme-fest-colours .board-grid,
+html.card-theme-fest-colours .game-board,
+.ct-swatch.fest-colours {
+  --surface: color-mix(in srgb, var(--bad) 14%, color-mix(in srgb, var(--info) 10%, var(--ct-bg)));
+  --surface-2: color-mix(in srgb, var(--info) 22%, var(--ct-bg));
+  --surface-3: color-mix(in srgb, var(--bad) 26%, var(--ct-bg));
+  --bg-raised: color-mix(in srgb, var(--info) 8%, var(--ct-bg));
+  --line-strong: color-mix(in srgb, var(--bad) 55%, var(--ct-bg));
+}
+
+/* Crescent (Eid): deep green with a gold edge. */
+html.card-theme-fest-crescent .board-grid,
+html.card-theme-fest-crescent .game-board,
+.ct-swatch.fest-crescent {
+  --surface: color-mix(in srgb, var(--ok) 16%, var(--ct-edge));
+  --surface-2: color-mix(in srgb, var(--ok) 24%, var(--ct-edge));
+  --surface-3: color-mix(in srgb, var(--ok) 32%, var(--ct-edge));
+  --bg-raised: color-mix(in srgb, var(--ok) 8%, var(--ct-edge));
+  --line-strong: color-mix(in srgb, var(--brass) 45%, var(--ct-edge));
+}
+
+/* Pine (Christmas): pine green cells with berry red edges. */
+html.card-theme-fest-pine .board-grid,
+html.card-theme-fest-pine .game-board,
+.ct-swatch.fest-pine {
+  --surface: color-mix(in srgb, var(--ok) 20%, var(--ct-edge));
+  --surface-2: color-mix(in srgb, var(--ok) 28%, var(--ct-edge));
+  --surface-3: color-mix(in srgb, var(--ok) 36%, var(--ct-edge));
+  --bg-raised: color-mix(in srgb, var(--ok) 10%, var(--ct-edge));
+  --line-strong: color-mix(in srgb, var(--bad) 60%, var(--ct-edge));
+}
+
+/* Midnight (New Year): midnight blue with gold edges. */
+html.card-theme-fest-midnight .board-grid,
+html.card-theme-fest-midnight .game-board,
+.ct-swatch.fest-midnight {
+  --surface: color-mix(in srgb, var(--info) 10%, var(--ct-edge));
+  --surface-2: color-mix(in srgb, var(--info) 16%, var(--ct-edge));
+  --surface-3: color-mix(in srgb, var(--info) 24%, var(--ct-edge));
+  --bg-raised: color-mix(in srgb, var(--info) 6%, var(--ct-edge));
+  --line-strong: color-mix(in srgb, var(--brass) 40%, var(--ct-edge));
+}
+
+/* Harvest (Pongal, Onam): sunlit gold with leaf green edges. */
+html.card-theme-fest-harvest .board-grid,
+html.card-theme-fest-harvest .game-board,
+.ct-swatch.fest-harvest {
+  --surface: color-mix(in srgb, var(--brass) 12%, var(--ct-bg));
+  --surface-2: color-mix(in srgb, var(--brass) 20%, var(--ct-bg));
+  --surface-3: color-mix(in srgb, var(--brass) 28%, var(--ct-bg));
+  --bg-raised: color-mix(in srgb, var(--brass) 6%, var(--ct-bg));
+  --line-strong: color-mix(in srgb, var(--ok) 55%, var(--ct-bg));
+}
+
+/* Marigold (Navratri, Durga Puja, Ganesh Chaturthi): orange and red. */
+html.card-theme-fest-marigold .board-grid,
+html.card-theme-fest-marigold .game-board,
+.ct-swatch.fest-marigold {
+  --surface: color-mix(in srgb, var(--bad) 10%, color-mix(in srgb, var(--brass) 12%, var(--ct-edge)));
+  --surface-2: color-mix(in srgb, var(--bad) 14%, color-mix(in srgb, var(--brass) 18%, var(--ct-edge)));
+  --surface-3: color-mix(in srgb, var(--bad) 18%, color-mix(in srgb, var(--brass) 24%, var(--ct-edge)));
+  --bg-raised: color-mix(in srgb, var(--brass) 8%, var(--ct-edge));
+  --line-strong: color-mix(in srgb, var(--brass-deep) 65%, var(--ct-edge));
+}
+
+/* Tricolour (Republic Day, Independence Day): saffron, white and green bands. */
+html.card-theme-fest-tricolour .board-grid,
+html.card-theme-fest-tricolour .game-board,
+.ct-swatch.fest-tricolour {
+  --surface: color-mix(in srgb, var(--brass-deep) 14%, var(--ct-edge));
+  --surface-2: color-mix(in srgb, var(--ct-ink) 10%, var(--ct-edge));
+  --surface-3: color-mix(in srgb, var(--ok) 22%, var(--ct-edge));
+  --bg-raised: color-mix(in srgb, var(--ct-ink) 5%, var(--ct-edge));
+  --line-strong: color-mix(in srgb, var(--ok) 55%, var(--ct-edge));
+}
+
+/* Thread (Raksha Bandhan): rose red with gold thread edges. */
+html.card-theme-fest-thread .board-grid,
+html.card-theme-fest-thread .game-board,
+.ct-swatch.fest-thread {
+  --surface: color-mix(in srgb, var(--bad) 14%, var(--ct-edge));
+  --surface-2: color-mix(in srgb, var(--bad) 20%, var(--ct-edge));
+  --surface-3: color-mix(in srgb, var(--bad) 28%, var(--ct-edge));
+  --bg-raised: color-mix(in srgb, var(--bad) 7%, var(--ct-edge));
+  --line-strong: color-mix(in srgb, var(--brass) 50%, var(--ct-edge));
+}

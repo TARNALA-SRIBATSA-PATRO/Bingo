@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { registerPushNotifications } from '../services/analytics';
+import { isInstalledApp } from '../utils/phoneLayout';
 import './InstallPwaButton.css';
 
 // Capture prompt early in case event fires before component mounts
@@ -31,11 +32,7 @@ const InstallPwaButton = () => {
 
   useEffect(() => {
     // Check if running in standalone mode (already installed)
-    const isStandalone = 
-      window.matchMedia('(display-mode: standalone)').matches ||
-      window.navigator.standalone === true;
-
-    if (isStandalone) {
+    if (isInstalledApp()) {
       setIsInstalled(true);
       return;
     }
@@ -123,11 +120,11 @@ const InstallPwaButton = () => {
   }
 
   return (
-    <div className="pwa-install-container" role="region" aria-label="Install App">
+    <div className="pwa-install-container" role="region" aria-label="Install the app">
       {showIosGuide && (
         <div className="pwa-ios-guide">
           <div className="pwa-ios-guide-header">
-            <span className="pwa-ios-title">Install Bingo App</span>
+            <span className="pwa-ios-title">Install Bingo</span>
             <button 
               className="pwa-ios-close" 
               onClick={() => setShowIosGuide(false)}
@@ -161,7 +158,7 @@ const InstallPwaButton = () => {
           className="pwa-install-btn" 
           onClick={handleInstallClick}
           title="Install app"
-          aria-label="Install Bingo App"
+          aria-label="Install Bingo"
         >
           <span className="pwa-install-icon">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
@@ -170,7 +167,7 @@ const InstallPwaButton = () => {
               <line x1="12" y1="15" x2="12" y2="3" />
             </svg>
           </span>
-          <span className="pwa-install-label">Install App</span>
+          <span className="pwa-install-label">Install app</span>
         </button>
 
         <button 

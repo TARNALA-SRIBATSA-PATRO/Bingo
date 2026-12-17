@@ -1,0 +1,42 @@
+/* Public rooms in the Lobby's Join tab (OpenRooms.jsx). */
+.open-rooms { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
+.open-rooms-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 36px; }
+.open-rooms-title { font-size: 13px; font-weight: 600; color: var(--ink-2); }
+.open-rooms-refresh .is-spinning { animation: open-rooms-spin 0.8s linear infinite; }
+@keyframes open-rooms-spin { to { transform: rotate(360deg); } }
+.open-rooms-empty { margin: 0; font-size: 13px; color: var(--ink-3); line-height: 1.35; }
+.open-rooms-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.open-room {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--t-fast) var(--ease), background var(--t-fast) var(--ease);
+}
+.open-room:hover:not(:disabled) { border-color: var(--brass); background: var(--surface-2); }
+.open-room:disabled { opacity: 0.6; cursor: default; }
+.open-room:focus-visible { outline: 2px solid var(--brass); outline-offset: 1px; }
+.open-room-main { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.open-room-host { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.open-room-meta { font-size: 12px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.open-room-seats { font-size: 13px; font-weight: 600; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.open-room-join {
+  padding: 4px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--brass);
+  color: var(--brass-ink);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+@media (prefers-reduced-motion: reduce) {
+  .open-rooms-refresh .is-spinning { animation: none; }
+}

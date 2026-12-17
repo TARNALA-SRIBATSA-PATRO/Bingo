@@ -1,0 +1,136 @@
+/*
+  Card themes (utils/cardTheme.js sets html.card-theme-<id>). Each theme only remaps the App.css
+  tokens inside the card grids of the setup screen (.board-grid) and the game screen
+  (.game-board), so every cell rule in BoardSetup.css and GamePage.css picks the new colours up.
+  Colours come from the App.css tokens, mixed with color-mix; no new literals.
+
+  A token cannot be defined from itself on the same element, so values that need the original
+  token are captured first on <html> as --ct-* and then used inside the card.
+*/
+
+html {
+  --ct-ink: var(--ink);
+  --ct-ink-2: var(--ink-2);
+  --ct-ink-3: var(--ink-3);
+  --ct-bg: var(--bg);
+  --ct-edge: var(--edge);
+  --ct-surface: var(--surface);
+  --ct-line-strong: var(--line-strong);
+}
+
+/* Felt: deeper, greener table felt. */
+html.card-theme-felt .board-grid,
+html.card-theme-felt .game-board {
+  --surface: color-mix(in srgb, var(--ok) 14%, var(--ct-bg));
+  --surface-2: color-mix(in srgb, var(--ok) 22%, var(--ct-bg));
+  --surface-3: color-mix(in srgb, var(--ok) 30%, var(--ct-bg));
+  --bg-raised: color-mix(in srgb, var(--ok) 8%, var(--ct-bg));
+  --line-strong: color-mix(in srgb, var(--ok) 40%, var(--ct-bg));
+}
+
+/* Paper: a light printed card with dark numbers. */
+html.card-theme-paper .board-grid,
+html.card-theme-paper .game-board {
+  --surface: color-mix(in srgb, var(--ct-ink) 86%, var(--brass) 14%);
+  --surface-2: var(--ct-ink);
+  --surface-3: color-mix(in srgb, var(--ct-ink) 90%, var(--brass) 10%);
+  --bg-raised: color-mix(in srgb, var(--ct-ink) 80%, var(--ct-bg) 20%);
+  --line: color-mix(in srgb, var(--ct-bg) 25%, var(--ct-ink));
+  --line-strong: color-mix(in srgb, var(--ct-bg) 40%, var(--ct-ink));
+  --ink: var(--ct-bg);
+  --ink-2: color-mix(in srgb, var(--ct-bg) 75%, var(--ct-ink));
+  --ink-3: color-mix(in srgb, var(--ct-bg) 55%, var(--ct-ink));
+  --brass-soft: color-mix(in srgb, var(--brass) 30%, transparent);
+}
+/* Called-number fills are tinted per player; on paper keep them readable. */
+html.card-theme-paper .game-board .game-cell.marked {
+  background: color-mix(in srgb, var(--caller, var(--ct-ink-3)) 30%, var(--ct-ink));
+  color: color-mix(in srgb, var(--caller, var(--ct-bg)) 60%, var(--ct-bg));
+}
+
+/* Night: cool blue for late rounds. */
+html.card-theme-night .board-grid,
+html.card-theme-night .game-board {
+  --surface: color-mix(in srgb, var(--info) 10%, var(--ct-edge));
+  --surface-2: color-mix(in srgb, var(--info) 18%, var(--ct-edge));
+  --surface-3: color-mix(in srgb, var(--info) 26%, var(--ct-edge));
+  --bg-raised: color-mix(in srgb, var(--info) 6%, var(--ct-edge));
+  --line-strong: color-mix(in srgb, var(--info) 36%, var(--ct-edge));
+  --ink-2: color-mix(in srgb, var(--info) 30%, var(--ct-ink));
+}
+
+/* High contrast: near-black cells, bright numbers, strong edges. */
+html.card-theme-contrast .board-grid,
+html.card-theme-contrast .game-board {
+  --surface: var(--ct-edge);
+  --surface-2: var(--ct-bg);
+  --surface-3: var(--ct-surface);
+  --bg-raised: var(--ct-edge);
+  --line-strong: var(--ct-ink-2);
+  --ink-2: var(--ct-ink);
+  --ink-3: var(--ct-ink-2);
+}
+html.card-theme-contrast .board-grid .board-cell,
+html.card-theme-contrast .game-board .game-cell {
+  border-width: 2px;
+  font-weight: 700;
+}
+html.card-theme-contrast .game-board .game-cell.marked {
+  border-width: 3px;
+}
+
+/* Swatches in the theme picker (components/ProfileSheet.jsx) use the same remaps. */
+.ct-swatch {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3px;
+  padding: 5px;
+  width: 52px;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+}
+.ct-swatch span {
+  aspect-ratio: 1;
+  border-radius: 3px;
+  background: var(--surface-2);
+  border: 1px solid var(--line-strong);
+}
+.ct-swatch span.on { background: var(--brass); border-color: var(--brass); }
+.ct-swatch.felt {
+  --surface: color-mix(in srgb, var(--ok) 14%, var(--ct-bg));
+  --surface-2: color-mix(in srgb, var(--ok) 22%, var(--ct-bg));
+  --line-strong: color-mix(in srgb, var(--ok) 40%, var(--ct-bg));
+}
+.ct-swatch.paper {
+  --surface: color-mix(in srgb, var(--ct-ink) 86%, var(--brass) 14%);
+  --surface-2: var(--ct-ink);
+  --line-strong: color-mix(in srgb, var(--ct-bg) 40%, var(--ct-ink));
+}
+.ct-swatch.night {
+  --surface: color-mix(in srgb, var(--info) 10%, var(--ct-edge));
+  --surface-2: color-mix(in srgb, var(--info) 18%, var(--ct-edge));
+  --line-strong: color-mix(in srgb, var(--info) 36%, var(--ct-edge));
+}
+.ct-swatch.contrast {
+  --surface: var(--ct-edge);
+  --surface-2: var(--ct-bg);
+  --line-strong: var(--ct-ink-2);
+}
+.ct-swatch.contrast span { border-width: 2px; }
+
+/* Invite: warm coral, the reward for bringing someone to your room (utils/rewards.js). */
+html.card-theme-invite .board-grid,
+html.card-theme-invite .game-board {
+  --surface: color-mix(in srgb, var(--bad) 12%, var(--ct-bg));
+  --surface-2: color-mix(in srgb, var(--bad) 20%, var(--ct-bg));
+  --surface-3: color-mix(in srgb, var(--bad) 28%, var(--ct-bg));
+  --bg-raised: color-mix(in srgb, var(--bad) 7%, var(--ct-bg));
+  --line-strong: color-mix(in srgb, var(--bad) 42%, var(--ct-bg));
+  --ink-2: color-mix(in srgb, var(--brass) 25%, var(--ct-ink));
+}
+.ct-swatch.invite {
+  --surface: color-mix(in srgb, var(--bad) 12%, var(--ct-bg));
+  --surface-2: color-mix(in srgb, var(--bad) 20%, var(--ct-bg));
+  --line-strong: color-mix(in srgb, var(--bad) 42%, var(--ct-bg));
+}

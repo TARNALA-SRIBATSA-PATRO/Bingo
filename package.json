@@ -1,11 +1,12 @@
 {
   "name": "bingo-multiplayer",
-  "version": "2.7.0",
+  "version": "2.8.0",
   "description": "Multiplayer Bingo Game",
   "scripts": {
     "start": "cd server && npm start",
     "build": "cd client && npm install && npm run build && cd ../server && npm install",
-    "install:all": "cd server && npm install && cd ../client && npm install"
+    "install:all": "cd server && npm install && cd ../client && npm install",
+    "test": "npm --prefix client test && npm --prefix server test"
   },
   "engines": {
     "node": ">=18.0.0"

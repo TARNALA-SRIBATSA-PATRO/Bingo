@@ -1,0 +1,62 @@
+.mode-picker { display: flex; flex-direction: column; gap: 6px; }
+.mode-picker-head { display: flex; align-items: center; justify-content: space-between; }
+.mode-picker-label { font-size: 13px; font-weight: 600; color: var(--ink-2); }
+
+.mode-seg {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+}
+.mode-seg-btn {
+  min-height: 36px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
+}
+.mode-seg-btn:hover:not(:disabled) { color: var(--ink); }
+.mode-seg-btn.active { background: var(--surface); color: var(--brass); box-shadow: inset 0 0 0 1px var(--brass); }
+.mode-seg-btn:disabled { cursor: default; opacity: 0.6; }
+.mode-seg-btn:focus-visible { outline: 2px solid var(--brass); outline-offset: 1px; }
+
+.mode-picker-desc { margin: 0; font-size: 12.5px; color: var(--ink-3); line-height: 1.35; }
+
+.pattern-row { display: flex; align-items: center; gap: 10px; }
+.pattern-chips { display: flex; flex-wrap: wrap; gap: 6px; flex: 1; min-width: 0; }
+.pattern-chip {
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.pattern-chip.active { border-color: var(--brass); color: var(--brass); background: var(--brass-soft); }
+.pattern-chip:disabled { cursor: default; opacity: 0.6; }
+
+.pattern-preview {
+  display: grid;
+  grid-template-columns: repeat(5, 7px);
+  gap: 2px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  flex: none;
+}
+.pattern-preview i { width: 7px; height: 7px; border-radius: 1px; background: var(--surface-3); }
+.pattern-preview i.on { background: var(--brass); }

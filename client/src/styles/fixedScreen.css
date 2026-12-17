@@ -1,0 +1,87 @@
+/*
+  Phone game screens (board setup and play) behave like an app screen: they fill the visible
+  viewport and the page never scrolls. Only bottom sheets scroll inside. html.screen-fixed is set
+  by hooks/useFixedScreen.js while one of those screens is open. Viewport units divide by --zoom
+  because utils/phoneLayout.js zooms the root in desktop-site mode; the max-width blocks are also
+  applied under html.phone-N by the build (see vite.config.js).
+*/
+
+/* Sheets and their scrim are phone-only; on wider screens the same content sits in the sidebar. */
+.sheet-head, .sheet-scrim { display: none; }
+
+@media (max-width: 768px) {
+  html.screen-fixed,
+  html.screen-fixed body,
+  html.screen-fixed #root {
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+  html.screen-fixed .app-wrapper {
+    height: calc(100vh / var(--zoom, 1));
+    height: calc(100dvh / var(--zoom, 1));
+    min-height: 0;
+    overflow: hidden;
+  }
+  html.screen-fixed .site-footer { display: none; }
+
+  html.screen-fixed .sheet-scrim {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 59;
+    background: var(--edge);
+    opacity: 0.6;
+  }
+  html.screen-fixed .sheet-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding: 12px 0 8px;
+    background: var(--bg-raised);
+    border-bottom: 1px solid var(--line);
+  }
+  html.screen-fixed .sheet-head .btn { min-height: 40px; }
+}
+
+/* Landscape phones: same fixed screen. */
+@media (max-height: 500px) and (orientation: landscape) {
+  html.screen-fixed,
+  html.screen-fixed body,
+  html.screen-fixed #root {
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+  html.screen-fixed .app-wrapper {
+    height: calc(100vh / var(--zoom, 1));
+    height: calc(100dvh / var(--zoom, 1));
+    min-height: 0;
+    overflow: hidden;
+  }
+  html.screen-fixed .site-footer { display: none; }
+  html.screen-fixed .sheet-scrim {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 59;
+    background: var(--edge);
+    opacity: 0.6;
+  }
+  html.screen-fixed .sheet-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding: 10px 0 6px;
+    background: var(--bg-raised);
+    border-bottom: 1px solid var(--line);
+  }
+}

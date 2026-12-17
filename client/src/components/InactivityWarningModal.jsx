@@ -1,10 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { useGame } from '../context/GameContext';
+import { useT } from '../i18n';
 import './InactivityWarningModal.css';
 
 export default function InactivityWarningModal() {
   const { inactivityWarning, keepRoomAlive, deleteRoomNow } = useGame() || {};
   const [secondsLeft, setSecondsLeft] = useState(10);
+  const t = useT();
 
   useEffect(() => {
     if (!inactivityWarning) {
@@ -47,18 +49,18 @@ export default function InactivityWarningModal() {
         </div>
 
         <h3 id="inactivity-title" className="inactivity-title">
-          Room Inactivity Warning
+          {t('idle.title')}
         </h3>
         
         <p id="inactivity-desc" className="inactivity-desc">
           {inactivityWarning.isSolo === false
-            ? `No activity has been detected from any player in this room. If any player clicks "Do Not Delete", the room will stay open for everyone.`
-            : `You are currently the only player in this room and no activity was detected.`}
+            ? t('idle.group')
+            : t('idle.solo')}
         </p>
 
         <div className="inactivity-countdown-box">
-          <span className="inactivity-countdown-label">Deleting room in</span>
-          <span className="inactivity-timer-num">{secondsLeft}s</span>
+          <span className="inactivity-countdown-label">{t('idle.deleting')}</span>
+          <span className="inactivity-timer-num">{t('idle.seconds', { n: secondsLeft })}</span>
           <div className="inactivity-progress-track">
             <div 
               className="inactivity-progress-fill" 
@@ -74,7 +76,7 @@ export default function InactivityWarningModal() {
             onClick={keepRoomAlive}
             autoFocus
           >
-            Do Not Delete (Keep Room Open)
+            {t('idle.keep')}
           </button>
           
           <button 
@@ -82,7 +84,7 @@ export default function InactivityWarningModal() {
             className="btn btn-ghost inactivity-delete-btn"
             onClick={deleteRoomNow}
           >
-            Delete &amp; Leave Room
+            {t('idle.leave')}
           </button>
         </div>
       </div>

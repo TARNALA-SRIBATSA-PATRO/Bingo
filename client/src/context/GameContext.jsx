@@ -8,10 +8,16 @@ import {
 } from '../utils/storageUtils';
 import {
   generateBotBoard,
-  getBotNextMove,
   checkBingoLines
 } from '../utils/botEngine';
 import { trackBotGame, trackPushConversion } from '../services/analytics';
+import useGameFeedback, { recordLeftRound } from '../hooks/useGameFeedback';
+import useBotChatter from '../hooks/useBotChatter';
+import { botThinkDelay, botMoveFor } from '../utils/botTurn';
+import { dailySetup } from '../utils/dailyChallenge';
+import { getDeviceId } from '../utils/identity';
+import { isQuickMatchClaimed } from '../utils/quickMatch';
+import { t } from '../i18n';
 
 const GameContext = createContext(null);
 
@@ -21,6 +27,7 @@ const ACK_TIMEOUT_MS = 6000;
 // A rejoin waits longer: right after a deploy the server may still be loading its store.
 const REJOIN_TIMEOUT_MS = 15000;
 const ROOM_SCREENS = ['/game', '/board-setup'];
+const CHAT_KEEP = 100;
 
 function saveSession(data) {
   try { localStorage.setItem(SESSION_KEY, JSON.stringify(data)); } catch {}
@@ -42,13 +49,13 @@ function emitWithAck(socket, event, payload, cb, timeoutMs = ACK_TIMEOUT_MS) {
   const timer = setTimeout(() => {
     if (done) return;
     done = true;
-    cb({ success: false, error: 'The connection timed out. Check your connection and try again.', timedOut: true });
+    cb({ success: false, error: t('game.notif.timedOut'), timedOut: true });
   }, timeoutMs);
   socket.emit(event, payload, (res) => {
     if (done) return;
     done = true;
     clearTimeout(timer);
-    cb(res || { success: false, error: 'No answer from the server.' });
+    cb(res || { success: false, error: t('game.notif.noAnswer') });
   });
 }
 
@@ -57,7 +64,16 @@ function gameOverFromRoom(room) {
   const history = room?.gameHistory || [];
   const last = history[history.length - 1];
   if (!last || last.gameIndex !== room.currentGameIndex) return null;
-  return { winners: last.winners || [], gameHistory: history, draw: Boolean(last.draw) };
+  return {
+    winners: last.winners || [],
+    gameHistory: history,
+    draw: Boolean(last.draw),
+    tied: last.tied || [],
+    reason: last.reason || null,
+    leftNames: last.leftNames || [],
+    goal: last.goal || null,
+    awards: Array.isArray(last.awards) ? last.awards : []
+  };
 }
 
 export function GameProvider({ children }) {
@@ -72,6 +88,11 @@ export function GameProvider({ children }) {
   const [shareModalData, setShareModalData] = useState(null);
   const [inactivityWarning, setInactivityWarning] = useState(null);
   const [showLeaveModal, setShowLeaveModal] = useState(false);
+  // The result popup can be put aside to look at the final card; a new result brings it back.
+  const [resultHidden, setResultHidden] = useState(false);
+  useEffect(() => { setResultHidden(false); }, [gameOver]);
+  // Room chat for the current room, newest last.
+  const [chatMessages, setChatMessages] = useState([]);
   // True while a saved multiplayer session is being re-attached, so the room screens wait instead
   // of sending the player to the lobby before the room arrives.
   const [sessionPending, setSessionPending] = useState(() => hasMultiplayerSession());
@@ -93,6 +114,15 @@ export function GameProvider({ children }) {
     roomRef.current.id = roomData?.id || null;
     roomRef.current.isBot = Boolean(roomData?.isBot);
   }, [roomData?.id, roomData?.isBot]);
+  // Chat belongs to one room; moving to another starts it empty.
+  const chatRoomRef = useRef(null);
+  useEffect(() => {
+    const id = roomData?.id || null;
+    if (chatRoomRef.current !== id) {
+      chatRoomRef.current = id;
+      setChatMessages([]);
+    }
+  }, [roomData?.id]);
   const myIdRef = useRef('');
   useEffect(() => { myIdRef.current = playerId; }, [playerId]);
 
@@ -112,6 +142,7 @@ export function GameProvider({ children }) {
     setInactivityWarning(null);
     setShowLeaveModal(false);
     setSessionPending(false);
+    setChatMessages([]);
     const persistent = getPersistentPlayerNameSync();
     setPlayerName(persistent || '');
   }, []);
@@ -185,7 +216,18 @@ export function GameProvider({ children }) {
           // A round that is being set up goes to board setup. A running or finished round stays on
           // the game screen, where a finished round shows its result.
           const target = res.status === 'filling' ? '/board-setup' : '/game';
-          if (window.location.pathname !== target) navigateRef.current(target);
+          // An invite link to another room is open in the lobby: let that join go ahead instead
+          // of pulling the player back into this room.
+          // (The lobby strips the code from the address once read and keeps it here.)
+          let inviteElsewhere = false;
+          try {
+            const params = new URLSearchParams(window.location.search);
+            const code = (params.get('room') || params.get('join') || window.__BINGO_INVITE_CODE__ || '').trim().toUpperCase();
+            inviteElsewhere = window.location.pathname === '/lobby' && Boolean(code) && code !== cleanRoomId;
+          } catch {}
+          // Leaving the app through Exit: no redirects while history unwinds.
+          const exiting = Boolean(window.__BINGO_EXITING__);
+          if (!inviteElsewhere && !exiting && window.location.pathname !== target) navigateRef.current(target);
           return;
         }
         const err = res.error;
@@ -196,8 +238,8 @@ export function GameProvider({ children }) {
         }
         const wasOnRoomScreen = onRoomScreen();
         resetRoomState();
-        if (wasOnRoomScreen) {
-          showNotif(err === 'Player not found in room' ? 'You are no longer in that room.' : 'That room has closed.', 'warning', 5000);
+        if (wasOnRoomScreen && !window.__BINGO_EXITING__) {
+          showNotif(err === 'Player not found in room' ? t('game.notif.notInRoom') : t('game.notif.roomClosed'), 'warning', 5000);
           navigateRef.current('/lobby');
         }
       }, REJOIN_TIMEOUT_MS);
@@ -212,6 +254,22 @@ export function GameProvider({ children }) {
     };
   }, [socket, showNotif, resetRoomState]);
 
+  // Quick match safety net: a match:found that no running search took (it ended a moment before,
+  // or the lobby is closed) gives the seat straight back, so nobody waits for a ghost player.
+  // Checked after the other listeners have run, so useQuickMatch can claim it first.
+  useEffect(() => {
+    if (!socket) return undefined;
+    const onMatchFound = (match) => {
+      if (!match || !match.roomId) return;
+      setTimeout(() => {
+        if (isQuickMatchClaimed(match)) return;
+        socket.emit('room:leave', { roomId: match.roomId }, () => {});
+      }, 0);
+    };
+    socket.on('match:found', onMatchFound);
+    return () => socket.off('match:found', onMatchFound);
+  }, [socket]);
+
   // 3. Socket event listeners for multiplayer rooms
   useEffect(() => {
     if (!socket) return;
@@ -223,13 +281,23 @@ export function GameProvider({ children }) {
       if (!id) return false;
       return !payload?.roomId || payload.roomId === id;
     };
+    // Every listener is removed by reference on cleanup, so other screens' listeners for the same
+    // events (the watch page's chat and game:over) are left alone.
+    const listeners = [];
+    const listen = (event, fn) => { socket.on(event, fn); listeners.push([event, fn]); };
 
-    socket.on('room:update', (data) => {
+    listen('room:update', (data) => {
       // Do not overwrite local offline bot match with socket updates
       if (roomRef.current.isBot) return;
       // When this frame arrived, so screens can compare the server's clock (serverNow) with this device's.
       data.receivedAt = Date.now();
       const ref = roomRef.current;
+      // Only the room this tab holds a seat in: the one on screen, else the saved session's (set
+      // before the first frame of a new room arrives). A frame for any other room is a seat this
+      // tab already gave up, or a quick-match seat it is handing back.
+      const session = loadSession();
+      const expected = ref.id || (session && !session.isBot && session.roomId ? String(session.roomId).toUpperCase() : null);
+      if (!data || !data.id || data.id !== expected) return;
       const version = typeof data.version === 'number' ? data.version : null;
       if (ref.id === data.id && version !== null && version < ref.version) return; // older than what is on screen
       const previousCreator = ref.id === data.id ? ref.creatorId : null;
@@ -245,78 +313,89 @@ export function GameProvider({ children }) {
         const host = (data.players || []).find(p => p.id === data.creatorId);
         if (host) {
           const me = myIdRef.current === data.creatorId;
-          showNotif(me ? 'You are now the host.' : `${host.name} is now the host.`, 'info', 4000);
+          showNotif(me ? t('game.notif.youHost') : t('game.notif.nameHost', { name: host.name }), 'info', 4000);
         }
       }
       if (data.turnSkippedFor && data.turnSkippedFor.name) {
         const me = myIdRef.current === data.turnSkippedFor.id;
-        showNotif(me ? 'You missed a turn while you were away.' : `${data.turnSkippedFor.name} missed a turn.`, 'warning', 4000);
+        showNotif(me ? t('game.notif.youMissed') : t('game.notif.nameMissed', { name: data.turnSkippedFor.name }), 'warning', 4000);
+      }
+      // Speed mode: the turn clock ran out and the server called a number for that player.
+      if (data.turnAutoFor && data.turnAutoFor.name) {
+        const me = myIdRef.current === data.turnAutoFor.id;
+        showNotif(me ? t('game.notif.youAuto', { n: data.turnAutoFor.number }) : t('game.notif.nameAuto', { name: data.turnAutoFor.name, n: data.turnAutoFor.number }), 'info', 3500);
       }
     });
 
-    socket.on('game:started', (payload) => {
+    listen('game:started', (payload) => {
       if (!forCurrentRoom(payload)) return;
       navigateRef.current('/game');
     });
 
-    socket.on('game:replaying', (payload) => {
+    listen('game:replaying', (payload) => {
       if (!forCurrentRoom(payload)) return;
       setGameOver(null);
       navigateRef.current('/board-setup');
     });
 
-    socket.on('game:over', (payload) => {
+    listen('game:over', (payload) => {
       if (!forCurrentRoom(payload)) return;
-      const { winners, gameHistory, draw } = payload;
-      setGameOver({ winners, gameHistory, draw: Boolean(draw) });
+      const { winners, gameHistory, draw, tied, reason, leftNames, goal, awards } = payload;
+      setGameOver({
+        winners: winners || [],
+        gameHistory,
+        draw: Boolean(draw),
+        tied: Array.isArray(tied) ? tied : [],
+        reason: reason || null,
+        leftNames: Array.isArray(leftNames) ? leftNames : [],
+        goal: goal || null,
+        awards: Array.isArray(awards) ? awards : []
+      });
       trackPushConversion();
     });
 
-    socket.on('player:left', (payload) => {
+    listen('player:left', (payload) => {
       if (!forCurrentRoom(payload)) return;
-      showNotif(`${payload.name} left the room`, 'warning');
+      showNotif(payload.reason === 'kicked' ? t('game.notif.kicked', { name: payload.name }) : t('game.notif.left', { name: payload.name }), payload.reason === 'kicked' ? 'info' : 'warning');
     });
 
-    socket.on('room:inactivityWarning', (payload) => {
+    listen('room:inactivityWarning', (payload) => {
       if (!forCurrentRoom(payload)) return;
       setInactivityWarning(payload || { countdown: 10, isSolo: false });
     });
 
-    socket.on('room:inactivityCancelled', (payload) => {
+    listen('room:inactivityCancelled', (payload) => {
       if (!forCurrentRoom(payload)) return;
       setInactivityWarning(null);
       if (payload?.savedBy) {
-        showNotif(`${payload.savedBy} kept the room active.`, 'success', 3000);
+        showNotif(t('game.notif.keptBy', { name: payload.savedBy }), 'success', 3000);
       }
     });
 
     const handleRoomClosed = (payload) => {
       if (!forCurrentRoom(payload)) return;
       resetRoomState();
-      showNotif(payload?.message || 'Room was closed.', 'warning', 5000);
+      showNotif(payload?.message || t('game.notif.closed'), 'warning', 5000);
       navigateRef.current('/lobby');
     };
 
-    socket.on('room:deletedForInactivity', handleRoomClosed);
-    socket.on('room:destroyed', handleRoomClosed);
+    listen('room:deletedForInactivity', handleRoomClosed);
+    listen('room:destroyed', handleRoomClosed);
+
+    // Room chat. Private messages only ever reach the sender and the recipient.
+    listen('chat:message', (msg) => {
+      if (!msg || !forCurrentRoom(msg)) return;
+      setChatMessages(prev => (prev.some(m => m.id === msg.id) ? prev : [...prev, msg].slice(-CHAT_KEEP)));
+    });
 
     // A short notice from the admin console to everyone in this room.
-    socket.on('room:notice', ({ roomId, text } = {}) => {
+    listen('room:notice', ({ roomId, text } = {}) => {
       const id = roomRef.current.id;
       if (!roomRef.current.isBot && id && roomId === id && text) showNotif(text, 'info', 6000);
     });
 
     return () => {
-      socket.off('room:update');
-      socket.off('room:notice');
-      socket.off('game:started');
-      socket.off('game:replaying');
-      socket.off('game:over');
-      socket.off('player:left');
-      socket.off('room:inactivityWarning');
-      socket.off('room:inactivityCancelled');
-      socket.off('room:deletedForInactivity', handleRoomClosed);
-      socket.off('room:destroyed', handleRoomClosed);
+      for (const [event, fn] of listeners) socket.off(event, fn);
     };
   }, [socket, showNotif, resetRoomState]);
 
@@ -330,14 +409,19 @@ export function GameProvider({ children }) {
   }, [socket]);
 
   // Bot mode: everything runs locally.
-  const startBotGame = useCallback((name, difficulty = 'pro', cb) => {
+  // opts: { style } a playing style from botEngine BOT_STYLES; { quickMatch: { name, style,
+  // displayCode } } a quick match that found nobody, played against a computer opponent under a
+  // person's name; { daily: true } today's daily challenge (utils/dailyChallenge.js).
+  const startBotGame = useCallback((name, difficulty = 'pro', cb, opts = {}) => {
     const cleanName = (name || '').trim();
     const myId = 'player-user';
     const botId = 'bot-opponent';
 
     releaseMultiplayerSeat();
 
-    const botBoard = generateBotBoard(difficulty);
+    const daily = opts.daily ? dailySetup() : null;
+    const quick = opts.quickMatch || null;
+    const botBoard = daily ? daily.botBoard : generateBotBoard(difficulty);
     botSecretBoardRef.current = botBoard;
 
     const userPlayer = {
@@ -352,7 +436,7 @@ export function GameProvider({ children }) {
 
     const botPlayer = {
       id: botId,
-      name: 'BingoBot',
+      name: quick?.name || 'BingoBot',
       difficulty,
       board: [], // Hidden during match for fair play
       secretBoard: botBoard,
@@ -369,12 +453,17 @@ export function GameProvider({ children }) {
       });
     } catch {}
 
-    const botRoomId = `BOT-${difficulty.toUpperCase()}-${Date.now().toString(36).slice(-4).toUpperCase()}`;
+    const botRoomId = `BOT-${daily ? 'DAILY' : quick ? 'QM' : difficulty.toUpperCase()}-${Date.now().toString(36).slice(-4).toUpperCase()}`;
 
     const newRoomData = {
       id: botRoomId,
       isBot: true,
       difficulty,
+      style: quick?.style || opts.style || null,
+      ...(quick ? { disguised: true, displayCode: quick.displayCode || null } : {}),
+      ...(daily ? { daily: { key: daily.key, suggestedBoard: daily.suggestedBoard } } : {}),
+      // The guided practice game (components/TutorialLayer.jsx): not counted anywhere.
+      ...(opts.tutorial ? { tutorial: true } : {}),
       status: 'filling',
       creatorId: myId,
       players: [userPlayer, botPlayer],
@@ -388,7 +477,7 @@ export function GameProvider({ children }) {
     };
 
     setPlayerName(cleanName);
-    setPersistentPlayerName(cleanName);
+    if (!opts.tutorial) setPersistentPlayerName(cleanName);
     setPlayerId(myId);
     setRoomData(newRoomData);
     setGameOver(null);
@@ -436,7 +525,8 @@ export function GameProvider({ children }) {
   }, []);
 
   // Multiplayer: create and join rooms.
-  const createRoom = useCallback((name, cb) => {
+  // settings: game mode from the Make room form (utils/gameModes.js); missing means Classic.
+  const createRoom = useCallback((name, cb, settings = null) => {
     const cleanName = (name || '').trim();
 
     if (typeof navigator !== 'undefined' && !navigator.onLine) {
@@ -456,7 +546,7 @@ export function GameProvider({ children }) {
     }
 
     releaseMultiplayerSeat();
-    emitWithAck(socket, 'room:create', { name: cleanName }, (res) => {
+    emitWithAck(socket, 'room:create', { name: cleanName, deviceId: getDeviceId(), ...(settings ? { settings } : {}) }, (res) => {
       if (res.success) {
         setPlayerName(cleanName);
         setPersistentPlayerName(cleanName);
@@ -491,26 +581,78 @@ export function GameProvider({ children }) {
       return;
     }
 
+    const joinByName = () => {
+      emitWithAck(socket, 'room:join', { name: cleanName, roomId: cleanRoomId, deviceId: getDeviceId() }, (res) => {
+        if (res.success) {
+          setPlayerName(cleanName);
+          setPersistentPlayerName(cleanName);
+          setPlayerId(res.playerId);
+          setGameOver(null);
+          saveSession({ playerName: cleanName, playerId: res.playerId, token: res.token, roomId: cleanRoomId, isBot: false });
+          setSessionPending(true);
+          // Taking a seat back in a running or finished round lands on the game screen.
+          navigate(res.status && res.status !== 'filling' ? '/game' : '/board-setup');
+        }
+        if (cb) cb(res);
+      });
+    };
+
+    // Already holding a seat in this very room (the host opening their own invite link, or the
+    // link opened in a second tab): take that seat back with its credentials. Giving it up first
+    // would empty the room and close it before the join arrived.
+    const session = loadSession();
+    const sameRoom = session && !session.isBot && session.playerId && session.token
+      && String(session.roomId || '').trim().toUpperCase() === cleanRoomId;
+    if (sameRoom) {
+      emitWithAck(socket, 'room:rejoin', { roomId: cleanRoomId, playerId: session.playerId, token: session.token }, (res) => {
+        if (res.success) {
+          setPlayerId(res.playerId);
+          setPlayerName(session.playerName || cleanName);
+          saveSession({ ...session, roomId: cleanRoomId, playerId: res.playerId, token: res.token || session.token });
+          setSessionPending(true);
+          navigate(res.status === 'filling' ? '/board-setup' : '/game');
+          if (cb) cb(res);
+          return;
+        }
+        // The saved seat is gone; this room's session is stale, so drop it without a leave (there is
+        // no seat to give up) and join by name.
+        if (res.error === 'Player not found in room') {
+          clearSession();
+          roomRef.current = { id: null, version: -1, creatorId: null, isBot: false };
+          joinByName();
+          return;
+        }
+        if (cb) cb(res);
+      }, REJOIN_TIMEOUT_MS);
+      return;
+    }
+
     releaseMultiplayerSeat();
-    emitWithAck(socket, 'room:join', { name: cleanName, roomId: cleanRoomId }, (res) => {
-      if (res.success) {
-        setPlayerName(cleanName);
-        setPersistentPlayerName(cleanName);
-        setPlayerId(res.playerId);
-        setGameOver(null);
-        saveSession({ playerName: cleanName, playerId: res.playerId, token: res.token, roomId: cleanRoomId, isBot: false });
-        setSessionPending(true);
-        // Taking a seat back in a running or finished round lands on the game screen.
-        navigate(res.status && res.status !== 'filling' ? '/game' : '/board-setup');
-      }
-      if (cb) cb(res);
-    });
+    joinByName();
   }, [socket, navigate, releaseMultiplayerSeat]);
+
+  // Quick match (hooks/useQuickMatch.js): the server has already seated this socket in a new room
+  // (match:found); take it the same way a successful join does.
+  // match.name is the seat's name, which has a number added when two players share a name
+  // ("Asha 2"); it is shown in this room, while the saved name stays as the player typed it.
+  const acceptMatch = useCallback((name, match) => {
+    const cleanName = (name || '').trim();
+    const seatName = (typeof match.name === 'string' && match.name.trim()) || cleanName;
+    clearSession();
+    roomRef.current = { id: null, version: -1, creatorId: null, isBot: false };
+    setPlayerName(seatName);
+    setPersistentPlayerName(cleanName);
+    setPlayerId(match.playerId);
+    setGameOver(null);
+    saveSession({ playerName: seatName, playerId: match.playerId, token: match.token, roomId: match.roomId, isBot: false });
+    setSessionPending(true);
+    navigate(match.status && match.status !== 'filling' ? '/game' : '/board-setup');
+  }, [navigate]);
 
   // Game actions are not queued while the connection is down; the player is asked to try again
   // once it is back, instead of a buffered action arriving under a new socket id.
   const offlineReply = (cb) => {
-    if (cb) cb({ success: false, error: 'Reconnecting. Try again in a moment.' });
+    if (cb) cb({ success: false, error: t('game.notif.reconnecting') });
   };
 
   // Submit the card.
@@ -530,13 +672,13 @@ export function GameProvider({ children }) {
       };
 
       // 2. Refresh bot player
-      const botBoard = botSecretBoardRef.current || generateBotBoard(roomData.difficulty);
+      const botBoard = botSecretBoardRef.current || (roomData.daily?.key ? dailySetup(roomData.daily.key).botBoard : generateBotBoard(roomData.difficulty));
       botSecretBoardRef.current = botBoard;
 
       const botPlayer = {
         ...(roomData.players.find(p => p.id === botId) || {}),
         id: botId,
-        name: 'BingoBot',
+        name: roomData.players.find(p => p.id === botId)?.name || 'BingoBot',
         difficulty: roomData.difficulty,
         board: [], // keep hidden during game
         secretBoard: botBoard,
@@ -559,6 +701,8 @@ export function GameProvider({ children }) {
         }
       }
 
+      // The daily challenge is the same game for everyone: the player always calls first.
+      if (roomData.daily?.key || roomData.tutorial) firstTurnId = myId;
       if (!firstTurnId) {
         firstTurnId = Math.random() < 0.5 ? myId : botId;
       }
@@ -608,7 +752,7 @@ export function GameProvider({ children }) {
   const callNumber = useCallback((number, cb, isBotCall = false) => {
     if (roomData?.isBot) {
       if (roomData.status !== 'playing') {
-        if (cb) cb({ success: false, error: 'The game is not in progress.' });
+        if (cb) cb({ success: false, error: t('game.notif.notPlaying') });
         return;
       }
 
@@ -617,7 +761,7 @@ export function GameProvider({ children }) {
 
       // Turn Validation Guard: Only allow moves during the caller's legitimate turn
       if (!isBotCall && currentTurnPlayerId !== effectivePlayerId) {
-        if (cb) cb({ success: false, error: 'It is not your turn. Wait for the bot to call a number.' });
+        if (cb) cb({ success: false, error: roomData.disguised ? t('game.notif.notYourTurn') : t('game.notif.notYourTurnBot') });
         return;
       }
       if (isBotCall && currentTurnPlayerId !== 'bot-opponent') {
@@ -627,11 +771,11 @@ export function GameProvider({ children }) {
 
       const num = parseInt(number, 10);
       if (roomData.calledNumbers.includes(num)) {
-        if (cb) cb({ success: false, error: 'That number was already called.' });
+        if (cb) cb({ success: false, error: t('game.notif.alreadyCalled') });
         return;
       }
       if (isNaN(num) || num < 1 || num > 25) {
-        if (cb) cb({ success: false, error: 'That number is not valid.' });
+        if (cb) cb({ success: false, error: t('game.notif.invalid') });
         return;
       }
 
@@ -700,7 +844,7 @@ export function GameProvider({ children }) {
 
         const durationMs = roomData.matchStartTime ? (Date.now() - roomData.matchStartTime) : null;
 
-        trackBotGame({
+        if (!roomData.tutorial) trackBotGame({
           difficulty: roomData.difficulty || 'pro',
           winner: winnerResult,
           durationMs
@@ -778,7 +922,8 @@ export function GameProvider({ children }) {
 
     clearTimeout(botTurnTimerRef.current);
     // Natural human-like thinking delay (750ms - 1100ms)
-    const thinkingDelay = 750 + Math.floor(Math.random() * 350);
+    // A plain bot answers quickly; a quick-match opponent takes a person's time (utils/botTurn.js).
+    const thinkingDelay = botThinkDelay(roomData);
 
     botTurnTimerRef.current = setTimeout(() => {
       const botPlayer = roomData.players.find(p => p.id === 'bot-opponent');
@@ -786,11 +931,7 @@ export function GameProvider({ children }) {
 
       if (!botBoard) return;
 
-      const botMove = getBotNextMove({
-        botBoard,
-        calledNumbers: roomData.calledNumbers || [],
-        difficulty: roomData.difficulty || 'pro'
-      });
+      const botMove = botMoveFor(roomData, botBoard);
 
       if (botMove !== null && botMove !== undefined) {
         callNumber(botMove, null, true);
@@ -813,8 +954,8 @@ export function GameProvider({ children }) {
     if (roomData?.isBot) {
       setGameOver(null);
 
-      // Generate a fresh new board for the bot
-      const newBotBoard = generateBotBoard(roomData.difficulty);
+      // A fresh board for the bot; the daily challenge plays the day's card again.
+      const newBotBoard = roomData.daily?.key ? dailySetup(roomData.daily.key).botBoard : generateBotBoard(roomData.difficulty);
       botSecretBoardRef.current = newBotBoard;
 
       const myId = playerId || 'player-user';
@@ -884,6 +1025,7 @@ export function GameProvider({ children }) {
   }, []);
 
   const leaveRoom = useCallback((force = false) => {
+    recordLeftRound(); // a round left while running counts as left in the stats
     if (socket && !roomData?.isBot) {
       socket.emit('room:leave');
     }
@@ -921,6 +1063,54 @@ export function GameProvider({ children }) {
     });
   }, [socket, roomData?.isBot]);
 
+  // Game mode: the host changes it while cards are being filled (server room:settings).
+  const setRoomSettings = useCallback((settings, cb) => {
+    if (!socket || roomData?.isBot) {
+      if (cb) cb({ success: false, error: 'Bot games are always Classic.' });
+      return;
+    }
+    if (!socket.connected) return offlineReply(cb);
+    emitWithAck(socket, 'room:settings', { settings }, (res) => {
+      if (cb) cb(res);
+    });
+  }, [socket, roomData?.isBot]);
+
+  // Room chat: { kind: 'text' | 'reaction', text, to } where to is a player id or null for everyone.
+  const sendChat = useCallback(({ kind = 'text', text, to = null } = {}, cb) => {
+    // A quick match against the computer opponent: messages stay on this device.
+    if (roomData?.isBot && roomData?.disguised) {
+      const clean = String(text || '').trim().slice(0, 140);
+      if (!clean) { if (cb) cb({ success: false, error: 'Type a message first.' }); return; }
+      const me = roomData.players.find(p => p.id === (playerId || 'player-user'));
+      const msg = {
+        id: `local-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`,
+        roomId: roomData.id, fromId: me?.id || 'player-user', fromName: me?.name || playerName,
+        kind, text: clean, to: to || null, toName: to ? (roomData.players.find(p => p.id === to)?.name || null) : null, at: Date.now()
+      };
+      setChatMessages(prev => [...prev, msg].slice(-CHAT_KEEP));
+      if (cb) cb({ success: true });
+      return;
+    }
+    if (!socket || roomData?.isBot) {
+      if (cb) cb({ success: false, error: 'Chat is for rooms with other players.' });
+      return;
+    }
+    if (!socket.connected) return offlineReply(cb);
+    emitWithAck(socket, 'chat:send', { kind, text, to: to || null }, (res) => {
+      if (cb) cb(res);
+    });
+  }, [socket, roomData, playerId, playerName]);
+
+  // Bring the result popup back after looking at the card. A player who came back to a finished
+  // round may have no result yet; it is rebuilt from the room.
+  const showResult = useCallback(() => {
+    if (!gameOver && roomData?.status === 'finished') {
+      const rebuilt = gameOverFromRoom(roomData);
+      if (rebuilt) setGameOver(rebuilt);
+    }
+    setResultHidden(false);
+  }, [gameOver, roomData]);
+
   // Inactivity monitoring (multiplayer and bot).
   const keepRoomAlive = useCallback(() => {
     if (roomData?.isBot) {
@@ -928,12 +1118,12 @@ export function GameProvider({ children }) {
       botInactivityWarningTimerRef.current = null;
       setInactivityWarning(null);
       lastUserActivityRef.current = Date.now();
-      showNotif('You kept the match active.', 'success', 2500);
+      showNotif(t('game.notif.youKeptMatch'), 'success', 2500);
       return;
     }
     if (socket) socket.emit('room:keepAlive');
     setInactivityWarning(null);
-    showNotif('You kept the room active.', 'success', 2500);
+    showNotif(t('game.notif.youKeptRoom'), 'success', 2500);
   }, [socket, showNotif, roomData?.isBot]);
 
   const isCreator = roomData?.isBot ? true : roomData?.creatorId === playerId;
@@ -987,7 +1177,7 @@ export function GameProvider({ children }) {
         botInactivityWarningTimerRef.current = setTimeout(() => {
           setInactivityWarning(null);
           leaveRoom();
-          showNotif('The match was closed after a long pause.', 'warning', 5000);
+          showNotif(t('game.notif.matchClosed'), 'warning', 5000);
         }, 10000);
       }
     }, 4000);
@@ -1003,6 +1193,11 @@ export function GameProvider({ children }) {
     roomData?.turnOrder[roomData?.currentTurnIndex] &&
     roomData?.turnOrder[roomData?.currentTurnIndex] === effectivePlayerId
   );
+  // Device-local stats for each finished round, and haptics (see hooks/useGameFeedback.js).
+  useGameFeedback({ roomData, gameOver, myId: effectivePlayerId, isMyTurn, myPlayer });
+  // The quick-match computer opponent's occasional reactions and messages.
+  const addLocalChat = useCallback((msg) => setChatMessages(prev => [...prev, msg].slice(-CHAT_KEEP)), []);
+  useBotChatter({ roomData, gameOver, playerId: effectivePlayerId, chatMessages, addMessage: addLocalChat });
 
   return (
     <GameContext.Provider value={{
@@ -1010,10 +1205,12 @@ export function GameProvider({ children }) {
       roomData, playerId, myPlayer, isCreator, isMyTurn, sessionPending,
       notification, showNotif,
       gameOver, setGameOver,
-      createRoom, joinRoom, startBotGame, submitBoard, startGame, callNumber, replayGame, setNextReady,
+      resultHidden, setResultHidden, showResult,
+      chatMessages, sendChat,
+      createRoom, joinRoom, startBotGame, acceptMatch, submitBoard, startGame, callNumber, replayGame, setNextReady,
       leaveRoom: requestLeaveRoom,
       actualLeaveRoom: leaveRoom,
-      transferCreator,
+      transferCreator, setRoomSettings,
       showLeaveModal, setShowLeaveModal,
       shareModalData, setShareModalData,
       inactivityWarning, keepRoomAlive, deleteRoomNow

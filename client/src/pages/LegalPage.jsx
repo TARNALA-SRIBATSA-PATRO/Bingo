@@ -2,9 +2,11 @@ import { useNavigate } from 'react-router-dom';
 import LegalContent from '../components/LegalContent';
 import TopActions from '../components/TopActions';
 import { ArrowLeftIcon } from '../components/Icons';
+import { useT } from '../i18n';
 import './LegalPage.css';
 
 export default function LegalPage() {
+  const t = useT();
   const navigate = useNavigate();
 
   return (
@@ -13,7 +15,7 @@ export default function LegalPage() {
 
       <button className="btn btn-ghost back-btn legal-back-btn" onClick={() => navigate('/')}>
         <ArrowLeftIcon size={16} />
-        <span>Back</span>
+        <span>{t('common.back')}</span>
       </button>
 
       <main className="legal-page-container">
@@ -23,8 +25,8 @@ export default function LegalPage() {
               <span key={letter} className="brand-tile">{letter}</span>
             ))}
           </div>
-          <h1 className="legal-page-h1">Terms and disclaimer</h1>
-          <p className="legal-page-tagline">Who owns what, what we are not responsible for, and how the game may be used.</p>
+          <h1 className="legal-page-h1">{t('legalChrome.pageTitle')}</h1>
+          <p className="legal-page-tagline">{t('legalChrome.tagline')}</p>
         </header>
 
         <div className="legal-page-card">

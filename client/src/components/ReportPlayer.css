@@ -1,0 +1,64 @@
+/* Flag button on a player's chip, and the report dialog. */
+.report-flag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  margin-left: 2px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink-3);
+  cursor: pointer;
+  position: relative;
+}
+/* A bigger invisible touch target than the drawn button. */
+.report-flag::after { content: ''; position: absolute; inset: -8px; }
+.report-flag:hover { color: var(--bad); background: var(--bad-soft); }
+
+.report-overlay { z-index: 1100; }
+.report-panel {
+  max-width: 400px;
+  max-height: calc(100dvh - 32px - var(--safe-top) - var(--safe-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.report-panel h3 { font-size: 1.15rem; overflow-wrap: anywhere; }
+.report-sub { font-size: 0.875rem; line-height: 1.45; }
+
+.report-reasons { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.report-reason {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line-strong);
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+.report-reason input { accent-color: var(--brass); margin: 0; }
+.report-reason.active { border-color: var(--brass); background: var(--brass-soft); }
+
+.report-details {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line-strong);
+  background: var(--bg-raised);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.9rem;
+  resize: none;
+}
+.report-details:focus-visible { outline: none; border-color: var(--brass); }
+
+.report-actions { display: flex; justify-content: flex-end; gap: 8px; }

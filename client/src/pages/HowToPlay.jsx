@@ -1,18 +1,20 @@
 import { useNavigate } from 'react-router-dom';
 import TopActions from '../components/TopActions';
 import { ArrowLeftIcon, PlayIcon, CopyIcon, CrownIcon, ShuffleIcon, CheckIcon, CrosshairIcon, TrophyIcon, RefreshIcon } from '../components/Icons';
+import { requestTutorial } from '../utils/tutorial';
+import { useT } from '../i18n';
 import './HowToPlay.css';
 
 const SAMPLE_CARD = [14, 7, 22, 3, 19, 11, 25, 1, 16, 8, 4, 20, 13, 6, 24, 17, 9, 2, 21, 12, 5, 15, 18, 10, 23];
 
-const steps = [
+const buildSteps = (t) => [
   {
-    title: 'Make or join a room',
-    desc: 'One player creates a room and shares its 6-character code or link. Others enter the code to join. Each player gets a colour that marks the numbers they call.',
+    title: t('htp.s1'),
+    desc: t('htp.s1d'),
     visual: (
       <div className="htp-visual">
         <div className="htp-code">
-          <span className="eyebrow">Room</span>
+          <span className="eyebrow">{t('htp.room')}</span>
           <span className="htp-code-value">ABCD12</span>
           <CopyIcon size={14} />
         </div>
@@ -25,8 +27,8 @@ const steps = [
     )
   },
   {
-    title: 'Arrange your card',
-    desc: 'Place the numbers 1 to 25 on your own 5×5 card, each once. Tap empty cells to fill them in order, type numbers in manual mode, or shuffle a random card. Then submit it.',
+    title: t('htp.s2'),
+    desc: t('htp.s2d'),
     visual: (
       <div className="htp-visual">
         <div className="htp-grid">
@@ -35,31 +37,31 @@ const steps = [
           ))}
         </div>
         <div className="htp-row">
-          <span className="tag"><ShuffleIcon size={12} /> Shuffle</span>
-          <span className="tag tag-ok"><CheckIcon size={12} /> 25 of 25</span>
+          <span className="tag"><ShuffleIcon size={12} /> {t('htp.shuffle')}</span>
+          <span className="tag tag-ok"><CheckIcon size={12} /> {t('htp.filled')}</span>
         </div>
       </div>
     )
   },
   {
-    title: 'Take turns calling numbers',
-    desc: 'On your turn, tap an unmarked number on your card and confirm. That number is marked on every card in the room, in your colour.',
+    title: t('htp.s3'),
+    desc: t('htp.s3d'),
     visual: (
       <div className="htp-visual">
-        <div className="htp-turn"><CrosshairIcon size={14} /> Your turn</div>
+        <div className="htp-turn"><CrosshairIcon size={14} /> {t('htp.yourTurn')}</div>
         <div className="htp-row">
           <div className="htp-call" style={{ '--chip': '#e8775d' }}>17</div>
           <div className="htp-call-text">
-            <strong>Alex called 17</strong>
-            <span>Marked on every card</span>
+            <strong>{t('htp.called17')}</strong>
+            <span>{t('htp.markedAll')}</span>
           </div>
         </div>
       </div>
     )
   },
   {
-    title: 'Complete five lines',
-    desc: 'A full row, column or diagonal is a line. Each line lights the next letter of B-I-N-G-O on your card. Five lines wins the round.',
+    title: t('htp.s4'),
+    desc: t('htp.s4d'),
     visual: (
       <div className="htp-visual">
         <div className="htp-letters">
@@ -68,29 +70,29 @@ const steps = [
           ))}
         </div>
         <ul className="htp-lines">
-          <li className="done">Row 2</li>
-          <li className="done">Column 4</li>
-          <li className="done">Diagonal</li>
-          <li>Two more lines for G and O</li>
+          <li className="done">{t('htp.row2')}</li>
+          <li className="done">{t('htp.col4')}</li>
+          <li className="done">{t('htp.diagonal')}</li>
+          <li>{t('htp.twoMore')}</li>
         </ul>
       </div>
     )
   },
   {
-    title: 'Play another round',
-    desc: 'When someone reaches five lines the round ends. The host can start another round in the same room, and win counts carry over. If two players finish on the same call, the round is a draw.',
+    title: t('htp.s5'),
+    desc: t('htp.s5d'),
     visual: (
       <div className="htp-visual">
-        <div className="htp-win"><TrophyIcon size={16} /> Alex wins round 2</div>
+        <div className="htp-win"><TrophyIcon size={16} /> {t('htp.alexWins')}</div>
         <div className="htp-scores">
-          <span className="eyebrow">Wins</span>
+          <span className="eyebrow">{t('htp.wins')}</span>
           <div className="htp-row">
             <span className="lead">Alex 2</span>
             <span>Sam 1</span>
             <span>Jordan 0</span>
           </div>
         </div>
-        <span className="tag"><RefreshIcon size={12} /> Host starts round 3</span>
+        <span className="tag"><RefreshIcon size={12} /> {t('htp.hostStarts')}</span>
       </div>
     )
   }
@@ -98,6 +100,8 @@ const steps = [
 
 export default function HowToPlay() {
   const navigate = useNavigate();
+  const t = useT();
+  const steps = buildSteps(t);
 
   return (
     <div className="htp-page">
@@ -106,15 +110,15 @@ export default function HowToPlay() {
       <header className="htp-header">
         <button className="btn btn-ghost back-btn" onClick={() => navigate('/')}>
           <ArrowLeftIcon size={16} />
-          <span>Back</span>
+          <span>{t('common.back')}</span>
         </button>
-        <h1>How to play</h1>
-        <p>Five short steps. A round usually takes five to ten minutes.</p>
+        <h1>{t('htp.title')}</h1>
+        <p>{t('htp.lead')}</p>
       </header>
 
       <ol className="htp-steps">
         {steps.map((step, i) => (
-          <li key={step.title} className="htp-step">
+          <li key={i} className="htp-step">
             <div className="htp-step-head">
               <span className="step-num">{i + 1}</span>
               <h2>{step.title}</h2>
@@ -130,7 +134,11 @@ export default function HowToPlay() {
       <div className="htp-footer">
         <button className="btn btn-primary btn-large" onClick={() => navigate('/lobby')}>
           <PlayIcon size={18} />
-          Play
+          {t('common.play')}
+        </button>
+        <button className="btn btn-secondary btn-large" onClick={requestTutorial} type="button">
+          <CrosshairIcon size={18} />
+          {t('tutorial.howToPlayButton')}
         </button>
       </div>
     </div>

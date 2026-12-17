@@ -4,6 +4,8 @@ import { ALL_LINES, checkBingoLines } from '../utils/botEngine';
 import { getLayoutZoom } from '../utils/phoneLayout';
 import './BotBoardModal.css';
 import useModalA11y from '../hooks/useModalA11y';
+import useBackClosable from '../hooks/useBackClosable';
+import { useT, tOr } from '../i18n';
 
 const BINGO_LETTERS = ['B', 'I', 'N', 'G', 'O'];
 
@@ -53,10 +55,14 @@ export default function BotBoardModal({
   bingoLines = [], 
   lastMove = null, 
   difficulty = 'pro', 
-  onClose 
+  onClose,
+  // A quick-match opponent shown under a person's name: its name, no bot badge or level.
+  opponentName = null
 }) {
+  const t = useT();
   const panelRef = useRef(null);
   useModalA11y(panelRef, onClose);
+  useBackClosable(true, onClose);
   const boardRef = useRef(null);
   const [lineCoords, setLineCoords] = useState({});
   const [svgSize, setSvgSize] = useState({ w: 0, h: 0 });
@@ -140,11 +146,6 @@ export default function BotBoardModal({
 
   if (!board || !Array.isArray(board) || board.length !== 5) return null;
 
-  const difficultyLabels = {
-    beginner: 'Beginner',
-    intermediate: 'Intermediate',
-    pro: 'Pro'
-  };
 
   return (
     <div className="modal-overlay bot-board-modal-overlay" onClick={onClose} role="dialog" aria-modal="true">
@@ -153,17 +154,21 @@ export default function BotBoardModal({
         {/* Header */}
         <div className="bot-board-header">
           <div className="bot-avatar-badge">
-            <BotIcon size={24} className="bot-avatar-svg" />
+            {opponentName
+              ? <strong className="bot-avatar-svg" aria-hidden="true">{opponentName.charAt(0).toUpperCase()}</strong>
+              : <BotIcon size={24} className="bot-avatar-svg" />}
           </div>
           <div className="bot-header-titles">
             <div className="bot-title-row">
-              <h3>Bot's board</h3>
-              <span className={`difficulty-pill difficulty-${difficulty}`}>
-                {difficultyLabels[difficulty] || 'Pro'}
-              </span>
+              <h3>{opponentName ? t('game.namesCard', { name: opponentName }) : t('result.botCardTitle')}</h3>
+              {!opponentName && (
+                <span className={`difficulty-pill difficulty-${difficulty}`}>
+                  {tOr(`result.level.${difficulty}`, t('result.level.pro'))}
+                </span>
+              )}
             </div>
             <p className="bot-header-sub">
-              Completed {linesSet.size} line{linesSet.size === 1 ? '' : 's'} • {lastMove ? `Last move: #${lastMove}` : 'No moves yet'}
+              {t('result.botLines', { count: linesSet.size })} • {lastMove ? t('result.lastCall', { n: lastMove }) : t('result.noMoves')}
             </p>
           </div>
         </div>
@@ -203,7 +208,7 @@ export default function BotBoardModal({
                         ].filter(Boolean).join(' ')}
                       >
                         <span className="bot-cell-num">{val}</span>
-                        {isLastMove && <span className="bot-cell-last-badge">LAST</span>}
+                        {isLastMove && <span className="bot-cell-last-badge">{t('result.last')}</span>}
                         {isMarked && !isLastMove && <span className="bot-cell-mark-indicator" />}
                       </div>
                     );
@@ -239,15 +244,17 @@ export default function BotBoardModal({
         </div>
 
         {/* Fairness Guarantee Note */}
-        <div className="bot-fairness-note">
-          <span>
-            The bot only saw its own board and the numbers that were called. It never saw your board.
-          </span>
-        </div>
+        {!opponentName && (
+          <div className="bot-fairness-note">
+            <span>
+              {t('result.fair')}
+            </span>
+          </div>
+        )}
 
         {/* Close Action */}
         <button className="btn btn-primary bot-modal-close-btn" onClick={onClose} type="button">
-          Close
+          {t('game.close')}
         </button>
 
       </div>

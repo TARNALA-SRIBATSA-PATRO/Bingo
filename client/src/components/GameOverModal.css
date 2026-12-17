@@ -123,3 +123,73 @@
   .game-over-modal { padding: 24px 18px 18px; }
   .game-over-head h2 { font-size: 1.3rem; }
 }
+
+/* Two secondary actions side by side (view your card, see the bot's card). */
+.game-over-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+/* A draw: no winners listed, a calm info accent instead of the brass trophy. */
+.is-draw .game-over-badge {
+  background: var(--info-soft);
+  border-color: var(--info);
+  color: var(--info);
+}
+.draw-note {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  background: var(--bg-raised);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--info);
+  border-radius: var(--radius);
+  text-align: left;
+}
+.draw-note p { font-size: 0.875rem; }
+
+/* Game modes: awards rows and a third action (Replay) beside View card / Bot's card. The popup
+   scrolls inside itself if a short phone cannot fit everything. */
+.game-over-modal { max-height: calc(100dvh - 32px - var(--safe-top) - var(--safe-bottom)); overflow-y: auto; }
+.game-over-modal .awards-list { width: 100%; text-align: left; }
+.game-over-row-3 { display: flex; flex-wrap: wrap; gap: 8px; }
+/* Three secondary actions: two per line, the third takes the next line, so nothing clips at 360 px. */
+.game-over-row-3 .btn { flex: 1 1 calc(50% - 4px); min-width: 0; }
+.game-over-row .btn { min-width: 0; white-space: nowrap; }
+@media (max-height: 700px) {
+  .game-over-modal { gap: 12px; padding-top: 18px; }
+  .game-over-badge { width: 48px; height: 48px; }
+}
+
+/* Unlocks and event progress from this round (utils/progressNotices.js), in place of toasts. */
+.progress-notes {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.progress-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--ok);
+  border-radius: var(--radius-sm);
+  background: var(--ok-soft);
+  color: var(--ink);
+  font-size: 0.85rem;
+  font-weight: 500;
+  text-align: left;
+  animation: progress-note-in var(--t) var(--ease) both;
+}
+.progress-note svg { flex-shrink: 0; color: var(--ok); }
+.progress-note.is-info { border-left-color: var(--brass); background: var(--brass-soft); }
+.progress-note.is-info svg { color: var(--brass); }
+@keyframes progress-note-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) { .progress-note { animation: none; } }
+html.lite .progress-note { animation: none; }

@@ -8,10 +8,12 @@ import {
 } from '../utils/storageUtils';
 import { useLocation } from 'react-router-dom';
 import { useGame } from '../context/GameContext';
+import { useT } from '../i18n';
 import './PwaNamePromptModal.css';
 
 export default function PwaNamePromptModal() {
   const [isOpen, setIsOpen] = useState(false);
+  const t = useT();
   const [nameInput, setNameInput] = useState('');
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -67,7 +69,7 @@ export default function PwaNamePromptModal() {
     if (e) e.preventDefault();
     const clean = nameInput.trim();
     if (!clean) {
-      setError('Please enter a display name');
+      setError(t('pwaName.empty'));
       return;
     }
 
@@ -77,11 +79,11 @@ export default function PwaNamePromptModal() {
     try {
       await setPersistentPlayerName(clean);
       if (setPlayerName) setPlayerName(clean);
-      if (showNotif) showNotif(`Name saved as ${clean}.`, 'success', 3500);
+      if (showNotif) showNotif(t('pwaName.saved', { name: clean }), 'success', 3500);
       setIsOpen(false);
     } catch (err) {
       console.error('Error saving name:', err);
-      setError('Could not save name. Please try again.');
+      setError(t('pwaName.fail'));
     } finally {
       setSubmitting(false);
     }
@@ -109,7 +111,7 @@ export default function PwaNamePromptModal() {
         <button 
           className="pwa-name-close-btn" 
           onClick={handleDecline}
-          aria-label="Decline and close"
+          aria-label={t('pwaName.decline')}
         >
           <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <line x1="18" y1="6" x2="6" y2="18" />
@@ -127,10 +129,10 @@ export default function PwaNamePromptModal() {
         </div>
 
         <h3 id="pwa-name-title" className="pwa-name-title">
-          Set your name
+          {t('pwaName.title')}
         </h3>
         <p className="pwa-name-subtitle">
-          It will be filled in whenever you make or join a room.
+          {t('pwaName.subtitle')}
         </p>
 
         <form onSubmit={handleSave} className="pwa-name-form">
@@ -138,7 +140,7 @@ export default function PwaNamePromptModal() {
             <input 
               type="text" 
               className="pwa-name-input"
-              placeholder="Your name"
+              placeholder={t('pwaName.placeholder')}
               value={nameInput}
               onChange={(e) => {
                 setNameInput(e.target.value);
@@ -146,7 +148,7 @@ export default function PwaNamePromptModal() {
               }}
               maxLength={20}
               autoFocus
-              aria-label="Display name"
+              aria-label={t('pwaName.label')}
             />
             {error && <span className="pwa-name-error">{error}</span>}
           </div>
@@ -157,7 +159,7 @@ export default function PwaNamePromptModal() {
               className="btn btn-primary pwa-name-save-btn"
               disabled={submitting}
             >
-              {submitting ? 'Saving' : 'Save name'}
+              {submitting ? t('pwaName.saving') : t('pwaName.save')}
             </button>
             <button 
               type="button" 
@@ -165,7 +167,7 @@ export default function PwaNamePromptModal() {
               onClick={handleDecline}
               disabled={submitting}
             >
-              Not Now
+              {t('pwaName.notNow')}
             </button>
           </div>
         </form>

@@ -1,0 +1,171 @@
+/* Room voice: header mic switch, its menu, the hold-to-talk button and the talking mark on chips.
+   The talking mark sits on the chip's top-left corner and as a green outline, away from the turn
+   timer (bottom edge, inside) and reaction pop-ups (outside, below or beside the name). */
+
+.voice-toggle { position: relative; display: inline-flex; flex-shrink: 0; }
+
+.voice-toggle-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink-3);
+  cursor: pointer;
+  transition: background-color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
+}
+.voice-toggle-btn:hover { background: var(--surface-2); border-color: var(--line-strong); color: var(--ink-2); }
+.voice-toggle-btn.is-on { color: var(--ok); border-color: var(--ok); background: var(--ok-soft); }
+.voice-toggle-btn.is-busy { cursor: progress; color: var(--ink-2); }
+.voice-toggle-btn.is-busy svg { animation: voice-wait 900ms ease-in-out infinite alternate; }
+@keyframes voice-wait { from { opacity: 0.35; } to { opacity: 1; } }
+
+.voice-badge {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9px;
+  background: var(--ok);
+  color: var(--bg);
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1;
+  pointer-events: none;
+}
+.voice-badge.is-warn { background: var(--bad); color: var(--ink); }
+
+.voice-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 60;
+  width: 264px;
+  max-width: calc(100vw - 20px);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-float);
+  text-align: left;
+}
+.voice-menu-head { display: flex; flex-direction: column; gap: 2px; margin: 0 0 2px; }
+.voice-menu-hint { font-size: 0.78rem; color: var(--ink-3); }
+.voice-menu-empty { margin: 0; font-size: 0.85rem; color: var(--ink-3); }
+
+.voice-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 4px 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+.voice-row-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.voice-row-name { font-weight: 600; color: var(--ink); font-size: 0.88rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.voice-row-status { font-size: 0.75rem; color: var(--ink-3); }
+.voice-row.is-failed .voice-row-status { color: var(--bad); }
+
+.voice-mute {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.voice-mute:hover:not(:disabled) { border-color: var(--line-strong); color: var(--ink); }
+.voice-mute.is-muted { color: var(--bad); border-color: var(--bad); background: var(--bad-soft); }
+.voice-mute:disabled { opacity: 0.45; cursor: default; }
+.voice-off-btn { margin-top: 2px; width: 100%; justify-content: center; }
+
+/* Hold to talk. Never takes focus away from the card on press, and never opens a long-press menu. */
+.voice-talk-btn {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid var(--ok);
+  border-radius: 50%;
+  background: var(--ok-soft);
+  color: var(--ok);
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--t-fast) var(--ease), transform var(--t-fast) var(--ease);
+}
+.voice-talk-btn:hover { background: rgba(95, 197, 133, 0.24); }
+.voice-talk-btn.is-talking {
+  background: var(--ok);
+  color: var(--bg);
+  transform: scale(1.08);
+  box-shadow: 0 0 0 4px var(--ok-soft);
+}
+.voice-talk-label { display: none; }
+/* Labelled variant (board setup header, where there is no own chip on screen). */
+.voice-talk-btn.is-labeled {
+  width: auto;
+  height: 44px;
+  gap: 6px;
+  padding: 0 12px;
+  border-radius: 22px;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.voice-talk-btn.is-labeled .voice-talk-label { display: inline; }
+.voice-talk-btn.is-labeled.is-talking { transform: none; }
+.strip-chip .voice-talk-btn { width: 34px; height: 34px; }
+.board-owner .voice-talk-btn { margin-left: 2px; }
+
+/* Talking mark. The rule that shows it is written per talking player by VoiceButton.jsx. */
+.player-card[data-voice-pid],
+.player-row[data-voice-pid] { position: relative; }
+[data-voice-pid]::after {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ok);
+  pointer-events: none;
+  z-index: 1;
+  animation: voice-pulse 1s ease-in-out infinite alternate;
+}
+@keyframes voice-pulse { from { opacity: 0.5; transform: scale(0.85); } to { opacity: 1; transform: scale(1.15); } }
+@media (prefers-reduced-motion: reduce) {
+  [data-voice-pid]::after, .voice-toggle-btn.is-busy svg { animation: none; }
+  .voice-talk-btn.is-talking { transform: none; }
+}
+html.lite [data-voice-pid]::after, html.lite .voice-toggle-btn.is-busy svg { animation: none; }
+
+@media (max-width: 480px) {
+  .voice-toggle-btn { width: 40px; height: 40px; }
+}

@@ -4,6 +4,8 @@
  * with automatic self-healing rehydration and Persistent Storage API support.
  */
 
+import { isInstalledApp } from './phoneLayout';
+
 const DB_NAME = 'BingoAppPersistentDB';
 const DB_VERSION = 1;
 const STORE_NAME = 'user_settings';
@@ -91,14 +93,9 @@ export async function requestPersistentStorage() {
   return false;
 }
 
-// Detect if app is currently installed / running in standalone mode
+// Detect if app is currently installed / running as the installed app
 export function isStandaloneApp() {
-  if (typeof window === 'undefined') return false;
-  return (
-    window.matchMedia('(display-mode: standalone)').matches ||
-    window.navigator.standalone === true ||
-    (typeof document !== 'undefined' && document.referrer.includes('android-app://'))
-  );
+  return isInstalledApp();
 }
 
 // Retrieve persistent player name with multi-tier rehydration

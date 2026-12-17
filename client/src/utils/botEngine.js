@@ -340,6 +340,38 @@ function valueAfterRandomMark(marked, cellIndex, weights) {
   return total / count;
 }
 
+/* ------------------------------------------------------------------------------------------------
+ * Playing styles. Each one nudges the learned weights; none of them reads anything new, so the
+ * fairness rule above still holds. 'balanced' is the trained policy unchanged.
+ * ---------------------------------------------------------------------------------------------- */
+export const BOT_STYLES = [
+  { id: 'cautious', label: 'Cautious', desc: 'Keeps many lines open and favours the centre and diagonals.' },
+  { id: 'balanced', label: 'Balanced', desc: 'Plays the trained strategy as it is.' },
+  { id: 'aggressive', label: 'Aggressive', desc: 'Piles marks onto its strongest lines to finish them fast.' }
+];
+
+const STYLE_TWEAKS = {
+  cautious: { add: { nearHelpfulShare: 6, helpfulShare: 3, cellOnDiagonal: 1.5, cellIsCentre: 2 }, scale: {} },
+  aggressive: { add: { lines3: 2.5, lines4: 5 }, scale: { sumSquares: 1.3 } }
+};
+const styledCache = new Map();
+
+/** The policy weights adjusted for a style (cached); unknown or balanced styles return them as is. */
+export function styledWeights(weights, style) {
+  const tweak = style && STYLE_TWEAKS[style];
+  if (!tweak || !Array.isArray(weights)) return weights;
+  const key = style;
+  const cached = styledCache.get(key);
+  if (cached && cached.base === weights) return cached.weights;
+  const out = weights.slice();
+  POLICY_FEATURES.forEach((name, i) => {
+    if (tweak.scale[name]) out[i] *= tweak.scale[name];
+    if (tweak.add[name]) out[i] += tweak.add[name];
+  });
+  styledCache.set(key, { base: weights, weights: out });
+  return out;
+}
+
 /**
  * Pick the uncalled number with the best learned value.
  * options: { rng, epsilon (share of uniformly random calls), lookahead (average over the
@@ -348,8 +380,8 @@ function valueAfterRandomMark(marked, cellIndex, weights) {
  */
 export function getLearnedMove(board, calledNumbers = [], policy = botPolicy, options = {}) {
   if (!Array.isArray(board) || board.length !== 5) return null;
-  const { rng = Math.random, epsilon = 0, lookahead = false } = options;
-  const weights = policy?.weights;
+  const { rng = Math.random, epsilon = 0, lookahead = false, style = null } = options;
+  const weights = styledWeights(policy?.weights, style);
   if (!Array.isArray(weights) || weights.length !== POLICY_FEATURES.length) {
     return getHeuristicMove(board, calledNumbers, 'pro', rng);
   }
@@ -577,14 +609,78 @@ export function getHeuristicMove(botBoard, calledNumbers = [], difficulty = 'pro
 /* ------------------------------------------------------------------------------------------------
  * 5. Next move by difficulty. This is what the game calls.
  * ---------------------------------------------------------------------------------------------- */
-export function getBotNextMove({ botBoard, calledNumbers = [], difficulty = 'pro', rng = Math.random, policy = botPolicy }) {
+export function getBotNextMove({ botBoard, calledNumbers = [], difficulty = 'pro', rng = Math.random, policy = botPolicy, style = null }) {
   if (!Array.isArray(botBoard) || botBoard.length !== 5) return null;
 
   if (difficulty === 'beginner') {
     return getHeuristicMove(botBoard, calledNumbers, 'beginner', rng);
   }
   if (difficulty === 'intermediate') {
-    return getLearnedMove(botBoard, calledNumbers, policy, { rng, epsilon: 0.35 });
+    return getLearnedMove(botBoard, calledNumbers, policy, { rng, epsilon: 0.35, style });
   }
-  return getLearnedMove(botBoard, calledNumbers, policy, { rng });
+  return getLearnedMove(botBoard, calledNumbers, policy, { rng, style });
+}
+
+/* ------------------------------------------------------------------------------------------------
+ * 6. Guide for the player. The same learned policy, run on the player's own card and the public
+ *    list of called numbers, picks a number to suggest; a short reason says what it does for the
+ *    card. Never reads anyone else's card.
+ * ---------------------------------------------------------------------------------------------- */
+function lineName(id) {
+  if (id.startsWith('row-')) return `row ${Number(id.slice(4)) + 1}`;
+  if (id.startsWith('col-')) return `column ${Number(id.slice(4)) + 1}`;
+  return id === 'diag-main' ? 'the diagonal from top left' : 'the diagonal from top right';
+}
+
+/**
+ * Suggest the next number for `board` given `calledNumbers`.
+ * Returns { number, row, col, completes, reason } or null when nothing is left to call.
+ */
+export function suggestCall(board, calledNumbers = [], policy = botPolicy) {
+  if (!Array.isArray(board) || board.length !== 5) return null;
+  // A fixed rng keeps the suggestion steady between renders.
+  const number = getLearnedMove(board, calledNumbers, policy, { rng: () => 0 });
+  if (number === null || number === undefined) return null;
+
+  const positions = boardPositions(board);
+  const cell = positions[number];
+  if (cell < 0) return null;
+  const row = Math.floor(cell / 5);
+  const col = cell % 5;
+  const marked = markedMask(positions, calledNumbers);
+  const linesBefore = countCompletedLines(marked);
+
+  const through = ALL_LINES
+    .map((line, i) => ({ id: line.id, mask: LINE_MASKS[i] }))
+    .filter(l => l.mask & (1 << cell))
+    .map(l => ({ id: l.id, count: popcount(marked & l.mask) }))
+    .filter(l => l.count < 5);
+
+  const completes = through.filter(l => l.count === 4).length;
+  let reason;
+  // why: the same reason as data, so the guide can word it in the player's language.
+  let why;
+  if (completes > 0 && linesBefore + completes >= 5) {
+    reason = 'Finishes your fifth line';
+    why = { kind: 'finish' };
+  } else if (completes > 0) {
+    reason = completes === 1 ? `Completes ${lineName(through.find(l => l.count === 4).id)}` : `Completes ${completes} lines`;
+    why = completes === 1 ? { kind: 'completes', lines: [through.find(l => l.count === 4).id] } : { kind: 'completesN', count: completes };
+  } else {
+    const building = through.filter(l => l.count > 0).sort((a, b) => b.count - a.count).slice(0, 2);
+    if (building.length > 0) {
+      reason = `Builds toward ${building.map(l => lineName(l.id)).join(' and ')}`;
+      why = { kind: 'builds', lines: building.map(l => l.id) };
+    } else if (through.length >= 4) {
+      reason = 'The centre sits on four lines';
+      why = { kind: 'centre' };
+    } else if (through.length === 3) {
+      reason = 'Sits on a diagonal, so it counts for three lines';
+      why = { kind: 'diagonal' };
+    } else {
+      reason = `Starts ${through.map(l => lineName(l.id)).join(' and ')}`;
+      why = { kind: 'starts', lines: through.map(l => l.id) };
+    }
+  }
+  return { number, row, col, completes, reason, why };
 }

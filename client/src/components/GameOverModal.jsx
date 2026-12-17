@@ -1,17 +1,32 @@
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useGame } from '../context/GameContext';
-import { TrophyIcon, RefreshIcon, LogOutIcon, CrownIcon, EyeIcon, CheckIcon } from './Icons';
-import { checkBingoLines } from '../utils/botEngine';
+import { TrophyIcon, RefreshIcon, LogOutIcon, CrownIcon, EyeIcon, CheckIcon, GridIcon, DrawIcon } from './Icons';
+import { describeRound, isDrawResult, isAbandoned } from '../utils/roundResult';
 import BotBoardModal from './BotBoardModal';
+import useBotFinalCard from '../hooks/useBotFinalCard';
+import useBackClosable from '../hooks/useBackClosable';
 import Confetti from './Confetti';
 import { playSfx } from '../utils/sfx';
+import AwardsList from './AwardsList';
+import { openReplay } from '../utils/replayEvents';
+import DailyResult from './DailyResult';
+import ShareResultButton from './ShareResult';
+import { useRematch } from './Rematch';
+import { REMATCH_WINDOW_MS } from '../utils/roomExtras';
+import { isDisguised, opponentName } from '../utils/opponent';
+import { useProgressHold } from '../utils/progressNotices';
+import { useT, tServer } from '../i18n';
 import './GameOverModal.css';
 
 // After this long without the host, a ready player may start the next round (the server enforces it too).
 const HOST_AWAY_START_MS = 20 * 1000;
 
 export default function GameOverModal() {
-  const { gameOver, isCreator, replayGame, setNextReady, actualLeaveRoom, roomData, playerId, showNotif } = useGame();
+  const t = useT();
+  const {
+    gameOver, isCreator, replayGame, setNextReady, actualLeaveRoom, roomData, playerId, showNotif,
+    resultHidden, setResultHidden
+  } = useGame();
   const [showBotBoard, setShowBotBoard] = useState(false);
   // Next round is sent once; the button waits for the answer so a second tap cannot follow.
   const [replayPending, setReplayPending] = useState(false);
@@ -24,7 +39,7 @@ export default function GameOverModal() {
     setReplayPending(true);
     replayGame((res) => {
       setReplayPending(false);
-      if (res && !res.success && res.error) showNotif(res.error, 'error');
+      if (res && !res.success && res.error) showNotif(tServer(res.error), 'error');
     });
   };
 
@@ -38,26 +53,10 @@ export default function GameOverModal() {
   }, [gameOver, playerId]);
 
   const isBot = Boolean(roomData?.isBot);
-  const botPlayer = roomData?.players?.find(p => p.id === 'bot-opponent');
-  const botBoard = gameOver?.botBoard || botPlayer?.board || [];
-
-  const allCalled = gameOver?.calledNumbers || roomData?.calledNumbers || [];
-  const lastMove = gameOver?.lastCalledNumber ?? (allCalled.length > 0 ? allCalled[allCalled.length - 1] : null);
-
-  const botMarkedCells = useMemo(() => {
-    const set = new Set();
-    (gameOver?.botMarkedCells || []).forEach(n => set.add(Number(n)));
-    (botPlayer?.markedCells || []).forEach(n => set.add(Number(n)));
-    allCalled.forEach(n => set.add(Number(n)));
-    if (lastMove !== null && lastMove !== undefined) set.add(Number(lastMove));
-    return Array.from(set);
-  }, [gameOver?.botMarkedCells, botPlayer?.markedCells, allCalled, lastMove]);
-
-  const botBingoLines = useMemo(() => {
-    if (!botBoard || botBoard.length !== 5) return [];
-    const recalc = checkBingoLines(botBoard, new Set(botMarkedCells));
-    return Array.from(new Set([...(gameOver?.botBingoLines || []), ...recalc]));
-  }, [gameOver?.botBingoLines, botBoard, botMarkedCells]);
+  // Quick match against the computer opponent: shown under its name, never as "the bot".
+  const disguised = isDisguised(roomData);
+  const botLabels = isBot && !disguised;
+  const botCard = useBotFinalCard(gameOver, roomData);
 
   // Who is ready for the next round, and whether the host is here.
   const players = roomData?.players || [];
@@ -84,41 +83,46 @@ export default function GameOverModal() {
     setReadyPending(true);
     setNextReady(next, (res) => {
       setReadyPending(false);
-      if (res && !res.success && res.error) showNotif(res.error, 'error');
+      if (res && !res.success && res.error) showNotif(tServer(res.error), 'error');
     });
   };
 
+  // Everyone else has left: a new room with them is the way to play on (server/roomExtras.js).
+  const rematch = useRematch();
+
+  // Back puts the result aside (like View card) instead of offering to leave.
+  useBackClosable(Boolean(gameOver) && !resultHidden, () => setResultHidden(true));
+  // Unlocks and event progress from this round show here, not as toasts over the popup.
+  const progressNotes = useProgressHold(Boolean(gameOver) && !resultHidden);
+
   // Hooks above run on every render; only now is it safe to bail out.
-  if (!gameOver) return null;
+  // Put aside to look at the final card; the bar on the game screen brings it back.
+  if (!gameOver || resultHidden) return null;
 
   const winners = gameOver.winners || [];
-  const isDraw = Boolean(gameOver.draw) || winners.length > 1;
-  const amIWinner = !isDraw && winners.some(w => w.id === playerId);
+  const isDraw = isDrawResult(gameOver);
+  const ended = !isDraw && isAbandoned(gameOver);
+  const amIWinner = !isDraw && !ended && winners.some(w => w.id === playerId);
   const round = roomData?.currentGameIndex || 1;
-
-  const title = isDraw ? 'Draw' : amIWinner ? 'You won' : isBot ? 'The bot won' : 'Round over';
-  const subtitle = isDraw
-    ? `${winners.map(w => w.name).join(' and ')} reached five lines on the same call.`
-    : amIWinner
-      ? `You reached five lines first in round ${round}.`
-      : isBot
-        ? `The bot reached five lines first in round ${round}.`
-        : `${winners.map(w => w.name).join(' and ')} reached five lines first.`;
+  // Someone who joined between rounds has no card in the finished round.
+  const spectator = !isBot && Boolean(me) && !(Array.isArray(me.board) && me.board.length === 5);
+  const { title, subtitle } = describeRound(gameOver, { playerId, isBot: botLabels, round });
 
   // "Alpha ready, Bravo not yet, Charlie away"
   const readyList = !isBot && players.length > 0 && (
     <div className="ready-list" role="status" aria-live="polite">
-      <span className="eyebrow">Next round</span>
+      <span className="eyebrow">{t('game.nextRound')}</span>
       <p>
         {players.map((p, i) => {
           const state = p.connected === false ? 'away' : p.nextReady ? 'ready' : 'not yet';
+          const stateText = state === 'ready' ? t('result.stateReady') : state === 'away' ? t('result.stateAway') : t('result.notYet');
           const cls = state === 'ready' ? 'is-ready' : state === 'away' ? 'is-away' : 'is-waiting';
-          const who = p.id === playerId ? 'You' : p.name;
+          const who = p.id === playerId ? t('game.you') : p.name;
           return (
             <span key={p.id}>
               {i > 0 && ', '}
               <span className={`ready-item ${cls}`}>
-                {who}{!isBot && p.id === roomData?.creatorId ? ' (host)' : ''} {state}
+                {who}{!isBot && p.id === roomData?.creatorId ? t('result.host') : ''} {stateText}
               </span>
             </span>
           );
@@ -127,12 +131,25 @@ export default function GameOverModal() {
     </div>
   );
 
+  // Replay of this round on your own card (the game screen opens the sheet).
+  const canReplay = Boolean(me && Array.isArray(me.board) && me.board.length === 5 && (roomData?.calledHistory || []).length > 0);
+  const replayButton = (
+    <button className="btn btn-secondary" onClick={() => { setResultHidden(true); openReplay(); }} type="button" disabled={!canReplay}>
+      <RefreshIcon size={16} />
+      <span>{t('game.replay')}</span>
+    </button>
+  );
+
+  // Host left alone after the others went: offer a new room with the same people.
+  const canRematch = !isBot && !players.some(p => p.id !== playerId)
+    && Object.values(roomData?.leftPlayers || {}).some(p => p.leftAt && Date.now() - p.leftAt < REMATCH_WINDOW_MS);
+
   const readyStatus = (
     <div className="waiting-host" role="status">
       <span className="waiting-dot" aria-hidden="true" />
-      <span>Ready, waiting for the others</span>
+      <span>{t('result.readyWaiting')}</span>
       <button type="button" className="btn btn-sm btn-ghost" onClick={handleToggleReady} disabled={readyPending}>
-        Cancel
+        {t('game.cancel')}
       </button>
     </div>
   );
@@ -141,66 +158,108 @@ export default function GameOverModal() {
     <>
       {amIWinner && <Confetti />}
       <div className="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="game-over-title">
-        <div className={`modal-content game-over-modal ${amIWinner ? 'is-winner' : ''}`}>
+        <div className={`modal-content game-over-modal ${amIWinner ? 'is-winner' : ''} ${isDraw || ended ? 'is-draw' : ''}`}>
+          <ShareResultButton />
           <div className="game-over-badge">
-            <TrophyIcon size={28} />
+            {isDraw ? <DrawIcon size={28} /> : <TrophyIcon size={28} />}
           </div>
 
           <div className="game-over-head">
             <h2 id="game-over-title">{title}</h2>
             <p>{subtitle}</p>
+            {spectator && <p className="host-note">{t('result.spectator')}</p>}
           </div>
 
+          {(isDraw || ended) ? (
+            <div className="draw-note">
+              <span className="eyebrow">{t('game.round', { n: round })}</span>
+              <p>{t('result.noWinner')}</p>
+            </div>
+          ) : (
           <div className="winners-list">
             <div className="winners-head">
-              <span className="eyebrow">{isDraw ? 'Drawn between' : 'Winner'}</span>
-              <span className="tag">Round {round}</span>
+              <span className="eyebrow">{t('result.winner')}</span>
+              <span className="tag">{t('game.round', { n: round })}</span>
             </div>
             {winners.map(w => (
               <div key={w.id} className={`winner-row ${w.id === playerId ? 'is-you' : ''}`}>
                 <TrophyIcon size={16} />
-                <span className="winner-name">{w.name}</span>
-                {w.id === playerId && <span className="tag tag-brass">You</span>}
+                <span className="winner-name">{botLabels && w.id === 'bot-opponent' ? t('game.theBot') : w.name}</span>
+                {w.id === playerId && <span className="tag tag-brass">{t('game.you')}</span>}
                 {!isBot && w.id === roomData?.creatorId && (
-                  <span className="winner-host" title="Host"><CrownIcon size={12} /></span>
+                  <span className="winner-host" title={t('setup.host')}><CrownIcon size={12} /></span>
                 )}
               </div>
             ))}
           </div>
+          )}
+
+          <AwardsList awards={gameOver.awards} playerId={playerId} isBot={botLabels} />
+          {progressNotes.length > 0 && (
+            <ul className="progress-notes" aria-live="polite">
+              {progressNotes.map(n => (
+                <li key={n.id} className={`progress-note is-${n.type}`}>
+                  {n.type === 'success' ? <CheckIcon size={14} /> : <TrophyIcon size={14} />}
+                  <span>{n.text}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+          <DailyResult />
 
           <div className="game-over-actions">
             {isBot ? (
               <>
                 <button className="btn btn-primary" onClick={() => replayGame()} type="button">
                   <RefreshIcon size={16} />
-                  <span>Next round</span>
+                  <span>{t('game.nextRound')}</span>
                 </button>
-                <button className="btn btn-secondary" onClick={() => setShowBotBoard(true)} type="button">
-                  <EyeIcon size={16} />
-                  <span>See the bot's card</span>
-                </button>
+                <div className="game-over-row game-over-row-3">
+                  <button className="btn btn-secondary" onClick={() => setResultHidden(true)} type="button">
+                    <GridIcon size={16} />
+                    <span>{t('result.viewCard')}</span>
+                  </button>
+                  {replayButton}
+                  <button className="btn btn-secondary" onClick={() => setShowBotBoard(true)} type="button" disabled={!botCard.available}>
+                    <EyeIcon size={16} />
+                    <span>{disguised ? t('game.namesCard', { name: opponentName(roomData) }) : t('game.botsCard')}</span>
+                  </button>
+                </div>
                 <button className="btn btn-ghost" onClick={() => actualLeaveRoom(true)} type="button">
                   <LogOutIcon size={15} />
-                  <span>Leave</span>
+                  <span>{t('result.leave')}</span>
                 </button>
               </>
             ) : isCreator ? (
               <>
                 {readyList}
-                <p className="host-note">Everyone still in the room will join the next round. It also starts on its own once everyone is ready.</p>
+                <p className="host-note">{t('result.hostNote')}</p>
                 <button className="btn btn-primary" onClick={handleNextRound} disabled={replayPending} type="button">
                   <RefreshIcon size={16} />
-                  <span>{replayPending ? 'Starting' : 'Next round'}</span>
+                  <span>{replayPending ? t('game.starting') : t('game.nextRound')}</span>
                 </button>
                 {iAmReady ? readyStatus : (
                   <button className="btn btn-secondary" onClick={handleToggleReady} disabled={readyPending} type="button">
                     <CheckIcon size={16} />
-                    <span>Ready for the next round</span>
+                    <span>{t('result.readyNext')}</span>
+                  </button>
+                )}
+                <div className="game-over-row">
+                  <button className="btn btn-secondary" onClick={() => setResultHidden(true)} type="button">
+                    <GridIcon size={16} />
+                    <span>{t('result.viewCard')}</span>
+                  </button>
+                  {replayButton}
+                </div>
+                {canRematch && (
+                  <button className="btn btn-secondary" onClick={() => rematch.start(roomData.id)} disabled={rematch.pending} type="button">
+                    <RefreshIcon size={16} />
+                    <span>{rematch.pending ? t('result.settingUp') : t('result.playAgainThem')}</span>
                   </button>
                 )}
                 <button className="btn btn-ghost" onClick={() => actualLeaveRoom(true)} type="button">
                   <LogOutIcon size={15} />
-                  <span>Close room and leave</span>
+                  <span>{players.some(p => p.id !== playerId) ? t('result.leave') : t('result.closeLeave')}</span>
                 </button>
               </>
             ) : (
@@ -209,24 +268,31 @@ export default function GameOverModal() {
                 {iAmReady ? readyStatus : (
                   <button className="btn btn-primary" onClick={handleToggleReady} disabled={readyPending} type="button">
                     <CheckIcon size={16} />
-                    <span>Ready for the next round</span>
+                    <span>{t('result.readyNext')}</span>
                   </button>
                 )}
                 {hostAway && !hostAwayLong && (
-                  <p className="host-note">The host is away. Ready players can start without them after 20 seconds.</p>
+                  <p className="host-note">{t('result.hostAway20')}</p>
                 )}
                 {hostAwayLong && !iAmReady && (
-                  <p className="host-note">The host is away. Mark yourself ready to start without them.</p>
+                  <p className="host-note">{t('result.hostAwayMark')}</p>
                 )}
                 {hostAwayLong && iAmReady && (
                   <button className="btn btn-primary host-away-start" onClick={handleNextRound} disabled={replayPending} type="button">
                     <RefreshIcon size={16} />
-                    <span>{replayPending ? 'Starting' : 'Host is away. Start without them'}</span>
+                    <span>{replayPending ? t('game.starting') : t('result.startWithout')}</span>
                   </button>
                 )}
+                <div className="game-over-row">
+                  <button className="btn btn-secondary" onClick={() => setResultHidden(true)} type="button">
+                    <GridIcon size={16} />
+                    <span>{t('result.viewCard')}</span>
+                  </button>
+                  {replayButton}
+                </div>
                 <button className="btn btn-ghost" onClick={() => actualLeaveRoom(true)} type="button">
                   <LogOutIcon size={15} />
-                  <span>Leave room</span>
+                  <span>{t('result.leaveRoom')}</span>
                 </button>
               </>
             )}
@@ -236,11 +302,12 @@ export default function GameOverModal() {
 
       {showBotBoard && (
         <BotBoardModal
-          board={botBoard}
-          markedCells={botMarkedCells}
-          bingoLines={botBingoLines}
-          lastMove={lastMove}
-          difficulty={roomData?.difficulty || 'pro'}
+          board={botCard.board}
+          markedCells={botCard.markedCells}
+          bingoLines={botCard.bingoLines}
+          lastMove={botCard.lastMove}
+          difficulty={botCard.difficulty}
+          opponentName={disguised ? opponentName(roomData) : null}
           onClose={() => setShowBotBoard(false)}
         />
       )}

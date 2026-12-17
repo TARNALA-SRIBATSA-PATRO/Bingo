@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bingo-pwa-v2.7.0';
+const CACHE_NAME = 'bingo-pwa-v2.8.0';
 
 const PRECACHE_ASSETS = [
   '/',
@@ -91,6 +91,11 @@ self.addEventListener('fetch', (event) => {
   // Navigation requests: Network-First with automatic cache updating
   // When online: Fetches latest index.html and caches it.
   // When offline: Falls back to the latest cached index.html so the UI layout NEVER breaks or changes shape!
+  // The plain HTML content pages (bingo-rules, play-bingo-online-with-friends) are left to the
+  // browser, so they are never stored as the app shell below.
+  if (event.request.mode === 'navigate' && /\.html$|^\/(bingo-rules|play-bingo-online-with-friends)\/?$/.test(url.pathname) && url.pathname !== '/index.html') {
+    return;
+  }
   if (event.request.mode === 'navigate') {
     event.respondWith(
       fetch(event.request)
@@ -106,7 +111,8 @@ self.addEventListener('fetch', (event) => {
         })
         .catch(() => {
           return caches.match(event.request)
-            .then((matched) => matched || caches.match('/index.html') || caches.match('/'));
+            .then((matched) => matched || caches.match('/index.html'))
+            .then((matched) => matched || caches.match('/'));
         })
     );
     return;
@@ -139,13 +145,43 @@ self.addEventListener('push', (event) => {
   try {
     data = event.data ? event.data.json() : {};
   } catch {
-    data = { title: 'Bingo Online', body: event.data ? event.data.text() : 'New update in Bingo!' };
+    data = { title: 'Bingo Online', body: event.data ? event.data.text() : 'New update in Bingo.' };
+  }
+
+  // Support inbox notifications for the admin (sent by server/support.js)
+  if (data.kind === 'support') {
+    event.waitUntil(self.registration.showNotification(data.title || 'New support message', {
+      body: data.body || 'A player sent a support message.',
+      icon: data.icon || '/icons/icon-192-v3.png',
+      badge: '/favicon-v3.svg',
+      data: { url: data.url || '/sys-admin-panel-92f7', kind: 'support' },
+      tag: `bingo-support-${data.supportId || Date.now()}`,
+      renotify: true,
+      vibrate: [200, 100, 200]
+    }));
+    return;
+  }
+
+  // Friends notifications (sent by server/friends.js): room invites, "your turn", friend requests.
+  if (data.kind === 'invite' || data.kind === 'turn' || data.kind === 'friend') {
+    const url = typeof data.url === 'string' && data.url.startsWith('/') ? data.url : '/';
+    event.waitUntil(self.registration.showNotification(data.title || 'Bingo', {
+      body: data.body || '',
+      icon: data.icon || '/icons/icon-192-v3.png',
+      badge: '/favicon-v3.svg',
+      data: { url, kind: data.kind, roomId: data.roomId || null },
+      tag: data.tag || `bingo-${data.kind}-${Date.now()}`,
+      renotify: true,
+      requireInteraction: data.kind === 'invite',
+      vibrate: data.kind === 'turn' ? [120, 60, 120] : [200, 100, 200]
+    }));
+    return;
   }
 
   const title = data.title || 'Bingo Online';
   const pushId = data.pushId || data.id || null;
   const options = {
-    body: data.body || 'Open Bingo to play now!',
+    body: data.body || 'Open Bingo to play.',
     icon: data.icon || '/icons/icon-192-v3.png',
     badge: '/favicon-v3.svg',
     data: {
@@ -162,6 +198,53 @@ self.addEventListener('push', (event) => {
 // 6. Handle notification click
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
+
+  // Support notifications open the admin panel: reuse an open admin window, never a game window.
+  if (event.notification.data?.kind === 'support') {
+    const adminUrl = event.notification.data.url || '/sys-admin-panel-92f7';
+    const adminPath = adminUrl.split('#')[0];
+    event.waitUntil(
+      self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
+        for (const client of clientList) {
+          try {
+            if (new URL(client.url).pathname.startsWith(adminPath) && 'focus' in client) {
+              client.postMessage({ type: 'SUPPORT_NOTIFICATION_CLICK' });
+              return client.focus();
+            }
+          } catch {}
+        }
+        if (self.clients.openWindow) return self.clients.openWindow(adminUrl);
+      })
+    );
+    return;
+  }
+
+  // Friends notifications: focus an open game window and move it to the room (an invite) or the
+  // game (your turn; a window already on /game is only focused). Open a window when none is open.
+  const friendKind = event.notification.data?.kind;
+  if (friendKind === 'invite' || friendKind === 'turn' || friendKind === 'friend') {
+    const url = event.notification.data.url || '/';
+    const targetPath = url.split('?')[0];
+    event.waitUntil(
+      self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
+        const appWindows = clientList.filter((c) => {
+          try { return !new URL(c.url).pathname.startsWith('/sys-admin-panel'); } catch { return false; }
+        });
+        const client = appWindows.find(c => c.focused) || appWindows[0];
+        if (client && 'focus' in client) {
+          let samePage = false;
+          try { samePage = friendKind === 'turn' && new URL(client.url).pathname === targetPath; } catch {}
+          if (!samePage && 'navigate' in client) {
+            client.navigate(url).catch(() => client.postMessage({ type: 'BINGO_NAVIGATE', url }));
+          }
+          return client.focus();
+        }
+        if (self.clients.openWindow) return self.clients.openWindow(url);
+      })
+    );
+    return;
+  }
+
   const pushId = event.notification.data?.pushId;
   const baseUrl = event.notification.data?.url || '/';
 

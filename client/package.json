@@ -1,13 +1,14 @@
 {
   "name": "client",
   "private": true,
-  "version": "2.7.0",
+  "version": "2.8.0",
   "type": "module",
   "scripts": {
     "dev": "vite --host",
     "build": "vite build",
     "lint": "oxlint",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "node --import ./test/register.mjs --test test/*.test.mjs"
   },
   "dependencies": {
     "react": "^19.2.8",

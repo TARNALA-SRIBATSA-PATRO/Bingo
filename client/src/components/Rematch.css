@@ -1,0 +1,41 @@
+/* "Play again with them" row in the lobby (Rematch.jsx). */
+.rematch-panel {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 8px 8px 12px;
+  border: 1px solid var(--brass);
+  border-radius: var(--radius);
+  background: var(--brass-soft);
+  animation: rematch-in var(--t) var(--ease);
+}
+.rematch-text { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.rematch-names {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rematch-panel .btn { flex-shrink: 0; }
+.rematch-close {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink-3);
+  cursor: pointer;
+}
+.rematch-close:hover { color: var(--ink); background: var(--surface-2); }
+.rematch-close:focus-visible { outline: 2px solid var(--brass); outline-offset: 1px; }
+@keyframes rematch-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) { .rematch-panel { animation: none; } }

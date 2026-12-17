@@ -339,3 +339,117 @@
   .mode-card-wide { gap: 12px; }
   .form-mode-tabs .mode-tab span { font-size: 0.8rem; }
 }
+
+/* Card text and form sections: one column each. */
+.mode-text { display: flex; flex-direction: column; gap: 10px; }
+.lobby-form-fields { display: flex; flex-direction: column; gap: 18px; }
+
+/*
+  Phones: the lobby is one fixed screen (html.screen-fixed from hooks/useFixedScreen.js). The top
+  band is left free for the fixed back button and the top-right buttons; the mode list or form
+  fills the rest, the form's primary button sits in a bar at the bottom, and if the fields ever
+  outgrow the screen only the fields scroll. Plain max-width queries so the build also applies
+  them to phones in desktop-site mode (vite.config.js).
+*/
+@media (max-width: 768px) {
+  html.screen-fixed .lobby-page {
+    min-height: 0;
+    overflow: hidden;
+    padding: calc(68px + var(--safe-top)) calc(16px + var(--safe-right)) calc(12px + var(--safe-bottom)) calc(16px + var(--safe-left));
+  }
+  html.screen-fixed .lobby-content { min-height: 0; gap: 14px; }
+
+  html.screen-fixed .lobby-title { flex-shrink: 0; gap: 2px; }
+  html.screen-fixed .lobby-title .brand { display: none; }
+  html.screen-fixed .lobby-title h1 { margin-top: 0; font-size: 1.4rem; }
+  html.screen-fixed .lobby-title p { font-size: 0.875rem; line-height: 1.4; }
+  html.screen-fixed .lobby-content.has-form .lobby-title p { display: none; }
+
+  /* Mode list: three compact rows, icon on the left. */
+  html.screen-fixed .mode-select { flex: 1; min-height: 0; gap: 10px; overflow-y: auto; overscroll-behavior: contain; }
+  html.screen-fixed .mode-grid { grid-template-columns: 1fr; gap: 10px; }
+  html.screen-fixed .mode-card { flex-direction: row; align-items: center; gap: 12px; padding: 12px 14px; min-height: 64px; }
+  html.screen-fixed .mode-card .mode-text { flex: 1; min-width: 0; gap: 2px; }
+  html.screen-fixed .mode-icon { width: 40px; height: 40px; }
+  html.screen-fixed .mode-label { font-size: 1rem; }
+  html.screen-fixed .mode-desc { font-size: 0.82rem; line-height: 1.35; }
+
+  /* Form: tabs on top, fields in the middle, the primary button anchored at the bottom. */
+  html.screen-fixed .lobby-form-wrap { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  html.screen-fixed .form-mode-tabs { flex-shrink: 0; }
+  html.screen-fixed .mode-tab { min-height: 44px; padding: 0 8px; gap: 6px; }
+  html.screen-fixed .lobby-form { flex: 1; min-height: 0; gap: 0; padding: 0; }
+  html.screen-fixed .lobby-form-fields {
+    flex: 1;
+    min-height: 0;
+    gap: 14px;
+    padding: 14px 14px 12px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  html.screen-fixed .lobby-form-fields .form-group { gap: 6px; }
+  html.screen-fixed .difficulty-group { gap: 4px; }
+  html.screen-fixed .difficulty-label { min-height: 40px; }
+  html.screen-fixed .difficulty-desc { min-height: 0; }
+  html.screen-fixed .lobby-form-actions {
+    flex-shrink: 0;
+    padding: 12px 14px 14px;
+    border-top: 1px solid var(--line);
+  }
+  html.screen-fixed .submit-action-btn { min-height: 48px; }
+
+  /* Invite link: a compact status card; it scrolls inside if a long name ever needs it. */
+  html.screen-fixed .auto-join-panel { flex-shrink: 1; min-height: 0; overflow-y: auto; }
+  html.screen-fixed .auto-join-actions .btn { flex: 1 1 0; min-height: 44px; }
+}
+
+/*
+  Landscape phones: no room for a top band, so the column sits between the fixed back button on
+  the left and the top-right buttons (four in a browser tab, two in the installed app).
+*/
+@media (max-height: 500px) and (orientation: landscape) {
+  html.screen-fixed .lobby-page {
+    min-height: 0;
+    overflow: hidden;
+    padding: calc(10px + var(--safe-top)) calc(222px + var(--safe-right)) calc(10px + var(--safe-bottom)) calc(126px + var(--safe-left));
+  }
+  html.screen-fixed.standalone .lobby-page { padding-right: calc(126px + var(--safe-right)); }
+  html.screen-fixed .lobby-content { min-height: 0; gap: 10px; }
+
+  html.screen-fixed .lobby-title { flex-shrink: 0; flex-direction: row; align-items: baseline; gap: 10px; }
+  html.screen-fixed .lobby-title .brand { display: none; }
+  html.screen-fixed .lobby-title h1 { margin-top: 0; font-size: 1.25rem; }
+  html.screen-fixed .lobby-title p { font-size: 0.85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  html.screen-fixed .lobby-content.has-form .lobby-title { display: none; }
+
+  html.screen-fixed .mode-select { flex: 1; min-height: 0; gap: 8px; overflow-y: auto; overscroll-behavior: contain; }
+  html.screen-fixed .mode-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+  html.screen-fixed .mode-card { flex-direction: row; align-items: center; gap: 10px; padding: 10px 12px; }
+  html.screen-fixed .mode-card .mode-text { flex: 1; min-width: 0; gap: 2px; }
+  html.screen-fixed .mode-icon { width: 40px; height: 40px; }
+  html.screen-fixed .mode-label { font-size: 0.95rem; }
+  html.screen-fixed .mode-desc { font-size: 0.8rem; line-height: 1.35; }
+
+  html.screen-fixed .lobby-form-wrap { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  html.screen-fixed .form-mode-tabs { flex-shrink: 0; }
+  html.screen-fixed .mode-tab { min-height: 40px; padding: 0 8px; gap: 6px; }
+  html.screen-fixed .lobby-form { flex: 1; min-height: 0; gap: 0; padding: 0; }
+  html.screen-fixed .lobby-form-fields {
+    flex: 1;
+    min-height: 0;
+    gap: 10px;
+    padding: 10px 12px 8px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  html.screen-fixed .lobby-form-fields .form-group { gap: 4px; }
+  html.screen-fixed .lobby-form-fields input[type="text"] { min-height: 40px; }
+  html.screen-fixed .difficulty-group { gap: 2px; }
+  html.screen-fixed .difficulty-label { min-height: 40px; }
+  html.screen-fixed .difficulty-desc { min-height: 0; font-size: 0.8rem; }
+  html.screen-fixed .lobby-form-actions { flex-shrink: 0; padding: 8px 12px 10px; border-top: 1px solid var(--line); }
+  html.screen-fixed .submit-action-btn { min-height: 44px; }
+
+  html.screen-fixed .auto-join-panel { flex-shrink: 1; min-height: 0; overflow-y: auto; gap: 10px; padding: 12px; }
+  html.screen-fixed .auto-join-actions .btn { flex: 1 1 0; min-height: 44px; }
+}

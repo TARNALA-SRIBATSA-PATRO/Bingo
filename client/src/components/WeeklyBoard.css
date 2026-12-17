@@ -1,0 +1,22 @@
+/* Friends panel "This week" tab (components/WeeklyBoard.jsx). */
+.weekly-row.is-me { background: var(--brass-soft); border-radius: var(--radius-sm); padding-left: 6px; padding-right: 6px; }
+.weekly-rank {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--surface-3);
+  color: var(--ink-2);
+  font-size: 0.82rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.weekly-rank.first { background: var(--brass); color: var(--brass-ink); }
+.weekly-wins { flex-shrink: 0; font-size: 0.85rem; color: var(--ink-3); white-space: nowrap; }
+.weekly-wins strong { font-size: 1rem; color: var(--ink); font-variant-numeric: tabular-nums; }
+/* Four tabs on a narrow phone: a little tighter so "This week" stays on one line. */
+@media (max-width: 380px) {
+  .friends-tab { padding: 0 4px; font-size: 0.85rem; white-space: nowrap; }
+}

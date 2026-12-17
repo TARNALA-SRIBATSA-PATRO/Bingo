@@ -1,8 +1,10 @@
 import React, { useEffect } from 'react';
 import LegalContent from './LegalContent';
+import { useT } from '../i18n';
 import './LegalModal.css';
 
 export default function LegalModal({ isOpen, onClose }) {
+  const t = useT();
   useEffect(() => {
     if (!isOpen) return;
 
@@ -52,12 +54,12 @@ export default function LegalModal({ isOpen, onClose }) {
             >
               <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
             </svg>
-            <h2 id="legal-modal-title">Legal &amp; Disclaimer</h2>
+            <h2 id="legal-modal-title">{t('legalChrome.modalTitle')}</h2>
           </div>
           <button 
             className="legal-modal-close-btn" 
             onClick={onClose}
-            aria-label="Close legal modal"
+            aria-label={t('legalChrome.closeModal')}
           >
             ✕
           </button>
@@ -72,7 +74,7 @@ export default function LegalModal({ isOpen, onClose }) {
             className="btn btn-secondary legal-close-action-btn" 
             onClick={onClose}
           >
-            Close
+            {t('common.close')}
           </button>
         </footer>
       </div>

@@ -1,0 +1,25 @@
+/* Share result picture, top corner of the result popup (ShareResult.jsx). */
+.game-over-modal { position: relative; }
+.share-result-btn {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
+}
+.share-result-btn svg { color: var(--brass); }
+.share-result-btn:hover:not(:disabled) { border-color: var(--brass); }
+.share-result-btn:disabled { opacity: 0.7; cursor: default; }
+.share-result-btn:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }

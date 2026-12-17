@@ -1,0 +1,139 @@
+/* Profile sheet: a dialog on the shared .modal-overlay / .modal-content; only its body scrolls. */
+.profile-overlay { z-index: 1100; }
+
+.profile-sheet {
+  max-width: 460px;
+  max-height: calc(100dvh - 32px - var(--safe-top) - var(--safe-bottom));
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.profile-head {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 16px 12px 20px;
+  border-bottom: 1px solid var(--line);
+}
+.profile-head-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.profile-head h3 { margin: 0; font-size: 1.2rem; }
+.profile-sub { font-size: 0.82rem; color: var(--ink-3); overflow-wrap: anywhere; }
+
+.profile-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 14px 20px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.profile-views {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--radius);
+  background: var(--bg-raised);
+  border: 1px solid var(--line);
+}
+.profile-view {
+  min-height: 36px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.profile-view.active { background: var(--surface-2); color: var(--ink); }
+
+.profile-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.profile-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px;
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  min-width: 0;
+}
+.profile-tile-value {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.profile-tile-label { font-size: 0.75rem; color: var(--ink-3); }
+
+.profile-section { display: flex; flex-direction: column; gap: 8px; }
+.profile-empty { font-size: 0.875rem; color: var(--ink-3); }
+
+.profile-recent { list-style: none; display: flex; flex-direction: column; gap: 2px; }
+.profile-recent li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  padding: 0 4px;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.875rem;
+}
+.profile-recent li:last-child { border-bottom: none; }
+.profile-recent .tag { min-width: 48px; justify-content: center; }
+.profile-recent-mode { flex: 1; min-width: 0; color: var(--ink-2); }
+.profile-recent-meta { color: var(--ink-3); font-size: 0.8rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+.profile-themes { display: flex; flex-direction: column; gap: 6px; }
+.profile-theme {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.profile-theme:hover { background: var(--surface-2); }
+.profile-theme.active { border-color: var(--brass); background: var(--brass-soft); }
+.profile-theme.locked { cursor: not-allowed; opacity: 0.55; }
+.profile-theme.locked:hover { background: transparent; }
+.profile-theme.locked .ct-swatch { filter: grayscale(1); }
+.profile-theme-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.profile-theme-name { font-size: 0.95rem; font-weight: 600; }
+.profile-theme-text small { font-size: 0.8rem; color: var(--ink-3); line-height: 1.35; }
+
+.profile-reset { align-items: flex-start; padding-top: 4px; border-top: 1px solid var(--line); }
+.profile-confirm {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  padding: 12px;
+  border-radius: var(--radius);
+  border: 1px solid var(--line-strong);
+  background: var(--bad-soft);
+  font-size: 0.875rem;
+  color: var(--ink);
+}
+.profile-confirm-actions { display: flex; gap: 8px; justify-content: flex-end; }

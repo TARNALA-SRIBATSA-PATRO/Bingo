@@ -1,0 +1,76 @@
+/* Profile sheet: play streak and achievements (components/ProgressSections.jsx). */
+.ps-streak {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+}
+.ps-streak-icon {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--surface-3);
+  color: var(--ink-3);
+}
+.ps-streak.on .ps-streak-icon { background: var(--brass-soft); color: var(--brass); }
+.ps-streak-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.ps-streak-text strong { font-size: 1.05rem; color: var(--ink); font-variant-numeric: tabular-nums; }
+.ps-streak-text small { font-size: 0.78rem; color: var(--ink-3); line-height: 1.35; }
+.ps-streak-best { display: flex; flex-direction: column; align-items: center; min-width: 40px; }
+.ps-streak-best strong { font-size: 1.05rem; color: var(--ink); font-variant-numeric: tabular-nums; }
+.ps-streak-best small { font-size: 0.72rem; color: var(--ink-3); }
+.ps-note { font-size: 0.8rem; color: var(--ink-3); }
+
+.ps-grid {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.ps-ach {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  min-width: 0;
+}
+.ps-ach.done { border-color: color-mix(in srgb, var(--brass) 45%, var(--line)); }
+.ps-ach-icon {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--surface-3);
+  color: var(--ink-3);
+}
+.ps-ach.done .ps-ach-icon { background: var(--brass); color: var(--brass-ink); }
+.ps-ach-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.ps-ach-name { font-size: 0.85rem; font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
+.ps-ach.locked .ps-ach-name { color: var(--ink-2); }
+.ps-ach-text small { font-size: 0.72rem; color: var(--ink-3); line-height: 1.3; }
+.ps-ach-count { font-size: 0.72rem; color: var(--ink-3); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ps-progress { display: flex; align-items: center; gap: 6px; margin-top: 3px; }
+.ps-bar {
+  flex: 1;
+  display: block;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--surface-3);
+  overflow: hidden;
+}
+.ps-bar > span { display: block; height: 100%; background: var(--brass); border-radius: 2px; }
+
+@media (max-width: 340px) {
+  .ps-grid { grid-template-columns: 1fr; }
+}

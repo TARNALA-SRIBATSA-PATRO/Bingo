@@ -39,7 +39,7 @@
   --shadow-float: 0 12px 32px rgba(0, 0, 0, 0.45);
   --edge: #08100b;
 
-  --font: 'Rubik', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font: 'Rubik', 'Noto Sans Devanagari', 'Nirmala UI', 'Mangal', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-right: env(safe-area-inset-right, 0px);
@@ -365,3 +365,16 @@ html.lite *, html.lite *::before, html.lite *::after {
   animation-iteration-count: 1 !important;
   transition-duration: 0.01ms !important;
 }
+
+/* Lazy screens and sheets loading (components/RouteLoading.jsx). */
+.route-loading {
+  flex: 1;
+  min-height: 40vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: route-loading-in 0s linear 250ms both;
+}
+.route-loading.is-inline { position: fixed; inset: 0; min-height: 0; z-index: 1040; pointer-events: none; }
+.route-loading .update-toast-spinner { width: 28px; height: 28px; border-width: 3px; }
+@keyframes route-loading-in { from { visibility: hidden; } to { visibility: visible; } }

@@ -1,9 +1,14 @@
 import React from 'react';
+import { useT, useLang } from '../i18n';
 import './LegalContent.css';
 
+// The legal text stays in English; other languages get a one-line note above it.
 export default function LegalContent() {
+  const t = useT();
+  const lang = useLang();
   return (
-    <div className="legal-content-body">
+    <div className="legal-content-body" lang="en">
+      {lang !== 'en' && <p className="legal-lang-note" lang={lang}>{t('legal.englishNote')}</p>}
       <div className="legal-intro-banner">
         <span className="legal-badge">Official Terms & Notice</span>
         <h2 className="legal-intro-title">Legal Terms, Conditions & Disclaimer</h2>

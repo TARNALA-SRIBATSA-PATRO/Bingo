@@ -23,6 +23,8 @@
 .topbar-left, .topbar-right { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; }
 .topbar-right { justify-content: flex-end; }
 .topbar-center { display: flex; align-items: center; justify-content: center; gap: 10px; flex: 1; }
+/* Leave sits first, like a game's back button; it matches the room chip's height on wide screens. */
+.topbar-left .leave-btn { width: 44px; height: 44px; }
 
 .room-chip {
   display: inline-flex;
@@ -63,7 +65,13 @@
   white-space: nowrap;
   transition: background-color var(--t) var(--ease), color var(--t) var(--ease), border-color var(--t) var(--ease);
 }
-.turn-chip.my-turn { background: var(--brass); border-color: var(--brass); color: var(--brass-ink); }
+.turn-chip.my-turn { background: var(--brass); border-color: var(--brass); color: var(--brass-ink); animation: turn-pop 420ms var(--ease) 1; }
+/* Once, as the turn comes to you (the class is added); never looping. */
+@keyframes turn-pop {
+  0% { transform: scale(1); box-shadow: 0 0 0 0 var(--brass-soft); }
+  40% { transform: scale(1.04); box-shadow: 0 0 0 6px var(--brass-soft); }
+  100% { transform: scale(1); box-shadow: 0 0 0 0 transparent; }
+}
 .round-tag { min-width: 76px; justify-content: center; }
 .topbar-left { min-width: 0; }
 .room-chip { flex-shrink: 0; }
@@ -101,6 +109,12 @@
   flex: 1;
   min-height: 0;
   align-items: center;
+}
+/* Wide screens: the side column fits the space between the bars (round bar, footer) instead of a
+   viewport guess, so it never rides up over the round bar or down under the footer. */
+@media (min-width: 901px) {
+  .game-main { grid-template-rows: minmax(0, 1fr); }
+  .game-main > .game-side { max-height: 100%; }
 }
 
 /* Card */
@@ -182,10 +196,11 @@
   font-variant-numeric: tabular-nums;
   user-select: none;
   cursor: pointer;
-  transition: background-color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
+  transition: background-color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease), transform 80ms var(--ease);
 }
 .game-cell:hover:not(:disabled) { background: var(--surface-3); border-color: var(--brass); }
-.game-cell:active:not(:disabled) { transform: scale(0.94); }
+/* A quick press, like a game button. */
+.game-cell:active:not(:disabled) { transform: scale(0.96); }
 .game-cell:disabled { cursor: default; }
 .game-cell.selected {
   background: var(--brass);
@@ -220,6 +235,16 @@
   overflow: visible;
 }
 .board-lines line { stroke: var(--brass); opacity: 0.9; }
+/* A finished line draws itself once across its five cells (pathLength is 1 on each line). */
+.board-lines line.line-sweep {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  animation: line-sweep 360ms var(--ease) both;
+}
+@keyframes line-sweep {
+  from { stroke-dashoffset: 1; opacity: 1; }
+  to { stroke-dashoffset: 0; opacity: 0.9; }
+}
 
 /* Call bar */
 .call-bar {
@@ -350,11 +375,459 @@
 
 @media (max-width: 480px) {
   .game-topbar { padding-left: calc(10px + var(--safe-left)); padding-right: calc(10px + var(--safe-right)); }
-  .room-chip { height: 40px; padding-left: 10px; gap: 6px; }
+  .room-chip { height: 36px; padding-left: 10px; gap: 6px; }
   .room-code { font-size: 0.95rem; }
-  .turn-chip { height: 38px; font-size: 0.875rem; padding: 0 14px; min-width: 0; flex: 1 1 auto; max-width: 260px; }
+  .topbar-left .leave-btn { width: 36px; height: 36px; }
+  .turn-chip { height: 34px; font-size: 0.875rem; padding: 0 14px; min-width: 0; flex: 1 1 auto; max-width: 260px; }
   .game-main { padding: 12px 10px; }
   .game-board { padding: 8px; gap: 5px; }
   .game-cell { font-size: 1.05rem; }
   .bingo-letter { width: 36px; height: 36px; font-size: 1.05rem; }
+}
+
+/* Round over, result put aside: a slim bar that keeps the next steps in reach. */
+.round-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  padding: 8px 16px;
+  padding-left: calc(16px + var(--safe-left));
+  padding-right: calc(16px + var(--safe-right));
+  background: var(--brass-soft);
+  border-bottom: 1px solid var(--line-strong);
+  flex-shrink: 0;
+}
+.round-bar.is-draw { background: var(--info-soft); }
+.round-bar-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--ink);
+}
+.round-bar-text svg { color: var(--brass); flex-shrink: 0; }
+.round-bar.is-draw .round-bar-text svg { color: var(--info); }
+.round-bar-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.round-bar-actions .btn { min-height: 34px; }
+
+/* The guide's suggested cell: a quiet dashed outline, no motion. */
+.game-cell.coach-pick:not(.selected) {
+  outline: 2px dashed var(--info);
+  outline-offset: -5px;
+}
+
+/* Names that can show a reaction next to them. */
+.burst-anchor { position: relative; }
+.board-owner { position: relative; }
+.board-owner .reaction-picker { margin-left: 4px; }
+
+@media (max-width: 480px) {
+  .round-bar { padding-left: calc(10px + var(--safe-left)); padding-right: calc(10px + var(--safe-right)); }
+  .round-bar-actions { width: 100%; }
+  .round-bar-actions .btn { flex: 1 1 auto; }
+}
+
+/* ------------------------------------------------------------------------------------------------
+   Phone pieces. Hidden on wider screens, where the sidebar shows everything; the wrappers below
+   step out of the layout so the desktop arrangement is unchanged.
+   ---------------------------------------------------------------------------------------------- */
+/* Scoped to .game-page so generic rules loaded later (App.css .icon-btn, .call-bar) cannot show them. */
+.game-page :is(.player-strip, .phone-tab, .chat-peek, .phone-only, .call-bar-idle) { display: none; }
+.board-fit, .game-bottom, .bottom-row { display: contents; }
+
+.forfeit-line {
+  width: 100%;
+  max-width: 420px;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--bad);
+  border-radius: var(--radius-sm);
+  background: var(--bad-soft);
+  color: var(--ink);
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+.no-card {
+  width: 100%;
+  max-width: 420px;
+  aspect-ratio: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 20px;
+  text-align: center;
+  background: var(--surface);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-lg);
+  color: var(--ink-2);
+  font-size: 0.9rem;
+}
+.round-ended { color: var(--ink-3); font-weight: 400; }
+
+.called-list { list-style: none; flex-wrap: wrap; gap: 6px; }
+.called-list li {
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 2px solid var(--ball, var(--line-strong));
+  background: var(--surface-2);
+  font-size: 0.8rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.unread-badge {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9px;
+  background: var(--bad);
+  color: var(--ink);
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* ------------------------------------------------------------------------------------------------
+   Phone portrait: one fixed screen. Header, player chips, the card sized to what is left, and a
+   slim bottom bar. Chat and the calls / scores panels open as bottom sheets.
+   ---------------------------------------------------------------------------------------------- */
+@media (max-width: 768px) {
+  html.screen-fixed .game-page { height: 100%; overflow: hidden; }
+  html.screen-fixed .game-topbar { padding-top: calc(6px + var(--safe-top)); padding-bottom: 6px; gap: 6px 8px; }
+  html.screen-fixed .room-chip { height: 36px; }
+  html.screen-fixed .topbar-left .leave-btn { width: 36px; height: 36px; }
+  html.screen-fixed .turn-chip { height: 34px; }
+  html.screen-fixed .round-bar { padding-top: 6px; padding-bottom: 6px; }
+
+  html.screen-fixed .game-main {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    padding: 8px 10px calc(8px + var(--safe-bottom));
+  }
+  html.screen-fixed .game-board-section { flex: 1; min-height: 0; gap: 8px; width: 100%; }
+  html.screen-fixed .board-owner { display: none; }
+
+  html.screen-fixed .player-strip { display: flex; gap: 6px; width: 100%; flex-shrink: 0; }
+  html.screen-fixed .strip-chip {
+    position: relative;
+    flex: 1 1 0;
+    min-width: 0;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 8px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--ink-2);
+  }
+  html.screen-fixed .strip-chip.is-me { flex-grow: 1.3; padding-right: 2px; }
+  html.screen-fixed .strip-chip.is-away { opacity: 0.6; }
+  html.screen-fixed .strip-name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 600;
+    font-size: 0.82rem;
+  }
+  html.screen-fixed .strip-lines { font-size: 0.75rem; color: var(--ink-3); font-variant-numeric: tabular-nums; flex-shrink: 0; }
+  html.screen-fixed .strip-chip .reaction-picker-btn { width: 40px; height: 40px; border-color: transparent; background: transparent; }
+
+  html.screen-fixed .bingo-tracker { flex-shrink: 0; gap: 5px; }
+  html.screen-fixed .bingo-letter { width: 30px; height: 30px; font-size: 0.95rem; }
+
+  /* The card takes whatever height is left and stays square. */
+  html.screen-fixed .board-fit {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    container-type: size;
+  }
+  html.screen-fixed .board-wrap {
+    max-width: none;
+    width: min(100%, calc(100dvh / var(--zoom, 1) - 330px));
+    width: min(100cqw, 100cqh);
+  }
+  html.screen-fixed .no-card { width: min(100cqw, 100cqh); max-width: none; }
+  html.screen-fixed .game-board { padding: 6px; gap: 4px; }
+  html.screen-fixed .game-cell { font-size: 1.1rem; }
+
+  html.screen-fixed .game-bottom { display: flex; flex-direction: column; gap: 6px; width: 100%; flex-shrink: 0; }
+  html.screen-fixed .bottom-row { display: flex; align-items: stretch; gap: 6px; width: 100%; }
+  html.screen-fixed .phone-tab { display: inline-flex; position: relative; width: 48px; height: auto; min-height: 48px; flex-shrink: 0; }
+  html.screen-fixed .call-bar { flex: 1; min-width: 0; max-width: none; min-height: 48px; padding: 4px 8px; gap: 6px; }
+  html.screen-fixed .call-bar-idle { display: flex; }
+  html.screen-fixed .call-bar .btn { min-height: 40px; padding: 0 12px; }
+  html.screen-fixed .call-hint { font-size: 0.82rem; line-height: 1.3; }
+  html.screen-fixed .forfeit-line { max-width: none; padding: 4px 10px; font-size: 0.8rem; }
+
+  /* The guide is one line here. */
+  html.screen-fixed .coach-tip { max-width: none; padding: 4px 10px; }
+  html.screen-fixed .coach-tip-text p { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  html.screen-fixed .coach-tip-text p + p { display: none; }
+
+  html.screen-fixed .chat-peek {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    width: 100%;
+    min-height: 40px;
+    padding: 8px 10px;
+    border: 1px solid var(--line-strong);
+    border-left: 3px solid var(--brass);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    font-size: 0.82rem;
+    text-align: left;
+    white-space: nowrap;
+    overflow: hidden;
+    cursor: pointer;
+    animation: rise-in var(--t) var(--ease);
+  }
+  html.screen-fixed .chat-peek span { overflow: hidden; text-overflow: ellipsis; color: var(--ink-2); }
+
+  /* Sidebar becomes a bottom sheet. */
+  html.screen-fixed .game-side {
+    position: fixed;
+    left: 0;
+    right: 0;
+    top: auto;
+    bottom: 0;
+    z-index: 60;
+    max-height: calc(75vh / var(--zoom, 1));
+    max-height: calc(75dvh / var(--zoom, 1));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    gap: 10px;
+    padding: 0 12px calc(12px + var(--safe-bottom));
+    background: var(--bg-raised);
+    border-top: 1px solid var(--line-strong);
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    transform: translateY(100%);
+    visibility: hidden;
+    transition: transform var(--t) var(--ease), visibility 0s linear var(--t);
+  }
+  html.screen-fixed .game-side.sheet-open {
+    transform: none;
+    visibility: visible;
+    transition: transform var(--t) var(--ease);
+  }
+  html.screen-fixed .game-side[data-tab="chat"] .tab-info,
+  html.screen-fixed .game-side[data-tab="info"] .tab-chat { display: none; }
+  html.screen-fixed .game-side .chat-list { max-height: calc(40dvh / var(--zoom, 1)); }
+  html.screen-fixed .phone-only { display: flex; }
+}
+
+/* ------------------------------------------------------------------------------------------------
+   Phone landscape: card on the left at full height, everything else in a column on the right.
+   ---------------------------------------------------------------------------------------------- */
+@media (max-height: 500px) and (orientation: landscape) {
+  html.screen-fixed .game-page { height: 100%; overflow: hidden; }
+  html.screen-fixed .game-topbar { flex-wrap: nowrap; padding-top: calc(4px + var(--safe-top)); padding-bottom: 4px; }
+  html.screen-fixed .topbar-center { order: 0; flex: 1 1 auto; }
+  html.screen-fixed .room-chip { height: 38px; }
+  html.screen-fixed .topbar-left .leave-btn { width: 38px; height: 38px; }
+  html.screen-fixed .turn-chip { height: 34px; min-width: 0; }
+  html.screen-fixed .round-tag { display: none; }
+
+  html.screen-fixed .game-main {
+    flex: 1;
+    min-height: 0;
+    display: block;
+    padding: 6px calc(10px + var(--safe-right)) calc(6px + var(--safe-bottom)) calc(10px + var(--safe-left));
+  }
+  html.screen-fixed .game-board-section {
+    height: 100%;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr auto;
+    column-gap: 14px;
+    row-gap: 6px;
+    align-items: start;
+  }
+  html.screen-fixed .board-owner { display: none; }
+  html.screen-fixed .board-fit { display: block; grid-column: 1; grid-row: 1 / -1; align-self: center; }
+  html.screen-fixed .board-wrap,
+  html.screen-fixed .no-card {
+    max-width: none;
+    width: calc(100vh / var(--zoom, 1) - 64px - var(--safe-top) - var(--safe-bottom));
+    width: calc(100dvh / var(--zoom, 1) - 64px - var(--safe-top) - var(--safe-bottom));
+  }
+  html.screen-fixed .game-board { padding: 5px; gap: 4px; }
+  html.screen-fixed .game-cell { font-size: 1rem; }
+
+  html.screen-fixed .player-strip { display: flex; grid-column: 2; grid-row: 1; gap: 6px; }
+  html.screen-fixed .strip-chip {
+    position: relative;
+    flex: 1 1 0;
+    min-width: 0;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 8px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--ink-2);
+  }
+  html.screen-fixed .strip-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; font-size: 0.82rem; }
+  html.screen-fixed .strip-lines { font-size: 0.75rem; color: var(--ink-3); flex-shrink: 0; }
+  html.screen-fixed .strip-chip .reaction-picker-btn { width: 40px; height: 38px; border-color: transparent; background: transparent; }
+  html.screen-fixed .bingo-tracker { grid-column: 2; grid-row: 2; }
+  html.screen-fixed .bingo-letter { width: 30px; height: 30px; font-size: 0.95rem; }
+
+  html.screen-fixed .game-bottom { display: flex; flex-direction: column; gap: 6px; grid-column: 2; grid-row: 4; }
+  html.screen-fixed .bottom-row { display: flex; align-items: stretch; gap: 6px; }
+  html.screen-fixed .phone-tab { display: inline-flex; position: relative; width: 48px; height: auto; min-height: 44px; flex-shrink: 0; }
+  html.screen-fixed .call-bar { flex: 1; min-width: 0; max-width: none; min-height: 44px; padding: 4px 8px; }
+  html.screen-fixed .call-bar-idle { display: flex; }
+  html.screen-fixed .coach-tip { max-width: none; padding: 4px 10px; }
+  html.screen-fixed .coach-tip-text p { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  html.screen-fixed .coach-tip-text p + p { display: none; }
+  html.screen-fixed .forfeit-line { max-width: none; padding: 4px 10px; font-size: 0.8rem; }
+  html.screen-fixed .chat-peek {
+    display: flex;
+    gap: 6px;
+    min-height: 40px;
+    padding: 8px 10px;
+    border: 1px solid var(--line-strong);
+    border-left: 3px solid var(--brass);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    font-size: 0.82rem;
+    white-space: nowrap;
+    overflow: hidden;
+    cursor: pointer;
+  }
+
+  /* Sheet from the right edge in landscape. */
+  html.screen-fixed .game-side {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: auto;
+    z-index: 60;
+    width: min(360px, 60vw);
+    max-height: none;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    gap: 10px;
+    padding: 0 calc(12px + var(--safe-right)) 12px 12px;
+    background: var(--bg-raised);
+    border-left: 1px solid var(--line-strong);
+    transform: translateX(100%);
+    visibility: hidden;
+    transition: transform var(--t) var(--ease), visibility 0s linear var(--t);
+  }
+  html.screen-fixed .game-side.sheet-open { transform: none; visibility: visible; transition: transform var(--t) var(--ease); }
+  html.screen-fixed .game-side[data-tab="chat"] .tab-info,
+  html.screen-fixed .game-side[data-tab="info"] .tab-chat { display: none; }
+  html.screen-fixed .phone-only { display: flex; }
+}
+
+/* Shared by both phone layouts: the reaction menu opens from the left edge of your chip, and the
+   landscape card is sized by width, not by container units. */
+@media (max-width: 768px) {
+  html.screen-fixed .strip-chip .reaction-picker { position: static; }
+  html.screen-fixed .strip-chip .reaction-picker-menu { left: 0; transform: none; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  html.screen-fixed .board-fit { container-type: normal; width: auto; height: auto; }
+  html.screen-fixed .strip-chip .reaction-picker { position: static; }
+  html.screen-fixed .strip-chip .reaction-picker-menu { left: 0; transform: none; }
+}
+
+@media (max-width: 400px) {
+  html.screen-fixed .room-chip .eyebrow { display: none; }
+}
+
+/* ---- Game modes, turn clock, replay, between rounds (utils/gameModes.js) ---- */
+.mode-tag, .watch-tag { white-space: nowrap; flex-shrink: 0; }
+.watch-tag { color: var(--ink-3); }
+/* The turn clock runs along the bottom of the header turn chip; on phones the player strip carries it. */
+.turn-chip { position: relative; }
+html.screen-fixed .turn-chip .turn-timer { display: none; }
+html.screen-fixed .mode-tag { display: none; }
+
+.mode-tracker { align-items: center; justify-content: center; }
+.mode-tracker-label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--ink-2);
+  padding: 0 8px;
+  white-space: nowrap;
+}
+.mode-tracker-count {
+  min-width: 52px;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--brass);
+  color: var(--brass);
+  background: var(--brass-soft);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Pattern mode: a small brass corner dot and a faint tint mark the pattern's cells. The dot sits in
+   the top-left corner, clear of the coach's inset dashed outline, the selection fill and the
+   number itself. */
+.game-cell.in-pattern::before {
+  content: '';
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--brass);
+  opacity: 0.85;
+  pointer-events: none;
+}
+.game-cell.in-pattern:not(.marked):not(.selected) { background: color-mix(in srgb, var(--brass) 9%, var(--surface-2)); }
+.game-cell.in-pattern.selected::before { background: var(--brass-ink); }
+
+.mini-progress { font-size: 0.8rem; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+
+.between-rounds .between-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.between-rounds .between-actions .btn { min-height: 36px; }
+
+/* Landscape phones: the round-over bar takes a row above the card, so the card gives up that height
+   instead of running off the bottom of the screen. */
+@media (max-height: 500px) and (orientation: landscape) {
+  html.screen-fixed .game-page.has-round-bar .round-bar { padding-top: 4px; padding-bottom: 4px; }
+  html.screen-fixed .game-page.has-round-bar .board-wrap,
+  html.screen-fixed .game-page.has-round-bar .no-card {
+    width: calc(100vh / var(--zoom, 1) - 112px - var(--safe-top) - var(--safe-bottom));
+    width: calc(100dvh / var(--zoom, 1) - 112px - var(--safe-top) - var(--safe-bottom));
+  }
 }

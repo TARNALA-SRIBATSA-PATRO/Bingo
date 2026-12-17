@@ -1569,7 +1569,33 @@ function extractJsonFromText(rawText) {
  * 2-hour buffer, one distinct send window per suggestion and the same wording rules
  * as the built-in pools. Suggestion N is written for window N's moment.
  */
-async function callGeminiApi({ apiKey, context, stats, historyData = {}, windows = null }) {
+// One Gemini request at a time, and none for GEMINI_BACKOFF_MS after a failed or empty answer
+// (the built-in copy engine answers meanwhile), so an outage or a bad key does not burn quota.
+const GEMINI_BACKOFF_MS = 30 * 60 * 1000;
+let geminiInFlight = false;
+let geminiLastFailureAt = 0;
+
+export function __resetGeminiBackoff() { geminiInFlight = false; geminiLastFailureAt = 0; }
+
+async function callGeminiApi(args) {
+  if (!args || !args.apiKey) return null;
+  if (geminiInFlight) return null;
+  if (geminiLastFailureAt && Date.now() - geminiLastFailureAt < GEMINI_BACKOFF_MS) return null;
+  geminiInFlight = true;
+  let result = null;
+  try {
+    result = await callGeminiApiOnce(args);
+  } catch (err) {
+    console.warn('[Gemini API] Request failed:', err.message);
+    result = null;
+  } finally {
+    geminiInFlight = false;
+  }
+  geminiLastFailureAt = result && Array.isArray(result.suggestions) && result.suggestions.length > 0 ? 0 : Date.now();
+  return result;
+}
+
+async function callGeminiApiOnce({ apiKey, context, stats, historyData = {}, windows = null }) {
   if (!apiKey) return null;
 
   const targetWindows = Array.isArray(windows) && windows.length > 0
@@ -1632,9 +1658,11 @@ Return STRICTLY a JSON object matching this schema:
   // Optimized call with 7-second abort timeout for fast execution
   const models = ['gemini-2.5-flash', 'gemini-1.5-flash'];
   for (const model of models) {
+    let timeoutId = null;
     try {
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 7500);
+      // The timeout covers reading the body too: it is cleared only once the JSON is in.
+      timeoutId = setTimeout(() => controller.abort(), 7500);
 
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
       const response = await fetch(url, {
@@ -1650,14 +1678,14 @@ Return STRICTLY a JSON object matching this schema:
         })
       });
 
-      clearTimeout(timeoutId);
-
       if (!response.ok) {
         console.warn(`[Gemini API] Model ${model} returned status:`, response.status);
         continue;
       }
 
       const data = await response.json();
+      clearTimeout(timeoutId);
+      timeoutId = null;
       const candidateText = data.candidates?.[0]?.content?.parts?.[0]?.text;
       if (!candidateText) continue;
 
@@ -1715,6 +1743,8 @@ Return STRICTLY a JSON object matching this schema:
       };
     } catch (err) {
       console.warn(`[Gemini API] Error trying model ${model}:`, err.message);
+    } finally {
+      if (timeoutId) clearTimeout(timeoutId);
     }
   }
 

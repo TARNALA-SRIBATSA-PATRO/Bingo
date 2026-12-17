@@ -1,0 +1,18 @@
+{
+  "_comment": "Words masked in room chat by moderation.js. 'contains' words are masked wherever they appear inside a word; 'exact' words (short or ambiguous) only when they are the whole word. Matching ignores case, repeated letters, common look-alike digits and symbols (0=o, 1=i, 3=e, 4=a, 5=s, 7=t, @=a, $=s) and letters spaced out with single spaces or dots. Edit this file and restart the server to change the list.",
+  "contains": [
+    "fuck", "fck", "fack", "phuck", "motherfucker", "shit", "bitch", "bastard", "asshole", "cunt", "whore",
+    "slut", "nigger", "nigga", "faggot", "retard", "wanker", "dickhead", "pussy",
+    "madarchod", "madharchod", "maderchod", "behenchod", "bhenchod", "behanchod", "bhanchod",
+    "betichod", "chutiya", "chutiye", "chutiyapa", "chutia", "chootiya", "bhosdike", "bhosdiwale",
+    "bhosadike", "bhosda", "bhosdi", "gandu", "gaandu", "gandmar", "lavda", "lawda", "lauda", "lodu",
+    "randwa", "haramkhor", "harami", "haramzade", "haramzada", "kamina",
+    "kamine", "kutiya", "chinal", "bhadwa", "bhadwe", "bhadve", "jhaatu", "jhatu", "jhant", "chodu",
+    "chodna", "teri maa ki", "maa ki aankh", "tatti kha"
+  ],
+  "exact": [
+    "mc", "mkc", "fuk", "randi", "laude", "lavde", "bkl", "bsdk", "bsdke", "mf", "stfu", "lund", "lun", "gaand", "gand", "chod",
+    "dick", "cock", "twat", "prick", "kutte", "suar", "suwar", "raand",
+    "chakka", "chhakka", "ullu ke pathe"
+  ]
+}

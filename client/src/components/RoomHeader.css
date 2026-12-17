@@ -1,0 +1,85 @@
+/* Room header pieces (components/RoomHeader.jsx). The chip's base look is .room-chip in GamePage.css. */
+.room-chip-btn {
+  font: inherit;
+  cursor: pointer;
+  padding-right: 10px;
+  transition: border-color var(--t-fast) var(--ease), background-color var(--t-fast) var(--ease), transform 80ms var(--ease);
+}
+.room-chip-btn:hover { border-color: var(--line-strong); background: var(--surface-2); }
+.room-chip-btn:active { transform: scale(0.97); }
+.room-chip-copy { display: inline-flex; color: var(--ink-3); }
+.room-chip-btn.is-copied { border-color: var(--ok); }
+.room-chip-btn.is-copied .room-chip-copy { color: var(--ok); }
+
+.more-wrap { position: relative; flex-shrink: 0; }
+.more-btn.is-open { background: var(--surface-2); color: var(--ink); border-color: var(--line-strong); }
+.more-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 300;
+  min-width: 200px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-float);
+  animation: more-in var(--t-fast) var(--ease);
+  transform-origin: top right;
+}
+@keyframes more-in {
+  from { opacity: 0; transform: translateY(-4px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+.more-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 10px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.more-item:hover, .more-item:focus-visible { background: var(--surface-2); color: var(--ink); }
+.more-item > span:not(.more-switch) { flex: 1; }
+.more-item.is-on > svg { color: var(--brass); }
+.more-switch {
+  position: relative;
+  width: 30px;
+  height: 16px;
+  flex-shrink: 0;
+  border-radius: 8px;
+  background: var(--surface-3);
+  border: 1px solid var(--line-strong);
+  transition: background-color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease);
+}
+.more-knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--ink-3);
+  transition: transform var(--t-fast) var(--ease), background-color var(--t-fast) var(--ease);
+}
+.more-item.is-on .more-switch { background: var(--brass-soft); border-color: var(--brass); }
+.more-item.is-on .more-knob { transform: translateX(14px); background: var(--brass); }
+
+@media (prefers-reduced-motion: reduce) {
+  .more-menu { animation: none; }
+  .room-chip-btn:active { transform: none; }
+}
+html.lite .more-menu { animation: none; }
+.flip-x { transform: scaleX(-1); }

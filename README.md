@@ -32,6 +32,10 @@ npm run build
 
 This installs and builds the client, then installs the server. `npm start` serves the result.
 
+### Behind a proxy
+
+`TRUST_PROXY_HOPS` is the number of proxies in front of the server that add to `X-Forwarded-For` (default `1`, which fits Render). The server takes the client's address from that many hops in from the right, for HTTP requests and sockets alike (`server/clientIp.js`), so a client cannot pick its own address for rate limits by sending the header. Set it to `0` when clients connect to the server directly.
+
 ## How a round works
 
 1. Make a room or join one with its code.

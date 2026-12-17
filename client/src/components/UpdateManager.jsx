@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useRef, useCallback } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useGame } from '../context/GameContext';
+import { useT } from '../i18n';
 import './UpdateManager.css';
 
 // Injected by vite.config.js so there is one source of truth for the version.
@@ -10,6 +11,7 @@ export default function UpdateManager() {
   const location = useLocation();
   const { roomData } = useGame();
   const [updatingVersion, setUpdatingVersion] = useState(null);
+  const t = useT();
   const [pendingVersion, setPendingVersion] = useState(() => {
     try {
       return sessionStorage.getItem('bingo_pending_version') || null;
@@ -174,8 +176,8 @@ export default function UpdateManager() {
     <div className="update-notification-toast" role="status" aria-live="polite">
       <div className="update-toast-spinner" />
       <div className="update-toast-content">
-        <span className="update-toast-title">Updating Bingo...</span>
-        <span className="update-toast-desc">Loading new version v{updatingVersion}</span>
+        <span className="update-toast-title">{t('update.title')}</span>
+        <span className="update-toast-desc">{t('update.desc', { version: updatingVersion })}</span>
       </div>
     </div>
   );

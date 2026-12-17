@@ -196,7 +196,7 @@
 }
 .htp-scores .lead { color: var(--brass); font-weight: 600; }
 
-.htp-footer { margin-top: 32px; display: flex; justify-content: center; }
+.htp-footer { margin-top: 32px; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
 
 @media (max-width: 640px) {
   .htp-page { padding-top: calc(76px + var(--safe-top)); }

@@ -1,4 +1,5 @@
 import crypto from 'crypto';
+import { requestIp } from './clientIp.js';
 import { verifyPassword, setPassword, excludeAdminUser } from './analyticsStore.js';
 
 // Obfuscated Admin Path (customizable via env var or secure fallback)
@@ -31,13 +32,10 @@ const loginAttempts = new Map();
 const MAX_FAILED_ATTEMPTS = 5;
 const LOCKOUT_WINDOW_MS = 15 * 60 * 1000; // 15 minutes
 
-// Helper to get client IP
+// Client IP. req.ip honours Express's 'trust proxy' setting (index.js), so it is the address our
+// own proxy saw rather than the left-most X-Forwarded-For value, which the client can set.
 export function getClientIp(req) {
-  const forwarded = req.headers['x-forwarded-for'];
-  if (forwarded) {
-    return forwarded.split(',')[0].trim();
-  }
-  return req.socket?.remoteAddress || 'unknown';
+  return requestIp(req); // clientIp.js, shared with the socket handlers
 }
 
 // Clean up expired sessions periodically

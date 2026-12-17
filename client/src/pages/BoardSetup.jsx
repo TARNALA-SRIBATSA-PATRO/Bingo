@@ -1,14 +1,31 @@
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useGame } from '../context/GameContext';
-import SoundToggle from '../components/SoundToggle';
 import StartGameModal from '../components/StartGameModal';
 import ReturningPanel from '../components/ReturningPanel';
 import {
-  CopyIcon, ShareIcon, CheckIcon, ShuffleIcon, TrashIcon, PencilIcon, CrownIcon, ClockIcon,
+  CopyIcon, CheckIcon, ShuffleIcon, TrashIcon, PencilIcon, CrownIcon, ClockIcon,
   PlayIcon, TrophyIcon, LogOutIcon, TriangleDownIcon, TriangleUpIcon, BotIcon
 } from '../components/Icons';
 import { triggerShare, copyToClipboard } from '../utils/shareUtils';
+import { useSetting } from '../utils/settings';
+import { historyLine } from '../utils/roundResult';
+import { CoachTip } from '../components/Coach';
+import { RoomChip, HeaderMore } from '../components/RoomHeader';
+import ChatPanel from '../components/ChatPanel';
+import VoiceSlot from '../components/VoiceSlot';
+import { AddFriendButton } from '../components/FriendButton';
+import { openFriends, isBotPlayer } from '../utils/friends';
+import useFixedScreen from '../hooks/useFixedScreen';
+import useBackClosable from '../hooks/useBackClosable';
+import { ChatIcon } from '../components/Icons';
+import { isDisguised, opponentName } from '../utils/opponent';
+import ModePicker from '../components/ModePicker';
+import RoomSettings, { KickButton } from '../components/RoomSettings';
+import ConnectionBar from '../components/ConnectionBar';
+import useConnectionStatus from '../hooks/useConnectionStatus';
+import { roomSettings, modeLabel } from '../utils/gameModes';
+import { useT, tOr, tServer } from '../i18n';
 import './BoardSetup.css';
 
 const EMPTY_BOARD = () => Array.from({ length: 5 }, () => Array(5).fill(null));
@@ -30,10 +47,22 @@ function isFullBoard(b) {
 
 export default function BoardSetup() {
   const navigate = useNavigate();
+  const t = useT();
   const {
     roomData, myPlayer, playerName, isCreator, playerId, sessionPending,
-    submitBoard, startGame, leaveRoom, showNotif, setShareModalData
+    submitBoard, startGame, leaveRoom, showNotif, setShareModalData, setRoomSettings, actualLeaveRoom
   } = useGame();
+  const conn = useConnectionStatus();
+  // Game mode: shown to everyone, changeable by the host until the round starts.
+  const [modePending, setModePending] = useState(false);
+  const changeMode = (next) => {
+    if (modePending || !setRoomSettings) return;
+    setModePending(true);
+    setRoomSettings(next, (res) => {
+      setModePending(false);
+      if (res && !res.success && res.error) showNotif(res.error, 'error');
+    });
+  };
 
   // The card being arranged, tagged with the room and round it belongs to, so a card from an
   // earlier round is never shown, locked or saved as this round's.
@@ -47,13 +76,23 @@ export default function BoardSetup() {
   const [historyExpanded, setHistoryExpanded] = useState(false);
   const [showStartModal, setShowStartModal] = useState(false);
   const promptedRef = useRef(false);
+  const [coach] = useSetting('coach');
+  // Phones: the players list, chat and scores open as a bottom sheet instead of scrolling the page.
+  const [sheetOpen, setSheetOpen] = useState(false);
+  useFixedScreen();
+  // Back closes the sheet or the start prompt before it offers to leave.
+  useBackClosable(sheetOpen, () => setSheetOpen(false));
+  useBackClosable(showStartModal && !roomData?.isBot, () => setShowStartModal(false));
   const MAX_HISTORY_ROWS = 3;
 
   useEffect(() => {
-    if (!roomData && !sessionPending) navigate('/lobby');
+    if (!roomData && !sessionPending && !window.__BINGO_EXITING__) navigate('/lobby');
   }, [roomData, sessionPending, navigate]);
 
   const isBot = Boolean(roomData?.isBot);
+  // Quick match against the computer opponent (shown under its name) and the daily challenge.
+  const disguised = isDisguised(roomData);
+  const dailyBoard = roomData?.daily?.suggestedBoard || null;
   const roomId = roomData?.id || null;
   const gameIndex = roomData?.currentGameIndex ?? 0;
   const stableName = myPlayer?.name || playerName || '';
@@ -128,11 +167,11 @@ export default function BoardSetup() {
   }
 
   function handleManualInput() {
-    if (!manualTarget) { setInputError('Pick a cell first.'); return; }
+    if (!manualTarget) { setInputError(t('setup.pickCell')); return; }
     const num = parseInt(manualInput, 10);
-    if (Number.isNaN(num) || num < 1 || num > 25) { setInputError('Enter a number from 1 to 25.'); return; }
+    if (Number.isNaN(num) || num < 1 || num > 25) { setInputError(t('setup.enterNumber')); return; }
     const current = board[manualTarget.r][manualTarget.c];
-    if (board.flat().includes(num) && current !== num) { setInputError(`${num} is already on your card.`); return; }
+    if (board.flat().includes(num) && current !== num) { setInputError(t('setup.alreadyOn', { n: num })); return; }
     const next = board.map(row => [...row]);
     next[manualTarget.r][manualTarget.c] = num;
     setBoard(next);
@@ -142,7 +181,8 @@ export default function BoardSetup() {
   }
 
   function handleShuffle() {
-    setBoard(generateRandomBoard());
+    // The daily challenge offers the same card to everyone; any other game shuffles at random.
+    setBoard(dailyBoard ? dailyBoard.map(row => row.slice()) : generateRandomBoard());
     setManualTarget(null);
     setManualInput('');
   }
@@ -157,33 +197,33 @@ export default function BoardSetup() {
     if (submitting) return;
     const flat = board.flat();
     if (flat.some(n => n === null || n === undefined)) {
-      showNotif('Fill all 25 cells first.', 'warning');
+      showNotif(t('setup.fillAll'), 'warning');
       return;
     }
     if (new Set(flat).size !== 25) {
-      showNotif('Each number can only appear once.', 'error');
+      showNotif(t('setup.once'), 'error');
       return;
     }
     setSubmitting(true);
     submitBoard(board, (res) => {
       setSubmitting(false);
-      if (!res.success) showNotif(res.error, 'error');
+      if (!res.success) showNotif(tServer(res.error), 'error');
       // The lock follows from the next room update, where the server marks this card as ready.
     });
   }
 
   function handleStartGame() {
     setStartError('');
-    startGame((res) => { if (!res.success) setStartError(res.error); });
+    startGame((res) => { if (!res.success) setStartError(tServer(res.error)); });
   }
 
   const handleShare = () => triggerShare({ roomId: roomData?.id, showNotif, onFallbackModal: setShareModalData });
   const handleCopyId = async () => {
     try {
       await copyToClipboard(roomData?.id || '');
-      showNotif('Room code copied.', 'success');
+      showNotif(t('game.codeCopied'), 'success');
     } catch {
-      showNotif(`Room code: ${roomData?.id}`, 'info');
+      showNotif(t('game.codeIs', { code: roomData?.id }), 'info');
     }
   };
 
@@ -205,6 +245,38 @@ export default function BoardSetup() {
 
   if (!roomData) return sessionPending ? <ReturningPanel /> : null;
 
+  // What the guide says on this screen: fill the card, then share the code and start.
+  let coachLines = null;
+  let coachAction = null;
+  if (coach) {
+    const others = players.filter(p => p.id !== playerId).length;
+    if (!isLocked && !isBoardFull) {
+      coachLines = [
+        totalFilled === 0 ? t('setup.coachFill') : t('setup.coachLeft', { count: 25 - totalFilled })
+      ];
+      coachAction = (
+        <button type="button" className="btn btn-sm btn-outline" onClick={handleShuffle}>
+          <ShuffleIcon size={14} />
+          <span>{t('setup.shuffle')}</span>
+        </button>
+      );
+    } else if (!isLocked && isBoardFull) {
+      coachLines = [isBot ? t('setup.readyBot') : t('setup.readyRoom')];
+    } else if (!isBot && others === 0) {
+      coachLines = [t('setup.shareCode')];
+      coachAction = (
+        <button type="button" className="btn btn-sm btn-outline" onClick={handleCopyId}>
+          <CopyIcon size={14} />
+          <span>{t('setup.copyCode')}</span>
+        </button>
+      );
+    } else if (!isBot && isCreator) {
+      coachLines = [allReady ? t('setup.allReadyHost') : t('setup.waitAllHost', { ready: readyCount, total: players.length })];
+    } else if (!isBot) {
+      coachLines = [allReady ? t('setup.allReadyGuest') : t('setup.waitOthers', { ready: readyCount, total: players.length })];
+    }
+  }
+
   const historyList = roomData?.gameHistory || [];
   const shouldTruncate = historyList.length > MAX_HISTORY_ROWS;
   const visibleHistory = shouldTruncate && !historyExpanded ? historyList.slice(0, MAX_HISTORY_ROWS) : historyList;
@@ -225,47 +297,43 @@ export default function BoardSetup() {
       )}
 
       <header className="setup-header">
-        {isBot ? (
-          <div className="room-chip">
-            <BotIcon size={16} />
-            <span className="room-chip-text">Bot</span>
-            <span className="tag">{roomData?.difficulty || 'pro'}</span>
-          </div>
-        ) : (
-          <div className="room-chip">
-            <span className="eyebrow">Room</span>
-            <span className="room-code">{roomData?.id}</span>
-            <button className="icon-btn sm plain" title="Copy room code" aria-label="Copy room code" onClick={handleCopyId} type="button">
-              <CopyIcon size={15} />
-            </button>
-            <button className="icon-btn sm plain" title="Share room" aria-label="Share room" onClick={handleShare} type="button">
-              <ShareIcon size={15} />
-            </button>
-          </div>
-        )}
-        <span className="tag round-tag">Round {roomData?.currentGameIndex}</span>
+        <button className="icon-btn sm leave-btn" onClick={leaveRoom} type="button" title={t('setup.leaveRoom')} aria-label={t('setup.leaveRoom')}>
+          <LogOutIcon size={18} className="flip-x" />
+        </button>
+        <RoomChip
+          kind={disguised ? 'quick' : isBot ? 'bot' : 'room'}
+          code={disguised ? roomData?.displayCode : roomData?.id}
+          difficulty={roomData?.difficulty}
+          onCopy={handleCopyId}
+        />
+        <span className="tag round-tag">{t('game.round', { n: roomData?.currentGameIndex })}</span>
         <div className="setup-header-actions">
-          <SoundToggle />
-          <button className="icon-btn leave-btn" onClick={leaveRoom} type="button" title="Leave room" aria-label="Leave room">
-            <LogOutIcon size={18} />
-          </button>
+          <VoiceSlot part="toggle" />
+          <VoiceSlot part="talk" className="is-labeled" />
+          <HeaderMore onShare={!isBot && !disguised ? handleShare : null} />
         </div>
       </header>
 
+      {!isBot && <ConnectionBar status={conn} paused={t('setup.paused')} onLobby={() => actualLeaveRoom(true)} />}
+
       <div className="setup-main">
-        <section className="board-section" aria-label="Your card">
+        <section className="board-section" aria-label={t('game.yourCard')}>
           <div className="setup-title">
             {isLocked ? (
-              <span className="ready-badge"><CheckIcon size={16} /> Card submitted. Waiting for the others.</span>
+              <span className="ready-badge"><CheckIcon size={16} /> {t('setup.submitted')}</span>
             ) : (
               <>
-                <h2>Arrange your card</h2>
-                <span className="fill-count">{totalFilled} of 25</span>
+                <h2>{t('setup.arrange')}</h2>
+                <span className="fill-count">{t('setup.filled', { count: totalFilled })}</span>
               </>
             )}
+            {!roomData?.isBot && <span className="tag tag-brass setup-mode-tag" title={t('setup.gameMode')}>{modeLabel(roomSettings(roomData))}</span>}
           </div>
 
-          <div className={`board-grid ${isLocked ? 'locked' : ''}`} role="grid">
+          {coachLines && <CoachTip lines={coachLines} action={coachAction} />}
+
+          <div className="setup-fit">
+          <div className={`board-grid ${isLocked ? 'locked' : ''}`} role="grid" data-tour="setup-card">
             {board.map((row, r) =>
               row.map((val, c) => {
                 const isTarget = manualTarget?.r === r && manualTarget?.c === c;
@@ -276,7 +344,7 @@ export default function BoardSetup() {
                     onClick={() => handleCellClick(r, c)}
                     disabled={isLocked}
                     type="button"
-                    aria-label={val === null ? `Row ${r + 1}, column ${c + 1}, empty` : `Row ${r + 1}, column ${c + 1}, ${val}`}
+                    aria-label={val === null ? t('setup.cellEmpty', { r: r + 1, c: c + 1 }) : t('setup.cellValue', { r: r + 1, c: c + 1, n: val })}
                   >
                     {val ?? ''}
                   </button>
@@ -284,13 +352,14 @@ export default function BoardSetup() {
               })
             )}
           </div>
+          </div>
 
           {!isLocked && (
             <div className="board-controls">
               <p className="board-help">
                 {manualMode
-                  ? 'Tap a cell, then type the number for it.'
-                  : 'Tap empty cells to fill them in order. Tap a filled cell to clear it.'}
+                  ? t('setup.hintManual')
+                  : t('setup.hintTap')}
               </p>
               <div className="controls-row">
                 <button
@@ -300,13 +369,13 @@ export default function BoardSetup() {
                   aria-pressed={manualMode}
                 >
                   <PencilIcon size={14} />
-                  <span>Type numbers</span>
+                  <span>{t('setup.typeNumbers')}</span>
                 </button>
-                <button className="btn btn-sm btn-outline" onClick={handleShuffle} type="button">
+                <button className="btn btn-sm btn-outline" onClick={handleShuffle} type="button" data-tour="setup-shuffle">
                   <ShuffleIcon size={14} />
-                  <span>Shuffle</span>
+                  <span>{t('setup.shuffle')}</span>
                 </button>
-                <button className="icon-btn sm clear-btn" onClick={handleClearBoard} type="button" title="Clear card" aria-label="Clear card">
+                <button className="icon-btn sm clear-btn" onClick={handleClearBoard} type="button" title={t('setup.clear')} aria-label={t('setup.clear')}>
                   <TrashIcon size={16} />
                 </button>
               </div>
@@ -314,7 +383,7 @@ export default function BoardSetup() {
               {manualMode && (
                 <div className="manual-input-row">
                   <span className="manual-hint">
-                    {manualTarget ? `Row ${manualTarget.r + 1}, column ${manualTarget.c + 1}` : 'No cell picked'}
+                    {manualTarget ? t('setup.cellPos', { r: manualTarget.r + 1, c: manualTarget.c + 1 }) : t('setup.noCell')}
                   </span>
                   <div className="manual-input-group">
                     <input
@@ -322,59 +391,97 @@ export default function BoardSetup() {
                       min={1}
                       max={25}
                       inputMode="numeric"
-                      placeholder="1 to 25"
-                      aria-label="Number for the picked cell"
+                      placeholder={t('setup.placeholder')}
+                      aria-label={t('setup.numberFor')}
                       value={manualInput}
                       onChange={e => setManualInput(e.target.value)}
                       onKeyDown={e => e.key === 'Enter' && handleManualInput()}
                     />
-                    <button className="btn btn-sm btn-primary" onClick={handleManualInput} type="button">Place</button>
+                    <button className="btn btn-sm btn-primary" onClick={handleManualInput} type="button">{t('setup.place')}</button>
                   </div>
                   {inputError && <div className="input-error" role="alert">{inputError}</div>}
                 </div>
               )}
 
-              <button className="btn btn-primary submit-board-btn" onClick={handleSubmit} disabled={!isBoardFull || submitting} type="button">
+              <button className="btn btn-primary submit-board-btn" data-tour="setup-submit" onClick={handleSubmit} disabled={!isBoardFull || submitting} type="button">
                 <CheckIcon size={18} />
-                <span>{isBot ? 'Start match' : submitting ? 'Submitting' : 'Submit card'}</span>
+                <span>{isBot ? t('setup.startMatch') : submitting ? t('setup.submitting') : t('setup.submit')}</span>
               </button>
             </div>
           )}
         </section>
 
-        <aside className="players-sidebar">
+        <div className="setup-phone-bar">
+          <button type="button" className="btn btn-secondary setup-sheet-btn" onClick={() => setSheetOpen(true)}>
+            {isBot && !disguised ? <BotIcon size={16} /> : <ChatIcon size={16} />}
+            <span>{isBot ? t('setup.matchInfo') : t('setup.playersChat', { ready: readyCount, total: players.length })}</span>
+          </button>
+          {!isBot && isCreator && isLocked && (
+            <button type="button" className="btn btn-primary" onClick={handleStartGame} disabled={!allReady}>
+              <PlayIcon size={16} />
+              <span>{t('setup.start')}</span>
+            </button>
+          )}
+        </div>
+        {startError && <div className="form-error setup-phone-error">{startError}</div>}
+
+        {sheetOpen && <div className="sheet-scrim" onClick={() => setSheetOpen(false)} aria-hidden="true" />}
+        <aside className={`players-sidebar ${sheetOpen ? 'sheet-open' : ''}`} role={sheetOpen ? 'dialog' : undefined} aria-label={sheetOpen ? t('setup.playersAndChat') : undefined}>
+          <div className="sheet-head">
+            <strong>{isBot ? t('setup.matchInfo') : t('setup.playersAndChat')}</strong>
+            <button type="button" className="btn btn-sm btn-ghost" onClick={() => setSheetOpen(false)}>{t('game.close')}</button>
+          </div>
           {isBot ? (
             <div className="bot-info">
               <div className="bot-info-head">
-                <span className="mode-icon"><BotIcon size={20} /></span>
+                <span className="mode-icon">{disguised ? <strong>{opponentName(roomData).charAt(0)}</strong> : <BotIcon size={20} />}</span>
                 <div>
-                  <h3>Against the bot</h3>
-                  <p>{roomData?.difficulty || 'pro'} difficulty</p>
+                  <h3>{disguised ? opponentName(roomData) : dailyBoard ? t('setup.daily') : t('setup.againstBot')}</h3>
+                  <p>{disguised ? t('game.ready') : dailyBoard ? t('setup.dailySame') : t('setup.difficulty', { level: tOr(`game.level.${roomData?.difficulty || 'pro'}`, roomData?.difficulty || 'pro') })}</p>
                 </div>
               </div>
-              <p className="bot-info-tip">Fill all 25 cells, then start. The bot has its own card and takes turns with you.</p>
+              <p className="bot-info-tip">
+                {disguised
+                  ? t('setup.tipDisguised', { name: opponentName(roomData) })
+                  : dailyBoard
+                    ? t('setup.tipDaily')
+                    : t('setup.tipBot')}
+              </p>
             </div>
           ) : (
             <>
-              <h3 className="eyebrow">Players</h3>
+              {isCreator && roomData?.status === 'filling' ? (
+                <div className="setup-mode">
+                  <ModePicker value={roomSettings(roomData)} onChange={changeMode} disabled={modePending} idPrefix="setup-mode" />
+                </div>
+              ) : (
+                <p className="setup-mode-line"><span className="eyebrow">{t('setup.gameMode')}</span> {modeLabel(roomSettings(roomData))}</p>
+              )}
+              <div className="setup-room-settings"><RoomSettings /></div>
+              <h3 className="eyebrow">{t('game.players')}</h3>
               <div className="players-list">
                 {players.map(p => (
-                  <div key={p.id} className={`player-row ${p.id === playerId ? 'me' : ''}`}>
+                  <div key={p.id} className={`player-row ${p.id === playerId ? 'me' : ''}`} data-voice-pid={p.id}>
                     <span className="player-name">
                       {p.name}
-                      {p.id === roomData?.creatorId && <CrownIcon size={13} className="host-icon" title="Host" />}
-                      {p.id === playerId && <span className="you-note">(you)</span>}
+                      {p.id === roomData?.creatorId && <CrownIcon size={13} className="host-icon" title={t('setup.host')} />}
+                      {p.id === playerId && <span className="you-note">{t('setup.youNote')}</span>}
                     </span>
+                    {p.id !== playerId && !isBotPlayer(p, roomData) && <AddFriendButton roomId={roomData?.id} playerId={p.id} className="player-row-friend" />}
+                    <KickButton player={p} />
                     <span className={`player-status ${p.ready ? 'ready' : ''}`}>
                       {p.connected === false
-                        ? <><ClockIcon size={13} /> Away</>
-                        : p.ready ? <><CheckIcon size={13} /> Ready</> : <><ClockIcon size={13} /> Arranging</>}
+                        ? <><ClockIcon size={13} /> {t('game.away')}</>
+                        : p.ready ? <><CheckIcon size={13} /> {t('game.ready')}</> : <><ClockIcon size={13} /> {t('setup.arranging')}</>}
                     </span>
                   </div>
                 ))}
               </div>
 
-              <p className="ready-summary">{readyCount} of {players.length} ready</p>
+              <p className="ready-summary">{t('setup.readyCount', { ready: readyCount, total: players.length })}</p>
+              {players.length < 4 && (
+                <button type="button" className="btn btn-ghost btn-sm invite-friends-btn" onClick={() => openFriends('friends')}>{t('game.inviteFriends')}</button>
+              )}
 
               {isCreator && (
                 <div className="start-section">
@@ -382,15 +489,15 @@ export default function BoardSetup() {
                     className="btn btn-primary"
                     onClick={handleStartGame}
                     disabled={!allReady}
-                    title={!allReady ? 'Waiting for every card' : 'Start the round'}
+                    title={!allReady ? t('setup.waitEveryCard') : t('setup.startTheRound')}
                     type="button"
                   >
                     <PlayIcon size={18} />
-                    <span>Start round</span>
+                    <span>{t('setup.startRound')}</span>
                   </button>
                   {!allReady && (
                     <p className="start-hint">
-                      {players.length < 2 ? 'At least 2 players are needed.' : 'Waiting for everyone to submit a card.'}
+                      {players.length < 2 ? t('setup.need2') : t('setup.waitSubmit')}
                     </p>
                   )}
                   {startError && <div className="form-error">{startError}</div>}
@@ -398,36 +505,42 @@ export default function BoardSetup() {
               )}
 
               {!isCreator && allReady && (
-                <p className="waiting-creator"><ClockIcon size={14} /> Waiting for the host to start.</p>
+                <p className="waiting-creator"><ClockIcon size={14} /> {t('setup.waitHost')}</p>
               )}
+
+              <ChatPanel className="setup-chat" />
             </>
           )}
 
           {historyList.length > 0 && (
             <div className="history-mini">
-              <h4 className="eyebrow">Rounds</h4>
+              <h4 className="eyebrow">{t('game.rounds')}</h4>
               <ul className="round-list">
                 {visibleHistory.map(g => (
                   <li key={g.gameIndex}>
-                    <span className="round-num">Round {g.gameIndex}</span>
+                    <span className="round-num">{t('game.round', { n: g.gameIndex })}</span>
                     <span className="round-winner">
-                      {(g.draw || g.winners.length > 1) ? <span className="tag tag-info">Draw</span> : <TrophyIcon size={12} />}
-                      {' '}{g.winners.map(w => w.name).join(', ')}
+                      {(() => {
+                        const h = historyLine(g, { isBot: isBot && !disguised });
+                        if (h.draw) return <span className="tag tag-info">{t('game.draw')}</span>;
+                        if (h.ended) return <span className="round-ended">{h.text}</span>;
+                        return <><TrophyIcon size={12} />{' '}{h.text}</>;
+                      })()}
                     </span>
                   </li>
                 ))}
               </ul>
               {shouldTruncate && (
                 <button type="button" className="history-toggle-row" onClick={() => setHistoryExpanded(v => !v)} aria-expanded={historyExpanded}>
-                  <span>{historyExpanded ? 'Show fewer' : `Show all ${historyList.length}`}</span>
+                  <span>{historyExpanded ? t('game.showFewer') : t('game.showAll', { count: historyList.length })}</span>
                   {historyExpanded ? <TriangleUpIcon size={10} /> : <TriangleDownIcon size={10} />}
                 </button>
               )}
-              <h4 className="eyebrow standings-head">Wins</h4>
+              <h4 className="eyebrow standings-head">{t('game.wins')}</h4>
               <ul className="round-list">
                 {standings.map(p => (
                   <li key={p.id} className={p.active ? '' : 'left'}>
-                    <span>{p.name}{p.active ? '' : ' (left)'}</span>
+                    <span>{p.name}{p.active ? '' : t('game.left')}</span>
                     <strong>{p.wins}</strong>
                   </li>
                 ))}

@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Bingo rules - how 5x5 number bingo works</title>
+  <meta name="description" content="The rules of 5x5 number bingo: fill a card with 1 to 25, take turns calling numbers, and complete five lines to spell B-I-N-G-O before anyone else." />
+  <link rel="canonical" href="https://bingo-online-game.onrender.com/bingo-rules" />
+  <link rel="icon" type="image/svg+xml" href="/favicon-v3.svg" />
+  <meta name="theme-color" content="#0e1612" />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://bingo-online-game.onrender.com/bingo-rules" />
+  <meta property="og:title" content="Bingo rules" />
+  <meta property="og:description" content="How 5x5 number bingo works: cards, turns, lines and draws." />
+  <meta property="og:site_name" content="Bingo" />
+  <meta property="og:image" content="https://bingo-online-game.onrender.com/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="A 5x5 bingo card with the letters B I N G O" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Bingo rules" />
+  <meta name="twitter:description" content="How 5x5 number bingo works: cards, turns, lines and draws." />
+  <meta name="twitter:image" content="https://bingo-online-game.onrender.com/og-image.png" />
+  <style>
+    :root { --bg: #0e1612; --surface: #1b2a21; --line: #2c3f34; --ink: #f3efe4; --ink-2: #c3ccc0; --ink-3: #8e9c90; --brass: #f0b63a; --brass-ink: #241a05; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.6 Rubik, system-ui, -apple-system, 'Segoe UI', sans-serif; }
+    header, main, footer { max-width: 760px; margin: 0 auto; padding: 0 20px; }
+    header { display: flex; align-items: center; justify-content: space-between; padding-top: 20px; padding-bottom: 20px; border-bottom: 1px solid var(--line); }
+    header a.brand { color: var(--ink); font-weight: 700; text-decoration: none; font-size: 20px; }
+    a { color: var(--brass); }
+    .btn { display: inline-block; background: var(--brass); color: var(--brass-ink); font-weight: 600; text-decoration: none; padding: 10px 18px; border-radius: 10px; }
+    h1 { font-size: 32px; line-height: 1.2; margin: 32px 0 8px; }
+    h2 { font-size: 22px; margin: 32px 0 8px; }
+    p, li { color: var(--ink-2); }
+    .lead { font-size: 19px; color: var(--ink); }
+    .card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px 20px; margin: 16px 0; }
+    .grid { display: grid; grid-template-columns: repeat(5, 44px); gap: 6px; margin: 12px 0; }
+    .grid span { display: flex; align-items: center; justify-content: center; height: 44px; border-radius: 6px; background: #223429; border: 1px solid var(--line); font-weight: 600; }
+    .grid span.on { background: var(--brass); color: var(--brass-ink); border-color: var(--brass); }
+    footer { border-top: 1px solid var(--line); margin-top: 48px; padding-top: 20px; padding-bottom: 40px; color: var(--ink-3); font-size: 15px; }
+    footer a { margin-right: 16px; }
+  </style>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "HowTo",
+    "name": "How to play 5x5 number bingo",
+    "step": [
+      { "@type": "HowToStep", "name": "Fill your card", "text": "Place the numbers 1 to 25 on a 5x5 card, each number once." },
+      { "@type": "HowToStep", "name": "Take turns", "text": "Players take turns calling a number that has not been called yet. The number is marked on every card." },
+      { "@type": "HowToStep", "name": "Complete lines", "text": "A full row, column or diagonal is a line. Each line lights one letter of B-I-N-G-O." },
+      { "@type": "HowToStep", "name": "Win", "text": "The first player to complete five lines wins the round. If two players reach five lines on the same call, the round is a draw." }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="/">Bingo</a>
+    <a class="btn" href="/lobby">Play now</a>
+  </header>
+  <main>
+    <h1>Bingo rules</h1>
+    <p class="lead">This is the 5x5 number bingo many people play on paper at school or at home: everyone fills their own card, players take turns calling numbers, and the first to complete five lines wins.</p>
+
+    <h2>What you need</h2>
+    <p>Two to four players. Each player has a 5x5 card. There is no separate caller: the players call the numbers themselves, one at a time.</p>
+
+    <h2>1. Fill your card</h2>
+    <p>Write the numbers 1 to 25 on your card, each number exactly once, in any order you like. Nobody else sees your card. A good card is a random one; there is no arrangement that always wins.</p>
+
+    <h2>2. Take turns calling numbers</h2>
+    <p>Players call in turn. On your turn, pick any number that has not been called yet. Every player marks that number on their own card, wherever it sits. Because every card holds all 25 numbers, every call marks one cell on every card.</p>
+
+    <h2>3. Complete lines</h2>
+    <p>A line is a fully marked row, column or diagonal. A card has 12 possible lines: 5 rows, 5 columns and 2 diagonals. Each completed line lights the next letter of B-I-N-G-O.</p>
+    <div class="card">
+      <p>In this example the top row and the diagonal are complete, so B and I are lit.</p>
+      <div class="grid" aria-label="Example card with the top row and one diagonal marked">
+        <span class="on">14</span><span class="on">7</span><span class="on">22</span><span class="on">3</span><span class="on">19</span>
+        <span>11</span><span class="on">25</span><span>1</span><span>16</span><span>8</span>
+        <span>4</span><span>20</span><span class="on">13</span><span>6</span><span>24</span>
+        <span>17</span><span>9</span><span>2</span><span class="on">21</span><span>12</span>
+        <span>5</span><span>15</span><span>18</span><span>10</span><span class="on">23</span>
+      </div>
+    </div>
+
+    <h2>4. Winning and draws</h2>
+    <p>The first player to complete five lines wins the round. One call can complete more than one line at once. If two or more players reach five lines on the same call, the round is a draw.</p>
+
+    <h2>Choosing what to call</h2>
+    <p>You call numbers for everyone, so the best call helps your card the most. Look for the number that finishes or nearly finishes one of your lines, and prefer cells that sit on several lines at once, such as the centre and the diagonals.</p>
+
+    <h2>Variants</h2>
+    <p>When you make a room online, the host can pick a variant: speed rounds with a short turn clock, a shorter game of three lines, or a pattern such as the four corners. The classic game is five lines with no clock.</p>
+
+    <h2>Play it online</h2>
+    <p>You can play these rules in the browser with friends or against a bot. One person makes a room and shares the code; up to four people can play. It is free, with no account and no ads. <a href="/play-bingo-online-with-friends">How to play online with friends</a>.</p>
+    <p><a class="btn" href="/lobby">Open the lobby</a></p>
+  </main>
+  <footer>
+    <a href="/">Home</a><a href="/how-to-play">How to play in the app</a><a href="/play-bingo-online-with-friends">Play with friends</a><a href="/legal">Privacy and terms</a>
+  </footer>
+</body>
+</html>
