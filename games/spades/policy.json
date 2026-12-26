@@ -1,0 +1,36 @@
+{
+ "version": 1,
+ "trainedBy": "tools/train-spades.mjs",
+ "features": [
+  "bias",
+  "sideAces",
+  "sideKingsGuarded",
+  "sideKingsBare",
+  "sideQueensGuarded",
+  "spades",
+  "spadeA",
+  "spadeK",
+  "spadeQ",
+  "spadeJT",
+  "voids",
+  "singletons",
+  "longSpades"
+ ],
+ "weights": [
+  -0.8874,
+  0.9966,
+  0.7666,
+  0.1985,
+  0.3643,
+  0.5258,
+  1.1126,
+  0.9234,
+  0.6534,
+  0.3575,
+  0.4015,
+  0.2389,
+  0.366
+ ],
+ "offset": -0.4,
+ "nilMax": 0.9
+}

@@ -55,3 +55,7 @@
 }
 .sound-row input[type="checkbox"]:checked { background: var(--brass); }
 .sound-row input[type="checkbox"]:checked::after { transform: translateX(16px); background: var(--brass-ink); }
+
+/* Effects volume (play/feel/sound.js). */
+.sound-row.sound-volume { cursor: default; }
+.sound-row input[type="range"] { width: 96px; accent-color: var(--brass); cursor: pointer; }

@@ -1,0 +1,304 @@
+/* Carrom board. Tokens from App.css only; player colours arrive as --pc. */
+.cr-board {
+  --cr-gap: clamp(4px, 1.2cqh, 10px);
+  --cr-slider-h: 44px;
+  --cr-surface: color-mix(in srgb, var(--brass) 34%, var(--ink) 40%);
+  --cr-surface-2: color-mix(in srgb, var(--brass) 44%, var(--ink) 30%);
+  --cr-frame: color-mix(in srgb, var(--brass-deep) 45%, var(--edge));
+  --cr-mark: color-mix(in srgb, var(--edge) 70%, var(--brass-deep));
+  container-type: size;
+  box-sizing: border-box;
+  height: 100%;
+  min-height: 0;
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--cr-gap);
+  padding: var(--cr-gap) clamp(6px, 2.5cqw, 14px);
+  font-family: var(--font);
+  color: var(--ink);
+  overflow: hidden;
+}
+.cr-board *, .cr-board *::before, .cr-board *::after { box-sizing: border-box; }
+
+/* Player chips */
+.cr-top, .cr-bottom { flex: none; display: flex; justify-content: center; width: 100%; }
+.cr-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 40px;
+  height: 40px;
+  padding: 4px 10px;
+  border-left: 4px solid var(--pc);
+  border-radius: var(--radius);
+  transition: border-color var(--t) var(--ease), box-shadow var(--t) var(--ease);
+}
+.cr-chip.is-turn { --rl-sh-rim: 0 0 0 1px var(--pc), 0 0 14px -2px var(--pc); }
+.cr-chip.is-win { --rl-sh-rim: 0 0 0 1px var(--brass), 0 0 16px -4px var(--brass); }
+.cr-chip-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--pc); flex: none; }
+.cr-chip-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-weight: 600;
+  font-size: 15px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cr-chip-piece { width: 20px; height: 20px; flex: none; }
+.cr-chip-count { flex: none; font-size: 14px; color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cr-chip-boards { display: flex; gap: 4px; flex: none; }
+.cr-chip-boards i { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--brass); }
+.cr-chip-boards i.on { background: var(--brass); }
+
+/* Stage: square board plus the striker slider, as large as fits */
+.cr-stage {
+  flex: 1 1 auto;
+  min-height: 0;
+  container-type: size;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.cr-col {
+  --S: min(100cqw, calc(100cqh - var(--cr-slider-h) - 80px - 36px - 16px));
+  width: var(--S);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.cr-svgwrap {
+  position: relative; width: var(--S); height: var(--S); border-radius: 3.4%;
+  box-shadow: 0.5px 2px 2px rgba(0, 0, 0, 0.5), 3px 12px 22px rgba(0, 0, 0, 0.45);
+}
+.cr-svg { display: block; width: 100%; height: 100%; user-select: none; -webkit-user-select: none; }
+.cr-svg.can-aim { cursor: crosshair; touch-action: none; }
+.cr-svgwrap.is-aiming { touch-action: none; }
+
+/* Board art */
+.cr-frame { fill: var(--cr-frame); }
+.cr-frame-inner { fill: none; stroke: color-mix(in srgb, var(--brass) 26%, transparent); stroke-width: 0.004; }
+.cr-surface { fill: var(--cr-surface); }
+.cr-surface-line { fill: none; stroke: var(--cr-mark); stroke-width: 0.003; opacity: 0.45; }
+.cr-baseline line { stroke: var(--cr-mark); stroke-width: 0.0035; opacity: 0.8; }
+.cr-base-end { fill: color-mix(in srgb, var(--bad) 75%, var(--cr-surface)); stroke: var(--cr-mark); stroke-width: 0.0035; }
+.cr-arrow { fill: none; stroke: var(--cr-mark); stroke-width: 0.0035; stroke-linecap: round; opacity: 0.75; }
+.cr-arrow-dot { fill: none; stroke: var(--cr-mark); stroke-width: 0.003; opacity: 0.75; }
+.cr-centre { fill: none; stroke: var(--cr-mark); stroke-width: 0.0035; }
+.cr-centre-2 { stroke: color-mix(in srgb, var(--bad) 70%, var(--cr-surface)); stroke-width: 0.006; }
+.cr-centre-dot { fill: none; stroke: color-mix(in srgb, var(--bad) 70%, var(--cr-mark)); stroke-width: 0.004; }
+.cr-pocket-rim { fill: color-mix(in srgb, var(--rl-c-wood-dark) 70%, #000); }
+.cr-pocket { fill: var(--edge); }
+.cr-pocket-lip { fill: none; stroke: color-mix(in srgb, var(--brass) 35%, var(--edge)); stroke-width: 0.004; }
+.cr-net { opacity: 0.5; }
+.cr-net-line { stroke: var(--ink-2); stroke-width: 0.0014; fill: none; }
+.cr-grain-line { fill: none; stroke: var(--edge); stroke-width: 0.0016; opacity: 0.22; }
+.cr-grain-frame { opacity: 0.9; }
+.cr-grain-surface { opacity: 0.55; }
+.cr-inset { fill: none; stroke-width: 0.014; }
+.cr-disc-drop { fill: var(--edge); opacity: 0.45; }
+.cr-disc-shade { pointer-events: none; }
+
+/* Discs */
+.cr-disc-body { stroke-width: 0.0035; }
+.cr-chip-piece .cr-disc-drop, .cr-chip-piece .cr-disc-shade, .cr-queen svg .cr-disc-drop { display: none; }
+.cr-disc-ring { fill: none; stroke-width: 0.003; }
+.cr-disc-core { stroke: none; }
+.cr-light .cr-disc-body { fill: var(--ink); stroke: var(--ink-3); }
+.cr-light .cr-disc-ring { stroke: var(--ink-3); }
+.cr-light .cr-disc-core { fill: color-mix(in srgb, var(--ink-3) 35%, var(--ink)); }
+.cr-dark .cr-disc-body { fill: var(--bg); stroke: var(--edge); }
+.cr-dark .cr-disc-ring { stroke: var(--line-strong); }
+.cr-dark .cr-disc-core { fill: var(--surface-2); }
+.cr-queen .cr-disc-body { fill: var(--bad); stroke: color-mix(in srgb, var(--bad) 60%, var(--edge)); }
+.cr-queen .cr-disc-ring { stroke: color-mix(in srgb, var(--ink) 55%, var(--bad)); }
+.cr-queen .cr-disc-core { fill: color-mix(in srgb, var(--bad) 70%, var(--edge)); }
+.cr-striker .cr-disc-body { fill: var(--info); stroke: color-mix(in srgb, var(--info) 50%, var(--edge)); }
+.cr-striker .cr-disc-ring { stroke: color-mix(in srgb, var(--ink) 70%, var(--info)); }
+.cr-striker .cr-disc-core { fill: color-mix(in srgb, var(--info) 60%, var(--edge)); }
+.cr-chip-piece .cr-disc-body, .cr-queen-icon .cr-disc-body { stroke-width: 0.12; }
+.cr-chip-piece .cr-disc-ring { stroke-width: 0.1; }
+.cr-coin.is-faded { opacity: 0.6; }
+.cr-rest.is-blocked { filter: drop-shadow(0 0 0.01px var(--bad)); }
+.cr-rest.is-blocked .cr-coin { opacity: 0.7; }
+.cr-striker-halo {
+  fill: none;
+  stroke: var(--brass);
+  stroke-width: 0.004;
+  opacity: 0.8;
+  animation: cr-halo 1.4s var(--ease) infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@keyframes cr-halo { 0%, 100% { opacity: 0.85; } 50% { opacity: 0.25; } }
+
+/* Aim guide */
+/* The pull-back is a stretched elastic band with a soft shadow on the wood. */
+.cr-guide-pull-shadow { stroke: rgba(0, 0, 0, 0.35); stroke-width: 0.007; stroke-linecap: round; }
+.cr-guide-pull { stroke: color-mix(in srgb, var(--bad) 55%, var(--ink)); stroke-width: 0.0065; stroke-linecap: round; }
+.cr-guide-grip { fill: color-mix(in srgb, var(--bad) 55%, var(--ink)); stroke: rgba(0, 0, 0, 0.35); stroke-width: 0.002; }
+.cr-guide-line { stroke: var(--brass); stroke-width: 0.007; stroke-linecap: round; }
+.cr-guide-tip { fill: var(--brass); }
+.cr-guide-path { stroke: color-mix(in srgb, var(--ink) 80%, transparent); stroke-width: 0.004; stroke-dasharray: 0.012 0.01; stroke-linecap: round; }
+.cr-guide-ghost { fill: color-mix(in srgb, var(--ink) 12%, transparent); stroke: color-mix(in srgb, var(--ink) 80%, transparent); stroke-width: 0.003; stroke-dasharray: 0.008 0.006; }
+.cr-guide-coin { stroke: var(--ok); stroke-width: 0.006; stroke-linecap: round; }
+.cr-guide.is-weak .cr-guide-line, .cr-guide.is-weak .cr-guide-tip { stroke: var(--ink-3); fill: var(--ink-3); }
+
+/* Overlays on the board */
+.cr-toast, .cr-banner {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 86%;
+  padding: 8px 14px;
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  border: 1px solid var(--line-strong);
+  box-shadow: var(--shadow-float);
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+  pointer-events: none;
+  z-index: 2;
+}
+.cr-toast { top: 16%; animation: cr-pop var(--t) var(--ease); }
+.cr-toast.is-bad { border-color: var(--bad); color: color-mix(in srgb, var(--bad) 40%, var(--ink)); }
+.cr-banner { top: 50%; transform: translate(-50%, -50%); font-size: 16px; border-color: var(--brass); color: var(--brass); padding: 12px 18px; }
+@keyframes cr-pop { from { opacity: 0; transform: translate(-50%, 6px); } to { opacity: 1; transform: translate(-50%, 0); } }
+.cr-power {
+  position: absolute;
+  top: 6%;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--bg) 85%, transparent);
+  font-size: 12px;
+  color: var(--ink-2);
+  pointer-events: none;
+}
+.cr-power b {
+  width: 110px; height: 10px; border-radius: 5px; position: relative; overflow: hidden;
+  background: var(--surface-3);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+.cr-power b::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 110px;
+  background: linear-gradient(90deg, var(--ok), var(--brass) 55%, var(--bad));
+  transform-origin: left center;
+  transform: scaleX(var(--p));
+}
+.cr-power b::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: repeating-linear-gradient(90deg, transparent 0 9px, var(--bg) 9px 11px);
+  opacity: 0.55;
+}
+
+/* Striker slider */
+.cr-slider {
+  position: relative;
+  height: var(--cr-slider-h);
+  width: 100%;
+  touch-action: none;
+  cursor: ew-resize;
+  border-radius: var(--radius);
+  outline: none;
+}
+.cr-slider:focus-visible { box-shadow: 0 0 0 2px var(--info); }
+.cr-slider-track {
+  position: absolute;
+  top: 50%;
+  left: var(--tl);
+  width: var(--tw);
+  height: 10px;
+  margin-top: -5px;
+  border-radius: 5px;
+}
+.cr-slider-thumb {
+  --rl-color: var(--brass);
+  position: absolute;
+  top: 50%;
+  width: 34px;
+  height: 34px;
+  margin: -17px 0 0 -17px;
+  background:
+    radial-gradient(circle at 33% 28%, rgba(255, 255, 255, 0.85) 0, rgba(255, 255, 255, 0) 20%),
+    radial-gradient(circle at 50% 50%, transparent 0 56%, color-mix(in srgb, var(--rl-color) 55%, #000) 58% 62%, transparent 64%),
+    radial-gradient(circle at 40% 36%, color-mix(in srgb, var(--rl-color) 70%, #fff) 0%, var(--rl-color) 46%, color-mix(in srgb, var(--rl-color) 45%, #000) 100%);
+}
+.cr-slider.is-off { cursor: default; opacity: 0.45; }
+.cr-slider.is-blocked .cr-slider-thumb { --rl-color: var(--bad); }
+
+/* Status row */
+.cr-status {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 36px;
+  font-size: 13px;
+  line-height: 1.3;
+  color: var(--ink-2);
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+}
+.cr-status-text {
+  min-width: 0;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+.cr-queen { display: inline-flex; align-items: center; gap: 5px; flex: none; white-space: nowrap; color: var(--ink-3); }
+.cr-queen svg { width: 14px; height: 14px; }
+.cr-queen svg .cr-disc-body { stroke-width: 0.12; }
+.cr-queen svg .cr-disc-ring { stroke-width: 0.1; }
+.cr-queen.is-pending { color: var(--bad); }
+.cr-queen.is-covered { color: var(--ok); }
+
+@container (max-width: 380px) {
+  .cr-chip-name { font-size: 14px; }
+  .cr-status { font-size: 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cr-striker-halo, .cr-toast { animation: none; }
+}
+html.lite .cr-striker-halo { animation: none; }
+
+/* A little dust and a darkening ring when a coin drops into a pocket. */
+.cr-puff { fill: none; stroke: rgba(0, 0, 0, 0.45); stroke-width: 0.012; transform-box: fill-box; transform-origin: center; animation: cr-puff 620ms ease-out forwards; pointer-events: none; }
+@keyframes cr-puff { from { transform: scale(0.6); opacity: 0.9; } to { transform: scale(1.9); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .cr-puff { display: none; } }
+html.lite .cr-puff { display: none; }
+
+/* Phones held sideways: the board takes the full height; players, striker slider and hints sit beside it. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .cr-board { padding: 4px; max-width: none; }
+  .cr-col { --S: min(100cqh, calc(100cqw - 160px)); width: auto; display: grid; grid-template-columns: var(--S) 150px; grid-template-rows: auto auto auto auto; column-gap: 10px; align-content: center; }
+  .cr-svgwrap { grid-column: 1; grid-row: 1 / -1; }
+  .cr-top { grid-column: 2; grid-row: 1; }
+  .cr-slider { grid-column: 2; grid-row: 2; }
+  .cr-status { grid-column: 2; grid-row: 3; height: auto; min-height: 56px; flex-direction: column; align-items: flex-start; justify-content: center; }
+  .cr-bottom { grid-column: 2; grid-row: 4; }
+  .cr-chip { flex-wrap: wrap; height: auto; gap: 2px 6px; padding: 4px 8px; }
+  .cr-chip-name { flex: 1 1 calc(100% - 18px); }
+  .cr-chip-piece { margin-left: auto; }
+}

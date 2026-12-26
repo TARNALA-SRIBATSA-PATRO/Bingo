@@ -5,6 +5,7 @@ import { useSetting } from '../utils/settings';
 import { CARD_THEMES, isThemeUnlocked, isThemeListed, activeCardTheme, setCardTheme, themeWins, themeLockText } from '../utils/cardTheme';
 import { useSeasonalEvent } from '../utils/seasonalEvent';
 import ProgressSections from './ProgressSections';
+import ProfileRanked from './ProfileRanked';
 import { getPersistentPlayerNameSync } from '../utils/storageUtils';
 import { useT, tOr } from '../i18n';
 import './ProfileSheet.css';
@@ -96,6 +97,8 @@ export default function ProfileSheet({ isOpen, onClose }) {
           </div>
 
           <ProgressSections />
+
+          <ProfileRanked onClose={onClose} />
 
           <section className="profile-section" aria-labelledby="profile-recent">
             <h4 id="profile-recent" className="eyebrow">{t('profile.lastResults')}</h4>

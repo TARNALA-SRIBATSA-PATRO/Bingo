@@ -1,0 +1,194 @@
+/* Nine Men's Morris board. A slate slab with carved lines and drilled points in a wooden frame;
+   turned stone counters with thickness. Sized by the narrower of width and height. */
+.mo {
+  --mo-size: min(calc(100vw - 8px), 100%, 58dvh, 560px);
+  --mo-groove: color-mix(in srgb, var(--edge) 72%, transparent);
+  --mo-lip: color-mix(in srgb, var(--ink) 26%, transparent);
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  min-height: 0;
+  font-family: var(--font);
+  color: var(--ink);
+}
+.mo-side, .mo-foot { width: var(--mo-size); box-sizing: border-box; }
+.mo-foot { display: flex; flex-direction: column; gap: 8px; }
+.mo-side {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  padding: 4px 10px;
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  color: var(--ink-2);
+  min-width: 0;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.5);
+}
+.mo-side.is-turn { color: var(--ink); }
+.mo-side.is-turn .mo-dot { box-shadow: 0 0 0 3px color-mix(in srgb, var(--mo-c) 45%, transparent); }
+.mo-dot, .mo-hand-pc {
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 28%, color-mix(in srgb, var(--mo-c) 55%, #fff), var(--mo-c) 50%, color-mix(in srgb, var(--mo-c) 75%, #000));
+  box-shadow: 0 2px 0 color-mix(in srgb, var(--mo-c) 50%, #000);
+  flex: none;
+}
+.mo-dot { width: 16px; height: 16px; }
+.mo-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+/* pieces still in hand, stacked like counters waiting beside the board */
+.mo-hand { display: flex; flex: 0 1 auto; min-width: 0; overflow: hidden; padding: 2px 0 3px; }
+.mo-hand-pc { width: 12px; height: 12px; margin-left: -4px; box-shadow: 0 1.5px 0 color-mix(in srgb, var(--mo-c) 45%, #000), 1px 0 0 rgba(0, 0, 0, 0.35); }
+.mo-hand-pc:first-child { margin-left: 0; }
+.mo-count { flex: none; font-size: 12px; color: var(--ink-2); white-space: nowrap; display: inline-flex; gap: 6px; align-items: center; }
+.mo-fly { font-weight: 700; color: var(--brass); text-transform: uppercase; font-size: 12px; letter-spacing: 0.04em; }
+
+.mo-frame { width: var(--mo-size); flex: none; box-sizing: border-box; --rl-frame: clamp(7px, 2.4%, 14px); }
+.mo-board {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 4px;
+  overflow: hidden;
+  --rl-tex-size: 220px 220px;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.mo-board:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+.mo-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; }
+.mo-board.is-live .mo-svg { cursor: pointer; }
+
+/* carved lines: a dark groove with a lit lower lip */
+.mo-line { fill: none; stroke: var(--mo-groove); stroke-width: 0.075; stroke-linecap: round; }
+.mo-line-lo { fill: none; stroke: var(--mo-lip); stroke-width: 0.06; stroke-linecap: round; }
+.mo-mill {
+  fill: none;
+  stroke: var(--brass);
+  stroke-width: 0.14;
+  stroke-linecap: round;
+  opacity: 0.85;
+  filter: drop-shadow(0 0 0.12px var(--brass));
+  animation: mo-glow 1.6s var(--ease) both;
+}
+.mo-hint { fill: color-mix(in srgb, var(--brass) 38%, transparent); stroke: var(--brass); stroke-width: 0.035; animation: mo-breathe 1.4s var(--ease) infinite; }
+.mo-cursor { fill: none; stroke: var(--brass); stroke-width: 0.04; }
+
+/* pieces are HTML so they move on the compositor; the svg below takes every pointer */
+.mo-pieces { position: absolute; inset: 0; pointer-events: none; }
+.mo-piece {
+  position: absolute;
+  width: calc(100% * 0.78 / 7);
+  aspect-ratio: 1;
+  transform: translate(-50%, -54%);
+  display: grid;
+  place-items: center;
+  transition: transform 200ms var(--rl-spring, var(--ease));
+}
+.mo-stone { width: 100%; height: 100%; overflow: visible; display: block; }
+.mo-piece.is-lifted { transform: translate(-50%, -66%) scale(1.08); z-index: 3; }
+.mo-piece.is-lifted .mo-stone { filter: drop-shadow(4px 9px 5px rgba(0, 0, 0, 0.5)); }
+.mo-piece.is-drag { transition: none; z-index: 4; }
+.mo-piece.is-movable .mo-stone { animation: mo-ready 1.4s var(--ease) infinite; }
+.mo-piece.is-prey::after {
+  content: '';
+  position: absolute;
+  inset: -8%;
+  border-radius: 50%;
+  border: 3px solid var(--bad);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--bad) 70%, transparent);
+  animation: mo-breathe 1s var(--ease) infinite;
+}
+.mo-piece.in-mill::before {
+  content: '';
+  position: absolute;
+  inset: -6%;
+  border-radius: 50%;
+  box-shadow: 0 0 14px 2px color-mix(in srgb, var(--brass) 75%, transparent);
+  animation: mo-glow 1.6s var(--ease) both;
+}
+.mo-piece.is-ghost { animation: mo-take 520ms ease-in both; z-index: 2; }
+
+.mo-result { position: absolute; inset: 0; z-index: 5; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+.mo-result span {
+  max-width: 88%;
+  padding: 10px 18px;
+  border-radius: 999px;
+  border: 2px solid var(--line-strong);
+  background: var(--surface-2);
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 700;
+  text-align: center;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5);
+  animation: mo-ribbon 2600ms var(--ease) both;
+}
+.mo-result.is-good span { background: var(--brass); border-color: var(--brass-deep); color: var(--brass-ink); }
+
+.mo-status {
+  position: relative;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink-2);
+  text-align: center;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.5);
+}
+.mo-status-text { min-width: 0; overflow-wrap: anywhere; line-height: 1.25; }
+.mo-status.is-turn, .mo-status.is-good { --rl-base: var(--brass); --rl-tex: var(--rl-tex-brush); color: var(--brass-ink); text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35); }
+.mo-clear {
+  position: absolute;
+  right: 0;
+  top: 0;
+  min-width: 44px;
+  height: 100%;
+  padding: 0 12px;
+  border: 0;
+  border-left: 1px solid rgba(0, 0, 0, 0.35);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background: rgba(0, 0, 0, 0.3);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.mo-status:has(.mo-clear) { padding-right: 120px; }
+
+@keyframes mo-glow { 0% { opacity: 0; } 20% { opacity: 1; } 100% { opacity: 0.85; } }
+@keyframes mo-breathe { 50% { opacity: 0.55; } }
+@keyframes mo-ready { 50% { filter: brightness(1.18); } }
+@keyframes mo-take { 0% { transform: translate(-50%, -54%); opacity: 1; } 35% { transform: translate(-50%, -80%) scale(1.06); opacity: 1; } 100% { transform: translate(-50%, -110%) scale(0.5); opacity: 0; } }
+@keyframes mo-ribbon { 0% { transform: scale(0.6); opacity: 0; } 10% { transform: scale(1.05); opacity: 1; } 16% { transform: scale(1); } 80% { opacity: 1; } 100% { transform: scale(1); opacity: 0; } }
+
+/* Phones held sideways: players and status beside the board so it can use the full height. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .mo { container-type: inline-size; display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto 1fr auto; align-items: start; column-gap: 10px; row-gap: 8px; }
+  .mo > * { --mo-size: min(calc(100cqw - 160px), calc(100dvh - 24px), 560px); }
+  .mo-frame { grid-column: 1; grid-row: 1 / span 3; }
+  .mo > .mo-side { grid-column: 2; grid-row: 1; width: 100%; }
+  .mo-foot > .mo-side { width: 100%; }
+  .mo-foot { grid-column: 2; grid-row: 3; width: 100%; }
+  .mo-side { flex-wrap: wrap; row-gap: 2px; }
+  .mo-status:has(.mo-clear) { padding-right: 12px; padding-bottom: 52px; }
+  .mo-clear { top: auto; bottom: 0; height: 44px; width: 100%; border-left: 0; border-top: 1px solid rgba(0, 0, 0, 0.35); border-radius: 0 0 var(--radius-sm) var(--radius-sm); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mo-mill, .mo-hint, .mo-piece.is-prey::after, .mo-piece.in-mill::before, .mo-piece.is-movable .mo-stone { animation: none; }
+  .mo-piece.is-ghost { display: none; }
+  .mo-result span { animation: none; opacity: 0; }
+  .mo-piece { transition: none; }
+}
+html.lite .mo-mill, html.lite .mo-hint, html.lite .mo-piece.is-prey::after, html.lite .mo-piece.in-mill::before, html.lite .mo-piece.is-movable .mo-stone, html.lite .mo-result span { animation: none; }
+html.lite .mo-piece.is-ghost { display: none; }
+html.lite .mo-piece { transition: none; }
+html.lite .mo-piece.is-lifted .mo-stone, html.lite .mo-mill { filter: none; }
+html.lite .mo-side, html.lite .mo-status { text-shadow: none; }
+@media (max-height: 700px) { .mo { gap: 6px; } }

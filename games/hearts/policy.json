@@ -1,0 +1,22 @@
+{
+ "version": 1,
+ "trainedBy": "tools/train-hearts.mjs",
+ "features": [
+  "queen",
+  "bigSpade",
+  "lowSpade",
+  "heartRank",
+  "sideRank",
+  "shortSuit",
+  "guard"
+ ],
+ "weights": [
+  30,
+  25.87,
+  -12,
+  2.55,
+  1.18,
+  16.27,
+  2.4
+ ]
+}

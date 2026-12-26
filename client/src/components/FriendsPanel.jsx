@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useSocket } from '../context/SocketContext';
 import { useGame } from '../context/GameContext';
@@ -15,6 +15,7 @@ import {
 import './FriendsPanel.css';
 import { emitAck } from './FriendButton';
 import { useT, tServer } from '../i18n';
+import { FriendRoomActions, HeadToHead, ServerRecent, AppearOffline, useWhereText } from '../social/FriendExtras';
 
 const MAX_PLAYERS = 4;
 const POLL_MS = 20 * 1000;
@@ -44,6 +45,9 @@ export default function FriendsPanel({ open, onClose, initialTab = 'friends' }) 
   const [sentTo, setSentTo] = useState({}); // recent key / friend id -> note
   const [confirmRemove, setConfirmRemove] = useState(null);
   const [perm, setPerm] = useState(() => notificationPermission());
+  const [recordFor, setRecordFor] = useState(null); // friend id whose head-to-head is open
+  const [serverRecentN, setServerRecentN] = useState(0);
+  const whereText = useWhereText();
 
   const close = useCallback(() => onClose?.(), [onClose]);
   useModalA11y(panelRef, close, open);
@@ -67,7 +71,7 @@ export default function FriendsPanel({ open, onClose, initialTab = 'friends' }) 
     if (!open) return undefined;
     setPerm(notificationPermission());
     load();
-    const timer = setInterval(load, POLL_MS);
+    const timer = setInterval(() => { if (!document.hidden) load(); }, POLL_MS);
     const onChanged = () => load();
     window.addEventListener(FRIENDS_CHANGED_EVENT, onChanged);
     return () => {
@@ -262,12 +266,13 @@ export default function FriendsPanel({ open, onClose, initialTab = 'friends' }) 
               )}
               <ul className="friends-list">
                 {sortedFriends.map(f => (
-                  <li key={f.id} className="friends-row">
+                  <Fragment key={f.id}>
+                  <li className="friends-row">
                     <span className={`friends-dot ${f.status !== 'offline' ? 'on' : ''}`} aria-hidden="true" />
-                    <span className="friends-who">
+                    <button type="button" className="friends-who-btn" aria-expanded={recordFor === f.id} onClick={() => setRecordFor(r => (r === f.id ? null : f.id))}>
                       <span className="friends-name">{f.name}</span>
-                      <small>{statusText(f)}</small>
-                    </span>
+                      <small className={whereText(f) ? 'is-where' : ''}>{whereText(f) || statusText(f)}</small>
+                    </button>
                     <span className="friends-actions">
                       {confirmRemove === f.id ? (
                         <>
@@ -276,6 +281,7 @@ export default function FriendsPanel({ open, onClose, initialTab = 'friends' }) 
                         </>
                       ) : (
                         <>
+                          <FriendRoomActions friend={f} onGo={close} />
                           {canInvite && (
                             sentTo[`inv-${f.id}`]
                               ? <span className="friend-add-note ok">{sentTo[`inv-${f.id}`]}</span>
@@ -286,8 +292,11 @@ export default function FriendsPanel({ open, onClose, initialTab = 'friends' }) 
                       )}
                     </span>
                   </li>
+                  {recordFor === f.id && <li className="social-h2h-row"><HeadToHead socket={socket} friend={f} /></li>}
+                  </Fragment>
                 ))}
               </ul>
+              <AppearOffline socket={socket} value={data.invisible} onChange={(v) => setData(d => ({ ...d, invisible: v }))} />
             </>
           )}
 
@@ -322,6 +331,7 @@ export default function FriendsPanel({ open, onClose, initialTab = 'friends' }) 
 
           {data && tab === 'recent' && (
             <>
+              <ServerRecent socket={socket} onChanged={load} onCount={setServerRecentN} />
               {roomMates.length > 0 && <h3 className="friends-eyebrow">{t('friends.inRoom', { room: roomData.id })}</h3>}
               <ul className="friends-list">
                 {roomMates.map(p => {
@@ -339,7 +349,7 @@ export default function FriendsPanel({ open, onClose, initialTab = 'friends' }) 
                 })}
               </ul>
               {recent.length > 0 && <h3 className="friends-eyebrow">{t('friends.playedRecently')}</h3>}
-              {recent.length === 0 && roomMates.length === 0 && (
+              {recent.length === 0 && roomMates.length === 0 && !serverRecentN && (
                 <p className="friends-empty">{t('friends.recentEmpty')}</p>
               )}
               <ul className="friends-list">

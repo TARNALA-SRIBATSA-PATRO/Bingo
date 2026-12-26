@@ -15,7 +15,8 @@ export default function Footer() {
 
   // No website footer on the admin console, or in the installed app (the
   // menu in the top-right holds the same links there).
-  if (installed || location.pathname.startsWith('/sys-admin')) {
+  // Game pages and rooms (/play/...) are full screens without it.
+  if (installed || location.pathname.startsWith('/sys-admin') || location.pathname.startsWith('/play/')) {
     return null;
   }
 

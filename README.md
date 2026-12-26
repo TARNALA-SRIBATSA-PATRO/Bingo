@@ -1,6 +1,19 @@
-# Bingo
+# Khel Mandi
 
-5x5 bingo for up to four players in the browser. Players share a room and play in real time over Socket.IO. There is also an offline mode against a bot, and the client can be installed as a PWA.
+Version 3.0.0. Formerly Bingo: the 3.0 release renamed the app, added 27 games and a new logo
+(client/public/favicon-v4.svg, icons/icon-v4-*.png, served from manifest-v4.json). Returning players
+of the old app see a one-time "What's new in 3.0" sheet (client/src/utils/whatsNew.js).
+
+Multiplayer games in the browser: Ludo, Chess, Carrom, Snakes and Ladders, Tic Tac Toe, Dots and
+Boxes, Chor Police, Bingo and more. Every game has a bot with three levels (offline too), private
+rooms with friends (code or invite link) and quick match. The client installs as a PWA.
+
+- Bingo keeps its own screens (/lobby, /game) and server code in server/index.js.
+- Every other game is a pure rules module in games/<id>/ (contract: games/README.md) run by one
+  room engine on the server (server/gameRooms.js, socket events g:*) and by the same module on the
+  client for offline bot games (client/src/play/localEngine.js). The hub is client/src/pages/LandingPage.jsx,
+  the game page /play/:gameId and the room /play/:gameId/room/:code (or /play/:gameId/bot).
+- Admin numbers per game: the Games card of the admin dashboard (/api/admin/games).
 
 ## Run locally
 

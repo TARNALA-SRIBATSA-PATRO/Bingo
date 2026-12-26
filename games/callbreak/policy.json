@@ -1,0 +1,36 @@
+{
+ "version": 1,
+ "trainedBy": "tools/train-callbreak.mjs",
+ "features": [
+  "bias",
+  "sideAces",
+  "sideKingsGuarded",
+  "sideKingsBare",
+  "sideQueensGuarded",
+  "spades",
+  "spadeA",
+  "spadeK",
+  "spadeQ",
+  "spadeJT",
+  "voids",
+  "singletons",
+  "longSpades"
+ ],
+ "weights": [
+  -1.2144,
+  0.8913,
+  0.5704,
+  0.1308,
+  0.2423,
+  0.7337,
+  0.9984,
+  0.7699,
+  0.4428,
+  0.2473,
+  0.5981,
+  0.3392,
+  0.26
+ ],
+ "offset": -0.9,
+ "hardOffset": -0.6
+}

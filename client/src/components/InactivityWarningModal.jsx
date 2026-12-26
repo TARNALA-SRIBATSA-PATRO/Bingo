@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+import useModalA11y from '../hooks/useModalA11y';
 import { useGame } from '../context/GameContext';
 import { useT } from '../i18n';
 import './InactivityWarningModal.css';
@@ -7,6 +8,8 @@ export default function InactivityWarningModal() {
   const { inactivityWarning, keepRoomAlive, deleteRoomNow } = useGame() || {};
   const [secondsLeft, setSecondsLeft] = useState(10);
   const t = useT();
+  const cardRef = useRef(null);
+  useModalA11y(cardRef, keepRoomAlive, Boolean(inactivityWarning));
 
   useEffect(() => {
     if (!inactivityWarning) {
@@ -40,9 +43,9 @@ export default function InactivityWarningModal() {
       aria-labelledby="inactivity-title"
       aria-describedby="inactivity-desc"
     >
-      <div className="inactivity-modal-card">
+      <div className="inactivity-modal-card" ref={cardRef}>
         <div className="inactivity-pulse-circle">
-          <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+          <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
             <circle cx="12" cy="12" r="10" />
             <polyline points="12 6 12 12 16 14" />
           </svg>

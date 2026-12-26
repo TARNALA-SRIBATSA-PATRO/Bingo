@@ -1,0 +1,1 @@
+{"cost":{"naked":2500,"hidden":4500,"pair":9000,"pointing":8000,"guess":16000},"speed":{"easy":3.886,"medium":2.666,"hard":1.813},"slip":{"easy":0.06,"medium":0.03,"hard":0.01},"fit":{"puzzles":60,"stepsPerPuzzle":{"naked":44.7,"hidden":4.3,"pair":0,"pointing":0,"guess":0},"baseMsAtSpeed1":131100,"targetMinutes":{"easy":9,"medium":6,"hard":4}}}

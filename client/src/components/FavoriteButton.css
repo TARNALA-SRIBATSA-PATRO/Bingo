@@ -1,0 +1,30 @@
+.fav-btn {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--ink-3);
+  cursor: pointer;
+}
+.fav-btn:hover { background: var(--surface-3); color: var(--ink); }
+.fav-btn[aria-pressed='true'] { color: var(--bad); }
+
+/* Game page header: the heart makes one button more than pages/GamePlay.css lays out, so on tall
+   or narrow screens the buttons take the first row and the game's name gets the whole second one. */
+.play-head > .play-fav { border: 1px solid var(--line); }
+@media (min-height: 700px), (max-width: 480px) {
+  .play-head:has(.play-fav) { display: grid; grid-template-columns: 60px minmax(0, 1fr) auto auto auto; column-gap: 10px; row-gap: 6px; align-items: center; }
+  .play-head:has(.play-fav) > :nth-child(1) { grid-row: 1; grid-column: 1; justify-self: start; }
+  .play-head:has(.play-fav) > :nth-child(2) { grid-row: 2; grid-column: 1; }
+  .play-head:has(.play-fav) > :nth-child(3) { grid-row: 2; grid-column: 2 / -1; }
+  .play-head:has(.play-fav) > :nth-child(4) { grid-row: 1; grid-column: 4; }
+  .play-head:has(.play-fav) > :nth-child(5):not(.play-fav),
+  .play-head:has(.play-fav) > :nth-child(5):not(.play-fav) > * { grid-row: 1; grid-column: 5; }
+  .play-head:has(.play-fav) > .play-fav { grid-row: 1; grid-column: 3; }
+}

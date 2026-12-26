@@ -1,0 +1,52 @@
+name: Database backup
+
+# DISABLED by default. To enable (docs/OPERATIONS.md):
+#   1. repository secrets: BACKUP_DATABASE_URL (external connection string), BACKUP_PASSPHRASE
+#   2. repository variable: BACKUP_ENABLED = true
+#   3. uncomment the schedule below
+# The artifact is encrypted, because anyone who can read the repository can download artifacts.
+
+on:
+  workflow_dispatch:
+  # schedule:
+  #   - cron: '17 21 * * *' # daily, 02:47 India time
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    if: vars.BACKUP_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+      - name: Install server
+        working-directory: server
+        run: npm ci --omit=dev --no-audit --no-fund
+      - name: Export
+        env:
+          DATABASE_URL: ${{ secrets.BACKUP_DATABASE_URL }}
+        run: |
+          test -n "$DATABASE_URL" || { echo "BACKUP_DATABASE_URL is not set"; exit 1; }
+          node tools/backup/export.mjs "$RUNNER_TEMP/backup"
+      - name: Encrypt
+        env:
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          test -n "$BACKUP_PASSPHRASE" || { echo "BACKUP_PASSPHRASE is not set"; exit 1; }
+          mkdir "$RUNNER_TEMP/encrypted"
+          for f in "$RUNNER_TEMP"/backup/*.json.gz; do
+            openssl enc -aes-256-cbc -pbkdf2 -iter 600000 -salt -in "$f" -out "$RUNNER_TEMP/encrypted/$(basename "$f").enc" -pass env:BACKUP_PASSPHRASE
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: khelo-backup-${{ github.run_id }}
+          path: ${{ runner.temp }}/encrypted
+          retention-days: 14
+          if-no-files-found: error

@@ -265,3 +265,30 @@ test('GET /api/event/current: cache headers, ETag and 304', async () => {
     srv.close();
   }
 });
+
+test('goal copy: wins and games played count in every game and say "games"; Bingo-only goals keep rounds', () => {
+  assert.equal(ev.goalTextFor({ type: 'wins', target: 5 }), 'Win 5 games, any game');
+  assert.equal(ev.goalTextFor({ type: 'wins', target: 1 }), 'Win 1 game, any game');
+  assert.equal(ev.goalTextFor({ type: 'rounds', target: 4 }), 'Play 4 games, any game');
+  assert.equal(ev.goalTextFor({ type: 'lines', target: 20 }), 'Complete 20 lines');
+  assert.match(ev.goalTextFor({ type: 'fastWin', target: 2, maxCalls: 12 }), /rounds? in 12 calls/);
+  assert.equal(ev.goalTextHi({ type: 'wins', target: 5 }), 'कोई भी 5 गेम जीतें');
+  assert.equal(ev.goalTextHi({ type: 'rounds', target: 4 }), 'कोई भी 4 गेम खेलें');
+  for (const f of ev.FESTIVALS) {
+    const g = f.tmpl.goal.type;
+    if (g === 'wins' || g === 'rounds') assert.ok(!/\brounds?\b/.test(f.tmpl.notifyBody), `${f.id}: ${f.tmpl.notifyBody}`);
+  }
+});
+
+test('event start push: Hindi text for Hindi subscribers; an old plan that says rounds is shown as games', () => {
+  const plan = { key: 'christmas-2026', festivalId: 'christmas', name: 'Christmas Cup', startDate: '2026-12-22', endDate: '2026-12-28', themeId: 'fest-pine',
+    mode: { mode: 'classic', pattern: null, linesToWin: 5 }, goal: { type: 'wins', target: 5 }, reward: { themeId: 'fest-pine' },
+    copy: { banner: 'Christmas Cup is on. Win games this week to keep the Pine card.', goalText: 'Win 5 rounds', notifyTitle: 'Christmas Cup', notifyBody: 'Win 5 games before the event ends to keep the Pine card.' } };
+  const hi = ev.eventPushHindi(plan);
+  assert.equal(hi.title, 'क्रिसमस कप');
+  assert.match(hi.message, /कोई भी 5 गेम जीतें/);
+  assert.ok(!hi.message.includes('!'));
+  const view = ev.publicView(plan);
+  assert.equal(view.copy.goalText, 'Win 5 games, any game');
+  assert.equal(view.hi.goalText, 'कोई भी 5 गेम जीतें');
+});

@@ -1,13 +1,15 @@
-// One colour per seat, in join order. Chosen to stay distinguishable
-// for the common forms of colour blindness: no red/green pair, and
-// every hue differs in lightness from its neighbours.
+// One colour per seat, in join order. Chosen to stay distinguishable for the common forms of
+// colour blindness (checked with protanopia, deuteranopia and tritanopia simulations: every pair
+// stays at least 20 CIELAB units apart) and to sit well on the indigo theme: vermilion, blue, teal
+// and sun yellow are the four Ludo-style seats, pink and pearl are the extra seats. Red and teal
+// differ in lightness as well as hue, so they never rely on red/green alone.
 export const PLAYER_COLORS = [
-  { solid: '#e8775d', text: '#f2a08d', border: '#e8775d', bg: 'rgba(232, 119, 93, 0.28)' },  // coral
-  { solid: '#5fb3e6', text: '#8fcaf0', border: '#5fb3e6', bg: 'rgba(95, 179, 230, 0.26)' },  // sky
-  { solid: '#c9a4f2', text: '#d9c0f7', border: '#c9a4f2', bg: 'rgba(201, 164, 242, 0.26)' }, // lilac
-  { solid: '#63cfa3', text: '#93dfc0', border: '#63cfa3', bg: 'rgba(99, 207, 163, 0.26)' },  // mint
-  { solid: '#f0a1c4', text: '#f5bdd5', border: '#f0a1c4', bg: 'rgba(240, 161, 196, 0.26)' }, // rose
-  { solid: '#d6c27a', text: '#e3d49d', border: '#d6c27a', bg: 'rgba(214, 194, 122, 0.26)' }, // sand
+  { solid: '#ee6a4f', text: '#f69a86', border: '#ee6a4f', bg: 'rgba(238, 106, 79, 0.28)' },  // vermilion
+  { solid: '#3d8bf2', text: '#8ab9f7', border: '#3d8bf2', bg: 'rgba(61, 139, 242, 0.28)' },  // blue
+  { solid: '#27c2a0', text: '#79dcc5', border: '#27c2a0', bg: 'rgba(39, 194, 160, 0.26)' },  // teal
+  { solid: '#f6d046', text: '#f9df85', border: '#f6d046', bg: 'rgba(246, 208, 70, 0.24)' },  // sun
+  { solid: '#f07ccf', text: '#f5a8e0', border: '#f07ccf', bg: 'rgba(240, 124, 207, 0.26)' }, // pink
+  { solid: '#f0eadf', text: '#f6f2ea', border: '#f0eadf', bg: 'rgba(240, 234, 223, 0.22)' }, // pearl
 ];
 
 /** Map of playerId to colour, stable for the order players joined. */

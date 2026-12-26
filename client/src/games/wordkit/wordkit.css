@@ -1,0 +1,113 @@
+/* Shared layout of the word games. Colours come from App.css and the realism kit tokens only. */
+.wk-board {
+  display: flex; flex-direction: column; gap: 6px; width: 100%; max-width: 560px; height: 100%; min-height: 0;
+  margin: 0 auto; padding: 6px 8px calc(6px + var(--safe-bottom)); color: var(--ink); font-family: var(--font);
+  -webkit-tap-highlight-color: transparent; user-select: none;
+}
+.wk-main { flex: 1 1 0; min-width: 0; min-height: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.wk-side { flex: none; min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; }
+.wk-board button { font-family: inherit; }
+
+.wk-players { align-self: stretch; display: flex; gap: 4px; flex: none; min-width: 0; }
+.wk-chip {
+  flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; padding: 3px 2px;
+  border-radius: var(--radius-sm); background: var(--surface); border-top: 3px solid var(--pc); line-height: 1.25;
+}
+.wk-chip.on { background: var(--surface-3); box-shadow: 0 0 0 1.5px var(--brass); }
+.wk-chip.out { opacity: 0.55; }
+.wk-chip-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; font-weight: 600; }
+.wk-chip-sub { font-size: 12px; color: var(--ink-2); white-space: nowrap; }
+
+.wk-bar { align-self: stretch; flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; font-size: 13px; color: var(--ink-2); }
+.wk-bar > * { min-width: 0; }
+.wk-clock { flex: none; padding: 2px 10px; border-radius: 999px; background: var(--surface-2); color: var(--ink); font-weight: 700; font-variant-numeric: tabular-nums; }
+.wk-clock.urgent { background: var(--bad); color: var(--edge); }
+.wk-msg { flex: none; min-height: 1.4em; max-width: 100%; text-align: center; font-size: 13px; line-height: 1.35; color: var(--ink-2); overflow-wrap: anywhere; }
+.wk-msg.bad { color: var(--bad); }
+.wk-msg.good { color: var(--ok); }
+
+/* A paper tile with thickness. */
+.wk-tile {
+  display: grid; place-items: center; border-radius: 6px; font-weight: 700; line-height: 1.1; color: var(--edge);
+  background-color: var(--rl-c-paper, var(--ink));
+  background-image: linear-gradient(160deg, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0) 45%, rgba(0, 0, 0, 0.1)), var(--rl-tex-paper, none);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 3px 0 color-mix(in srgb, var(--rl-c-paper, var(--ink)) 55%, #000), 0 5px 6px rgba(0, 0, 0, 0.3);
+}
+.wk-wood {
+  border-radius: var(--radius-lg);
+  background-color: var(--rl-c-wood-dark, var(--surface));
+  background-image: var(--rl-tex-grain, none);
+  box-shadow: inset 2px 3px 8px rgba(0, 0, 0, 0.45), 0 4px 10px rgba(0, 0, 0, 0.35);
+}
+
+/* Keyboard */
+.wk-kb { align-self: stretch; flex: none; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.wk-row { display: flex; justify-content: center; gap: 3px; }
+.wk-grid { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 4px 3px; }
+.wk-key {
+  min-width: 0; min-height: 44px; padding: 0; display: grid; place-items: center; border: 0; border-radius: 7px; cursor: pointer;
+  font-size: 18px; font-weight: 600; color: var(--ink); background: var(--surface-3); touch-action: manipulation;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 3px 0 color-mix(in srgb, var(--surface-3) 45%, #000);
+}
+.wk-row .wk-key { flex: 1 1 0; max-width: 52px; }
+.wk-row .wk-key-wide { flex: 1.9 1 0; max-width: 84px; }
+.wk-row:nth-child(2) { padding: 0 4%; }
+.wk-key:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 color-mix(in srgb, var(--surface-3) 45%, #000); }
+.wk-key:disabled { opacity: 0.55; cursor: default; }
+.wk-key-go { background: var(--brass); color: var(--brass-ink); font-size: 12px; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.wk-key-alt { white-space: nowrap; font-size: 13px !important; background: var(--surface-2); font-size: 15px; box-shadow: inset 0 0 0 1px var(--line-strong), 0 3px 0 color-mix(in srgb, var(--surface-3) 45%, #000); }
+.wk-key.is-hit { background: var(--ok); color: var(--edge); }
+.wk-key.is-near, .wk-key.is-part { background: var(--brass); color: var(--brass-ink); }
+.wk-key.is-miss { background: var(--bg-raised); color: var(--ink-3); }
+.wk-btn {
+  min-height: 44px; min-width: 44px; padding: 0 14px; border: 0; border-radius: var(--radius); cursor: pointer;
+  font-size: 14px; font-weight: 700; line-height: 1.2; color: var(--ink); background: var(--surface-3);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 3px 0 color-mix(in srgb, var(--surface-3) 45%, #000);
+}
+.wk-btn.main { background: var(--brass); color: var(--brass-ink); box-shadow: 0 3px 0 var(--brass-deep); }
+.wk-btn:disabled { opacity: 0.55; cursor: default; }
+.wk-btn:active:not(:disabled) { transform: translateY(2px); }
+
+@keyframes wk-shake { 20% { transform: translateX(-6px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(4px); } }
+.wk-shake { animation: wk-shake 0.3s; }
+@keyframes wk-pop { 40% { transform: scale(1.12); } }
+@keyframes wk-in { from { transform: translateY(14px) scale(0.9); opacity: 0; } to { transform: none; opacity: 1; } }
+.wk-in { animation: wk-in 0.3s var(--ease) both; }
+@media (prefers-reduced-motion: reduce) { .wk-shake, .wk-in { animation: none; } .wk-key:active:not(:disabled), .wk-btn:active:not(:disabled) { transform: none; } }
+html.lite .wk-shake, html.lite .wk-in { animation: none; }
+html.lite .wk-tile, html.lite .wk-wood { background-image: none; box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35); }
+
+/* Phones held sideways and short windows: play area on the left, keys on the right. */
+@media (orientation: landscape) and (max-height: 560px) {
+  .wk-board.has-side { flex-direction: row; max-width: 960px; gap: 10px; }
+  .wk-board.has-side .wk-side { width: 52%; justify-content: center; overflow-y: auto; }
+  .wk-board.has-side .wk-kb { gap: 4px; }
+}
+
+/* An empty message keeps its line, so the board does not jump when a message comes or goes. */
+/* Short screens: player chips on one line, so the play area keeps its size. */
+@media (max-height: 720px) {
+  .wk-board { gap: 4px; }
+  .wk-main { gap: 4px; }
+  .wk-side { gap: 4px; }
+  .wk-chip { flex-direction: row; justify-content: center; gap: 5px; padding: 1px 3px; }
+  .wk-chip-name { min-width: 0; }
+  .wk-kb, .wk-grid { gap: 4px 3px; }
+}
+
+/* Narrow phones: give the letter keys every pixel. */
+@media (max-width: 359px) {
+  .wk-board { padding-left: 4px; padding-right: 4px; }
+  .wk-row { gap: 2px; }
+  .wk-row:nth-child(2) { padding: 0 3%; }
+  .wk-grid { column-gap: 2px; }
+}
+/* Large screens: a bigger column and keys, so the game does not look like a phone in the middle. */
+@media (min-width: 900px) and (min-height: 800px) {
+  .wk-board { max-width: 660px; gap: 10px; }
+  .wk-key { min-height: 56px; font-size: 22px; }
+  .wk-row .wk-key { max-width: 60px; }
+  .wk-row .wk-key-wide { max-width: 98px; }
+  .wk-key-go { font-size: 14px; }
+  .wk-chip-name, .wk-chip-sub, .wk-bar, .wk-msg { font-size: 15px; }
+}

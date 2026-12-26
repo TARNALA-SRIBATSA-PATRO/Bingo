@@ -72,7 +72,7 @@ export default function TopActions() {
     const url = window.location.origin + '/';
     if (navigator.share) {
       try {
-        await navigator.share({ title: 'Bingo', text: t('top.shareText'), url });
+        await navigator.share({ title: 'Khel Mandi', text: t('top.shareText'), url });
         return;
       } catch (err) {
         if (err && err.name === 'AbortError') return;

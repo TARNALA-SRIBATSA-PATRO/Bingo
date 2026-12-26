@@ -1,5 +1,6 @@
 import { Component } from 'react';
 import { reportClientError } from '../utils/clientErrors';
+import { isChunkLoadError, reloadForNewBuild } from '../utils/chunkReload';
 import './ErrorBoundary.css';
 
 // Catches a render crash anywhere below it and shows a way out instead of a
@@ -16,6 +17,8 @@ export default class ErrorBoundary extends Component {
   }
 
   componentDidCatch(error, info) {
+    // A screen's code file is gone after a deploy: one reload picks up the new build.
+    if (isChunkLoadError(error) && reloadForNewBuild()) return;
     reportClientError('render', error, { component: (info && info.componentStack || '').split('\n').find(Boolean) || '' });
   }
 

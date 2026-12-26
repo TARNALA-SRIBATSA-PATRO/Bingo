@@ -1,0 +1,437 @@
+/* 29 board. Tokens from App.css only (pure white and black only for light and shadow).
+   Partners sit top and bottom, opponents left and right, round a cloth table with a wooden rail.
+   The trick lands in the middle and is gathered to the winner; the bidder's face-down trump card
+   lies beside their seat until someone asks for it. The hand fans across the bottom. */
+
+.tn-root {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 860px;
+  height: 100%;
+  min-height: 0;
+  margin: 0 auto;
+  padding: 6px 10px 8px;
+  gap: 4px;
+  box-sizing: border-box;
+  font-family: var(--font);
+  color: var(--ink);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  overflow: hidden;
+}
+
+/* ---- Top bar: team plaques, contract (landscape only), clock ---- */
+.tn-top { display: flex; align-items: stretch; gap: 6px; flex: none; min-height: 34px; min-width: 0; }
+.tn-plaque {
+  display: grid;
+  grid-template-columns: auto auto;
+  grid-template-rows: auto auto;
+  align-items: center;
+  column-gap: 8px;
+  min-width: 0;
+  padding: 3px 9px 4px;
+  border-radius: var(--radius-sm);
+  border-left: 3px solid var(--team);
+}
+.tn-plaque.is-mine { --rl-sh-out: 0 0 0 1px color-mix(in srgb, var(--team) 55%, transparent), var(--rl-sh-drop); }
+.tn-pl-name {
+  display: flex; align-items: center; gap: 5px; min-width: 0;
+  font-size: 12px; font-weight: 600; color: var(--ink-2);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.tn-pl-score {
+  grid-row: 1 / span 2; grid-column: 2;
+  font-size: 20px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums;
+  color: var(--ink); text-shadow: 0 1px 1px rgba(0, 0, 0, 0.6);
+}
+.tn-pl-score.is-neg { color: color-mix(in srgb, var(--bad) 70%, var(--ink)); }
+.tn-pl-pts { font-size: 12px; color: var(--ink-3); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tn-team-dot { width: 8px; height: 8px; flex: none; border-radius: 50%; background: var(--team); box-shadow: inset 0 -1px 1px rgba(0, 0, 0, 0.35); }
+
+.tn-contract-top { display: none; align-items: center; gap: 8px; min-width: 0; font-size: 12px; color: var(--ink-2); white-space: nowrap; overflow: hidden; }
+.tn-contract-top .tn-ct-hand { display: none; }
+
+.tn-secs {
+  margin-left: auto; align-self: center; flex: none;
+  font-variant-numeric: tabular-nums; font-weight: 600; font-size: 14px;
+  padding: 2px 10px; border-radius: var(--radius-sm); color: var(--ink);
+  background: color-mix(in srgb, var(--rl-c-wood-dark) 80%, var(--edge));
+  box-shadow: inset 1px 1px 3px rgba(0, 0, 0, 0.6), inset -1px -1px 0 color-mix(in srgb, var(--ink) 10%, transparent);
+}
+.tn-secs.is-low { background: color-mix(in srgb, var(--bad) 40%, var(--edge)); }
+
+.tn-status {
+  margin: 0; flex: none; min-height: 20px; font-size: 14px; line-height: 20px; text-align: center;
+  color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.tn-tone-brass { color: var(--brass); font-weight: 600; }
+.tn-tone-ok { color: var(--ok); font-weight: 600; }
+
+/* ---- Table ---- */
+.tn-table { position: relative; flex: 1 1 auto; min-height: 150px; container-type: size; }
+.tn-felt { --rl-frame: 11px; position: absolute; inset: 0; border-radius: calc(var(--radius-lg) + 6px); box-sizing: border-box; }
+.tn-felt-in { position: relative; width: 100%; height: 100%; overflow: hidden; box-sizing: border-box; }
+.tn-felt-in::after { content: ''; position: absolute; inset: 7px; border-radius: var(--radius); border: 1px solid color-mix(in srgb, var(--ink) 10%, transparent); }
+/* Printed table mark: tone on tone, with the cloth weave over it. */
+.tn-felt-mark {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  font-size: clamp(48px, 34cqmin, 150px); font-weight: 800; line-height: 1; letter-spacing: -0.04em;
+  color: color-mix(in srgb, var(--ok) 55%, var(--ink)); opacity: 0.16;
+}
+
+/* Contract card: a slip of paper in the top-left corner of the cloth. */
+.tn-contract {
+  position: absolute; left: 14px; top: 14px; z-index: 4;
+  display: flex; flex-direction: column; gap: 1px;
+  max-width: min(34%, 170px);
+  padding: 5px 8px 6px; border-radius: 3px;
+  font-size: 12px; line-height: 1.25; color: var(--edge);
+  rotate: -1.5deg;
+  box-shadow: 0.5px 1px 1px rgba(0, 0, 0, 0.35), 1px 3px 6px rgba(0, 0, 0, 0.3);
+}
+.tn-contract:empty { display: none; }
+.tn-ct-hand { font-weight: 700; font-size: 12px; color: color-mix(in srgb, var(--edge) 70%, transparent); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tn-ct-line { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; min-width: 0; }
+.tn-ct-bid { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.tn-ct-x {
+  padding: 0 5px; border-radius: 3px; font-weight: 800; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em;
+  color: var(--brass-ink); background: var(--brass);
+}
+.tn-contract-top .tn-ct-x { padding: 0 5px; }
+.tn-ct-target { font-weight: 700; color: color-mix(in srgb, var(--bad) 70%, var(--edge)); }
+.tn-ct-trump { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; white-space: nowrap; color: color-mix(in srgb, var(--edge) 70%, transparent); }
+.tn-ct-trump.is-open { color: var(--edge); font-weight: 800; }
+.tn-ct-trump .cf-suit-icon { width: 14px; height: 14px; }
+.tn-contract .tn-ct-trump .cf-suit-icon.cf-s-S, .tn-contract .tn-ct-trump .cf-suit-icon.cf-s-C { color: var(--edge); }
+.tn-contract-top .tn-ct-trump { color: var(--ink-2); }
+.tn-contract-top .tn-ct-trump.is-open { color: var(--brass); }
+.tn-contract-top .tn-ct-target { color: var(--brass); }
+
+/* ---- Seats ---- */
+.tn-seat {
+  position: absolute; z-index: 5;
+  display: flex; align-items: center; gap: 6px;
+  max-width: 46%;
+  padding: 5px 8px; border-radius: var(--radius);
+  box-sizing: border-box;
+  --rl-sh-out: var(--rl-sh-contact), var(--rl-sh-drop);
+  transition: box-shadow var(--t) var(--ease);
+}
+.tn-seat.is-turn { --rl-sh-out: 0 0 0 2px var(--brass), 0 0 14px color-mix(in srgb, var(--brass) 55%, transparent), var(--rl-sh-drop); }
+.tn-seat.is-left { opacity: 0.6; }
+.tn-seat-top { top: 8px; left: 50%; transform: translateX(-50%); }
+.tn-seat-left { left: 8px; top: 50%; transform: translateY(-50%); flex-direction: column; align-items: flex-start; max-width: 28%; }
+.tn-seat-right { right: 8px; top: 50%; transform: translateY(-50%); flex-direction: column; align-items: flex-end; max-width: 28%; }
+.tn-seat-right .tn-seat-main { align-items: flex-end; }
+.tn-seat-main { display: flex; flex-direction: column; gap: 1px; min-width: 0; max-width: 100%; }
+.tn-seat-left .tn-seat-main, .tn-seat-right .tn-seat-main { width: 100%; }
+.tn-seat-name { display: flex; align-items: center; gap: 5px; min-width: 0; max-width: 100%; font-size: 13px; font-weight: 600; }
+.tn-name-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.tn-seat-left .tn-name-text, .tn-seat-right .tn-name-text {
+  white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  line-height: 1.15; font-size: 12px; overflow-wrap: anywhere;
+}
+.tn-avatar {
+  --rl-color: var(--seat);
+  --rl-depth: 2px;
+  flex: none; width: 34px; height: 34px;
+  display: grid; place-items: center; font-size: 15px; font-weight: 700; color: var(--ink);
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 0 0 2px var(--team), 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+.tn-seat-left .tn-avatar, .tn-seat-right .tn-avatar { align-self: center; }
+.tn-seat-sub { display: flex; align-items: center; gap: 6px; min-height: 16px; font-size: 12px; color: var(--ink-2); white-space: nowrap; }
+.tn-left-tag { color: var(--bad); }
+/* The bid is a small round token in the seat's colour; a pass is plain text. */
+.tn-bidtag {
+  padding: 0 7px; border-radius: 999px; font-variant-numeric: tabular-nums; font-weight: 700; color: var(--ink);
+  background: radial-gradient(circle at 35% 28%, color-mix(in srgb, var(--team) 60%, var(--ink)), color-mix(in srgb, var(--team) 80%, var(--edge)));
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--team) 80%, var(--edge)), inset 0 0 0 3.5px color-mix(in srgb, var(--ink) 50%, transparent), 0.5px 1.5px 1px rgba(0, 0, 0, 0.5);
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.6);
+}
+.tn-bidtag.is-high { box-shadow: inset 0 0 0 2px var(--brass), inset 0 0 0 3.5px color-mix(in srgb, var(--ink) 50%, transparent), 0 0 8px color-mix(in srgb, var(--brass) 55%, transparent); }
+.tn-bidtag.is-pass, .tn-bidtag.is-wait { color: var(--ink-3); background: transparent; padding: 0; box-shadow: none; text-shadow: none; font-weight: 400; }
+.tn-bidtag.is-pass { text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--ink-3) 60%, transparent); }
+.tn-dealer {
+  --rl-color: var(--brass);
+  --rl-depth: 2px;
+  position: absolute; top: -9px; right: -9px; z-index: 2;
+  width: 22px; height: 22px;
+  display: grid; place-items: center;
+  font-size: 12px; font-weight: 800; line-height: 1;
+  color: var(--brass-ink);
+}
+.tn-seat-timer { position: absolute; left: 6px; right: 6px; bottom: 2px; height: 3px; border-radius: 2px; background: var(--surface-3); overflow: hidden; }
+.tn-seat-timer-fill { display: block; height: 100%; background: var(--brass); transform-origin: left; animation: tn-drain linear forwards; }
+@keyframes tn-drain { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+
+/* A little packet of cards held face down: three backs, each a pixel off the one below. */
+.tn-backs { position: relative; display: inline-flex; align-items: center; height: 36px; width: 36px; flex: none; }
+.tn-back { position: absolute; }
+.tn-back.b1 { left: 0; top: 4px; transform: rotate(-2deg); }
+.tn-back.b2 { left: 2px; top: 2px; transform: rotate(1deg); }
+.tn-back.b3 { left: 4px; top: 0; transform: rotate(3deg); }
+.tn-count {
+  position: absolute; right: -4px; bottom: -3px; z-index: 2;
+  min-width: 18px; height: 16px; padding: 0 4px; border-radius: 3px;
+  display: grid; place-items: center;
+  font-size: 12px; font-weight: 800; line-height: 1;
+}
+.tn-seat-left .tn-backs, .tn-seat-right .tn-backs { order: 2; }
+
+/* The hidden trump: one card face down on the cloth beside the bidder, slightly askew.
+   The bidder sees their own card through a dark veil (it is still face down for everyone else). */
+.tn-trumpcard {
+  --card-w: clamp(26px, 8cqmin, 36px);
+  position: absolute; z-index: 3; top: 50%;
+  line-height: 0;
+  rotate: 8deg;
+  translate: 0 -50%;
+  animation: tn-lay 420ms var(--rl-heavy) both;
+}
+.tn-trumpcard .tn-tc-face, .tn-trumpcard .cf-card { --card-w: inherit; }
+.tn-seat-top .tn-trumpcard, .tn-seat-left .tn-trumpcard { left: calc(100% + 8px); }
+.tn-seat-right .tn-trumpcard { right: calc(100% + 8px); rotate: -8deg; }
+.tn-bottom .tn-trumpcard { left: calc(100% + 10px); }
+.tn-trumpcard.is-own .tn-tc-face { filter: saturate(0.7) brightness(0.78); }
+.tn-tc-shade {
+  position: absolute; inset: 0; border-radius: calc(var(--card-w) * 0.09); pointer-events: none;
+  background: repeating-linear-gradient(135deg, rgba(0, 0, 0, 0.28) 0 3px, rgba(0, 0, 0, 0.12) 3px 6px);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--brass) 70%, transparent);
+}
+/* Turned over when someone asks: a bigger card, lifted, with a brass halo. */
+.tn-trumpcard.is-flip { --card-w: clamp(36px, 12cqmin, 52px); z-index: 12; rotate: 0deg; animation: tn-raise 380ms var(--rl-spring) both; }
+.tn-trumpcard.is-flip .cf-card.rl-card { box-shadow: 0 0 0 2px var(--brass), 0 0 16px color-mix(in srgb, var(--brass) 60%, transparent), 2px 8px 12px rgba(0, 0, 0, 0.45); }
+@keyframes tn-lay { from { opacity: 0; scale: 1.3; } 60% { opacity: 1; } to { opacity: 1; scale: 1; } }
+@keyframes tn-raise { from { scale: 0.85; } to { scale: 1; } }
+
+/* ---- Trick in the middle ---- */
+.tn-trick {
+  --card-w: clamp(36px, 17cqmin, 76px);
+  position: absolute; left: 50%; top: 50%; z-index: 6;
+  width: calc(var(--card-w) * 2.4); height: calc(var(--card-w) * 2.6);
+  transform: translate(-50%, -48%);
+  pointer-events: none;
+}
+.tn-played { position: absolute; left: 50%; top: 50%; rotate: var(--rz, 0deg); }
+.tn-played .cf-card { --card-w: inherit; }
+.tn-at-bottom { transform: translate(-50%, -18%); }
+.tn-at-top { transform: translate(-50%, -82%); }
+.tn-at-left { transform: translate(-98%, -50%); }
+.tn-at-right { transform: translate(-2%, -50%); }
+.tn-played.is-win .cf-card.rl-card { box-shadow: 0 0 0 3px var(--brass), 1px 5px 10px rgba(0, 0, 0, 0.45); }
+/* The winner gathers the trick: the cards are pulled to their seat one after another, shrinking as they go. */
+.tn-trick[class*='to-'] .tn-played { animation: tn-out 460ms cubic-bezier(0.5, 0, 0.8, 0.5) calc(620ms + var(--k, 0) * 70ms) forwards; }
+.tn-trick.to-bottom { --tx: 0px; --ty: 45cqh; }
+.tn-trick.to-top { --tx: 0px; --ty: -45cqh; }
+.tn-trick.to-left { --tx: -42cqw; --ty: 0px; }
+.tn-trick.to-right { --tx: 42cqw; --ty: 0px; }
+@keyframes tn-out { 60% { opacity: 1; } to { opacity: 0; translate: var(--tx) var(--ty); scale: 0.7; } }
+
+/* Ask for trump / show pair: key caps just above the hand. */
+.tn-actions {
+  position: absolute; left: 50%; bottom: 10px; z-index: 15;
+  transform: translateX(-50%);
+  display: flex; gap: 8px; max-width: calc(100% - 20px);
+}
+.tn-act {
+  min-height: 44px; min-width: 44px; padding: 0 16px; margin-bottom: 4px;
+  font: inherit; font-size: 15px; font-weight: 700; white-space: nowrap;
+  cursor: pointer; animation: tn-pop 200ms var(--ease) both;
+}
+.tn-act:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.tn-lastbtn { position: absolute; right: 14px; bottom: 12px; z-index: 5; min-height: 44px; padding: 0 10px; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
+.tn-lastpanel { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.tn-lastcards { display: flex; justify-content: center; gap: 6px; max-width: 100%; }
+.tn-lastcard { --card-w: clamp(38px, min(11vw, 9vh), 60px); display: flex; flex-direction: column; align-items: center; gap: 2px; width: var(--card-w); min-width: 0; }
+.tn-lastcard.is-win .cf-card { box-shadow: 0 0 0 3px var(--brass); }
+.tn-lastname { max-width: 100%; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--edge); }
+
+/* ---- Sheets: bid, double, scores ---- */
+.tn-sheet-wrap { position: absolute; inset: 0; z-index: 20; display: grid; place-items: center; padding: 8px; pointer-events: none; }
+.tn-sheet {
+  position: relative;
+  width: min(100%, 340px); max-height: 100%; overflow: auto; box-sizing: border-box;
+  display: flex; flex-direction: column; align-items: stretch; gap: 6px;
+  padding: 12px; border-radius: var(--radius);
+  color: var(--edge);
+  pointer-events: auto;
+  animation: tn-pop 200ms var(--ease) both;
+}
+@keyframes tn-pop { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: none; } }
+.tn-sheet-title { display: block; font-weight: 700; font-size: 15px; color: var(--edge); }
+.tn-sheet-sub { display: block; font-size: 13px; line-height: 1.35; color: color-mix(in srgb, var(--edge) 75%, transparent); }
+.tn-sheet-sub .cf-suit-icon { width: 14px; height: 14px; }
+.tn-sheet-sub .cf-suit-icon.cf-s-S, .tn-sheet-sub .cf-suit-icon.cf-s-C { color: var(--edge); }
+.tn-sheet-sub b.is-pos { color: color-mix(in srgb, var(--ok) 55%, var(--edge)); }
+.tn-sheet-sub b.is-neg { color: color-mix(in srgb, var(--bad) 85%, var(--edge)); }
+.tn-sheet-foot { display: block; font-size: 12px; color: color-mix(in srgb, var(--edge) 60%, transparent); text-align: right; }
+
+/* Bid stepper: a number window between two keys. */
+.tn-stepper { display: flex; align-items: center; justify-content: center; gap: 10px; }
+.tn-step {
+  width: 48px; height: 44px; padding: 0; margin-bottom: 4px;
+  display: grid; place-items: center; cursor: pointer;
+}
+.tn-step svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; }
+.tn-step:focus-visible, .tn-btn:focus-visible { outline: 2px solid var(--edge); outline-offset: 2px; }
+.tn-step-val {
+  min-width: 64px; height: 44px; display: grid; place-items: center;
+  font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums;
+  border-radius: var(--radius-sm); color: var(--ink);
+  background: color-mix(in srgb, var(--rl-c-wood-dark) 80%, var(--edge));
+  box-shadow: inset 1px 2px 4px rgba(0, 0, 0, 0.6), inset -1px -1px 0 color-mix(in srgb, var(--ink) 10%, transparent);
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.6);
+}
+.tn-row { display: flex; gap: 8px; }
+.tn-btn {
+  flex: 1 1 0; min-height: 44px; min-width: 44px; padding: 0 12px; margin-bottom: 4px;
+  font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; white-space: nowrap;
+}
+
+/* Score sheet */
+.tn-score-table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; table-layout: fixed; }
+.tn-score-table th { font-weight: 600; color: color-mix(in srgb, var(--edge) 65%, transparent); font-size: 12px; text-align: right; padding: 2px 4px; }
+.tn-score-table th:first-child { width: 34%; text-align: left; }
+.tn-score-table td { text-align: right; padding: 6px 4px; border-top: 1px solid color-mix(in srgb, var(--edge) 22%, transparent); }
+.tn-score-table tr.is-top td { background: color-mix(in srgb, var(--brass) 40%, transparent); font-weight: 700; }
+.tn-td-name { text-align: left !important; }
+.tn-td-inner { display: flex; align-items: center; gap: 5px; min-width: 0; }
+.tn-score-table .is-neg { color: color-mix(in srgb, var(--bad) 85%, var(--edge)); }
+.tn-score-table .is-pos { color: color-mix(in srgb, var(--ok) 55%, var(--edge)); }
+.tn-td-total { font-weight: 700; }
+
+/* Win: a ring of brass sparks bursts from the sheet once. */
+.tn-burst { position: absolute; left: 50%; top: 22px; width: 0; height: 0; pointer-events: none; }
+.tn-burst i {
+  position: absolute; left: -3px; top: -3px; width: 6px; height: 6px; border-radius: 50%;
+  background: var(--brass); box-shadow: 0 0 6px color-mix(in srgb, var(--brass) 70%, transparent);
+  opacity: 0;
+  animation: tn-spark 900ms var(--ease) var(--d, 0ms) forwards;
+}
+@keyframes tn-spark {
+  0% { opacity: 1; transform: rotate(var(--a)) translateY(0) scale(1); }
+  100% { opacity: 0; transform: rotate(var(--a)) translateY(-70px) scale(0.4); }
+}
+
+/* ---- Bottom: own seat and hand ---- */
+.tn-bottom { flex: none; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.tn-bottom .tn-seat { position: relative; max-width: calc(100% - 100px); padding: 4px 10px 6px; }
+.tn-bottom .tn-seat .tn-seat-main { flex-direction: row; align-items: center; gap: 10px; }
+.tn-bottom .tn-avatar { width: 30px; height: 30px; }
+
+.tn-hand { width: 100%; display: flex; flex-direction: column; align-items: center; padding-top: 14px; }
+/* Hand fan: each card tilts a little and the middle sits higher, so the row bends like a held hand. */
+.tn-row-cards { position: relative; height: calc(var(--card-w) * 1.4); flex: none; max-width: 100%; }
+.tn-hand.is-two .tn-row-1 { margin-top: calc(var(--card-w) * -0.56); }
+.tn-card {
+  position: absolute; top: 0; padding: 0; margin: 0; border: 0; background: none;
+  min-width: 44px; line-height: 0; border-radius: calc(var(--card-w) * 0.09); cursor: default;
+  transform: translateY(var(--dy, 0px)) rotate(var(--rot, 0deg));
+  transform-origin: 50% 85%;
+}
+.tn-card .cf-card { --card-w: inherit; }
+.tn-card:disabled { opacity: 1; }
+.tn-card.is-legal { cursor: pointer; transform: translateY(calc(var(--dy, 0px) - 6px)) rotate(var(--rot, 0deg)); }
+.tn-card.is-legal .cf-card.rl-card { box-shadow: 0 0 0 2px color-mix(in srgb, var(--brass) 55%, transparent), var(--cf-sh); }
+.tn-phase-trump .tn-card.is-legal .cf-card.rl-card { box-shadow: 0 0 0 2px color-mix(in srgb, var(--brass) 35%, transparent), var(--cf-sh); }
+.tn-hand .tn-card.is-up { transform: translateY(calc(var(--dy, 0px) - 17px)) rotate(0deg) scale(1.07); transition-timing-function: var(--rl-spring); }
+.tn-card.is-up .cf-card.rl-card { box-shadow: 0 0 0 3px var(--brass), 4px 12px 16px rgba(0, 0, 0, 0.45); }
+.tn-card:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+/* New cards slide in from the dealer's side, one after another, then turn over (FlipIn). */
+.tn-card.is-fresh { animation: tn-deal 460ms var(--rl-heavy) both; animation-delay: calc(var(--fi, 0) * 110ms); }
+@keyframes tn-deal { from { opacity: 0; translate: 0 -120px; scale: 0.8; } 30% { opacity: 1; } to { opacity: 1; translate: 0 0; scale: 1; } }
+
+@media (min-width: 700px) {
+  .tn-seat-name { font-size: 14px; }
+  .tn-backs { width: 52px; }
+  .tn-contract { font-size: 12px; }
+}
+
+/* Narrow portrait: side seats drop to the lower corners so they clear the trick and the top seat. */
+@media (max-width: 480px) and (min-height: 461px) {
+  .tn-seat-left, .tn-seat-right { top: auto; bottom: 8px; transform: none; max-width: 30%; }
+  .tn-seat-top .tn-backs { display: none; }
+  .tn-seat-left .tn-trumpcard, .tn-seat-right .tn-trumpcard { top: auto; bottom: calc(100% + 6px); translate: 0 0; }
+  .tn-seat-left .tn-trumpcard { left: 6px; }
+  .tn-seat-right .tn-trumpcard { right: 6px; }
+  .tn-contract { max-width: 30%; }
+  .tn-pl-score { font-size: 18px; }
+  .tn-plaque { padding: 3px 7px 4px; column-gap: 6px; }
+}
+
+/* Landscape phones: compact table, contract in the top bar, one overlapping row of cards. */
+@media (max-height: 460px) {
+  .tn-root { padding: 3px 8px 4px; gap: 2px; }
+  .tn-top { min-height: 28px; }
+  .tn-plaque { padding: 2px 8px; grid-template-columns: auto auto auto; grid-template-rows: auto; }
+  .tn-pl-score { grid-row: 1; grid-column: 2; font-size: 16px; }
+  .tn-pl-pts { grid-column: 3; }
+  .tn-contract { display: none; }
+  .tn-contract-top { display: flex; }
+  .tn-status { min-height: 16px; font-size: 13px; line-height: 16px; }
+  .tn-table { min-height: 96px; }
+  .tn-seat { padding: 3px 6px; gap: 4px; }
+  .tn-avatar { width: 26px; height: 26px; font-size: 12px; }
+  .tn-backs { display: none; }
+  .tn-seat-top { top: 4px; }
+  .tn-seat-left { left: 6px; }
+  .tn-seat-right { right: 6px; }
+  .tn-dealer { width: 18px; height: 18px; top: -6px; right: -6px; font-size: 12px; }
+  .tn-seat-sub { font-size: 12px; gap: 4px; min-height: 15px; }
+  .tn-trick { --card-w: clamp(30px, 20cqh, 50px); }
+  .tn-trumpcard { --card-w: clamp(22px, 13cqh, 30px); }
+  .tn-trumpcard.is-flip { --card-w: clamp(28px, 18cqh, 40px); }
+  .tn-bottom { flex-direction: row; justify-content: center; align-items: flex-end; gap: 8px; }
+  .tn-bottom .tn-seat { flex: none; max-width: 30%; padding: 2px 8px 4px; align-self: center; }
+  .tn-bottom .tn-avatar { width: 24px; height: 24px; font-size: 12px; }
+  .tn-bottom .tn-seat .tn-seat-main { flex-direction: column; align-items: flex-start; gap: 0; }
+  .tn-bottom .tn-trumpcard { left: 50%; top: auto; bottom: calc(100% + 4px); translate: -50% 0; }
+  .tn-hand { width: auto; flex: 1 1 auto; min-width: 0; padding-top: 12px; }
+  .tn-actions { bottom: 6px; }
+  /* Sheets: everything on one or two lines so they fit the short cloth. */
+  .tn-sheet-wrap { padding: 4px; }
+  .tn-sheet { padding: 6px 12px 6px; gap: 4px; width: min(100%, 420px); }
+  .tn-sheet-title { font-size: 14px; }
+  .tn-sheet-sub { font-size: 12px; }
+  .tn-bidpanel, .tn-dblpanel { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 10px; }
+  .tn-bidpanel .tn-sheet-title, .tn-dblpanel .tn-sheet-title { grid-column: 1; }
+  .tn-bidpanel .tn-sheet-sub, .tn-dblpanel .tn-sheet-sub { grid-column: 2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tn-bidpanel .tn-stepper { grid-column: 1; justify-content: flex-start; gap: 6px; }
+  .tn-bidpanel .tn-row, .tn-dblpanel .tn-row { grid-column: 2; }
+  .tn-dblpanel .tn-row { grid-column: 1 / span 2; }
+  .tn-step { width: 44px; }
+  .tn-step-val { min-width: 48px; font-size: 22px; }
+  .tn-score-table { font-size: 12px; }
+  .tn-score-table th { padding: 0 4px; }
+  .tn-score-table td { padding: 2px 4px; }
+}
+
+/* Very short landscape (640x360 and the like): drop the bottom seat chip's second line. */
+@media (max-height: 400px) {
+  .tn-bottom .tn-seat-sub { display: none; }
+  .tn-pl-pts { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tn-played, .tn-trick[class*='to-'] .tn-played, .tn-sheet, .tn-act, .tn-seat-timer-fill, .tn-card, .tn-card.is-fresh,
+  .tn-trumpcard, .tn-trumpcard.is-flip, .tn-burst i { animation: none !important; }
+  .tn-trick[class*='to-'] .tn-played { opacity: 1; }
+  .tn-burst { display: none; }
+  .tn-card, .tn-seat { transition: none; }
+}
+html.lite .tn-card, html.lite .tn-card.is-up, html.lite .tn-card.is-fresh, html.lite .tn-played,
+html.lite .tn-trick[class*='to-'] .tn-played, html.lite .tn-sheet, html.lite .tn-act, html.lite .tn-trumpcard,
+html.lite .tn-trumpcard.is-flip, html.lite .tn-burst i, html.lite .tn-seat-timer-fill { animation: none !important; }
+html.lite .tn-burst { display: none; }
+html.lite .tn-card, html.lite .tn-seat { transition: none; }
+html.lite .tn-contract { box-shadow: none; rotate: 0deg; }
+html.lite .tn-trumpcard.is-flip .cf-card.rl-card, html.lite .tn-played.is-win .cf-card.rl-card { box-shadow: 0 0 0 2px var(--brass); }
+html.lite .tn-tc-shade { background: rgba(0, 0, 0, 0.3); }
+
+/* Narrow phones: the top seat plaque sits over the slip's corner, so the slip moves below it. */
+@media (max-width: 400px) and (min-height: 461px) {
+  .tn-contract { top: 62px; left: 10px; }
+}

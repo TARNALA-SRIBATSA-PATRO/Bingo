@@ -1,5 +1,7 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
+import { fileURLToPath } from 'node:url'
+import gameCatalog from './gameCatalogPlugin.js'
 
 // Duplicates every `@media (max-width: Npx)` block as rules scoped under
 // `html.phone-N`, so the app can switch to the phone layout by class when a
@@ -29,20 +31,31 @@ const phoneClassMedia = {
   }
 };
 
+// Local dev server; set VITE_API_TARGET to point at a server on another port (e.g. 3301).
+const API_TARGET = process.env.VITE_API_TARGET || 'http://localhost:3001';
+
 export default defineConfig({
-  plugins: [react()],
+  plugins: [
+    react(),
+    gameCatalog({
+      clientGames: fileURLToPath(new URL('./src/games', import.meta.url)),
+      sharedGames: fileURLToPath(new URL('../games', import.meta.url))
+    })
+  ],
+  // Module workers with code splitting (play/botWorker.js loads each game's bot on demand).
+  worker: { format: 'es' },
   css: {
     postcss: { plugins: [phoneClassMedia] }
   },
   define: {
-    __APP_VERSION__: JSON.stringify('2.8.0'),
+    __APP_VERSION__: JSON.stringify('3.0.0'),
     __BUILD_TIMESTAMP__: JSON.stringify(Date.now().toString()),
   },
   server: {
     proxy: {
-      '/api': { target: 'http://localhost:3001', changeOrigin: true },
+      '/api': { target: API_TARGET, changeOrigin: true },
       '/socket.io': {
-        target: 'http://localhost:3001',
+        target: API_TARGET,
         changeOrigin: true,
         ws: true,
       }

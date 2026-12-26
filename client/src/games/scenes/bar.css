@@ -1,0 +1,17 @@
+/* Shared by Jigsaw and Spot the Difference: the top line with time, counts and the other racers. */
+.sc-bar { display: flex; align-items: center; gap: 8px; flex: none; min-height: 24px; font-size: 13px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.sc-bar > b { color: var(--ink); font-size: 16px; font-weight: 600; }
+.sc-bar .sc-racers { display: flex; gap: 8px; margin-left: auto; min-width: 0; overflow: hidden; }
+.sc-racer { display: inline-flex; align-items: center; gap: 4px; min-width: 0; font-size: 12px; white-space: nowrap; }
+.sc-racer i { width: 8px; height: 8px; border-radius: 50%; background: var(--pc, var(--brass)); flex: none; }
+.sc-racer span { max-width: 7ch; overflow: hidden; text-overflow: ellipsis; }
+.sc-racer b { color: var(--ink); }
+.sc-btn {
+  min-height: 44px; min-width: 44px; padding: 0 12px; border-radius: var(--radius); border: 1px solid var(--line-strong);
+  background: var(--surface-2); color: var(--ink); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ink) 10%, transparent), 0 3px 0 var(--edge);
+}
+.sc-btn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 var(--edge); }
+.sc-btn:disabled { opacity: 0.45; cursor: default; }
+.sc-btn.on { background: var(--brass); color: var(--brass-ink); border-color: var(--brass-deep); }
+html.lite .sc-btn { box-shadow: none; }

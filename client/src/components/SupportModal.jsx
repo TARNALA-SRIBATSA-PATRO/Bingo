@@ -8,8 +8,8 @@ import './SupportModal.css';
 
 const APP_VERSION = typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '0.0.0';
 // Labels: support.topic.<value> in i18n/en.js.
-const TOPICS = ['bug', 'feedback', 'question', 'other'];
-const MESSAGE_MAX = 1000;
+const TOPICS = ['bug', 'feedback', 'other']; // 'feedback' is shown as Idea
+const MESSAGE_MAX = 500;
 const MESSAGE_MIN = 3;
 const CONTACT_MAX = 120;
 const COOLDOWN_MS = 60 * 1000;
@@ -35,6 +35,7 @@ export default function SupportModal({ isOpen, onClose }) {
   const [topic, setTopic] = useState('bug');
   const [message, setMessage] = useState('');
   const [contact, setContact] = useState('');
+  const [device, setDevice] = useState(false);
   const [website, setWebsite] = useState(''); // honeypot, hidden from people
   const [status, setStatus] = useState('idle'); // idle | sending | sent | error
   const [error, setError] = useState('');
@@ -106,10 +107,13 @@ export default function SupportModal({ isOpen, onClose }) {
           website,
           playerName,
           playerId,
-          version: APP_VERSION,
-          path: typeof window !== 'undefined' ? window.location.pathname : '',
-          standalone: isInstalledPwa(),
-          userAgent: typeof navigator !== 'undefined' ? String(navigator.userAgent || '').slice(0, 200) : ''
+          device,
+          ...(device ? {
+            version: APP_VERSION,
+            path: window.location.pathname,
+            standalone: isInstalledPwa(),
+            userAgent: String(navigator.userAgent || '').slice(0, 200)
+          } : {})
         })
       });
       let json = null;
@@ -220,6 +224,11 @@ export default function SupportModal({ isOpen, onClose }) {
               value={website}
               onChange={e => setWebsite(e.target.value)}
             />
+
+            <label className="support-device">
+              <input type="checkbox" checked={device} disabled={sending} onChange={e => setDevice(e.target.checked)} />
+              <span>{t('support.device')}</span>
+            </label>
 
             <p className="support-note">{t('support.note')}</p>
 

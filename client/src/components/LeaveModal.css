@@ -29,7 +29,7 @@
   background: var(--bad-soft);
   padding: 10px 12px;
   border-radius: var(--radius-sm);
-  border: 1px solid rgba(227, 104, 79, 0.4);
+  border: 1px solid color-mix(in srgb, var(--bad) 40%, transparent);
 }
 
 .warning-text strong {

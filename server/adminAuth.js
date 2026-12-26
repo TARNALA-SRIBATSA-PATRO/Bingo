@@ -1,6 +1,7 @@
 import crypto from 'crypto';
 import { requestIp } from './clientIp.js';
 import { verifyPassword, setPassword, excludeAdminUser } from './analyticsStore.js';
+import { adminTokenFrom } from './security.js';
 
 // Obfuscated Admin Path (customizable via env var or secure fallback)
 export const ADMIN_PATH = process.env.ADMIN_PATH || '/sys-admin-panel-92f7';
@@ -130,7 +131,7 @@ export function handleAdminLogin(req, res) {
 
 // Check Admin Session Status and Remaining Time
 export function handleAdminSessionCheck(req, res) {
-  const token = req.headers['x-admin-token'] || req.query.token;
+  const token = adminTokenFrom(req);
   if (!token) {
     return res.status(401).json({ success: false, error: 'Authentication required' });
   }
@@ -159,7 +160,7 @@ export function handleAdminSessionCheck(req, res) {
 
 // Admin Logout
 export function handleAdminLogout(req, res) {
-  const token = req.headers['x-admin-token'] || req.query.token;
+  const token = adminTokenFrom(req);
   if (token && activeSessions.has(token)) {
     activeSessions.delete(token);
   }
@@ -187,7 +188,7 @@ export function handleAdminChangePassword(req, res) {
 
 // Middleware: Protect Admin Endpoints
 export function requireAdminAuth(req, res, next) {
-  const token = req.headers['x-admin-token'] || req.query.token;
+  const token = adminTokenFrom(req);
   if (!token) {
     return res.status(401).json({ success: false, error: 'Authentication required' });
   }

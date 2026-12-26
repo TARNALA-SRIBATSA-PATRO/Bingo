@@ -71,55 +71,55 @@ export const FESTIVALS = [
     id: 'new-year', name: 'New Year', fixed: '01-01', before: 3, after: 3,
     about: 'the start of the new calendar year, celebrated around the world',
     tmpl: { name: 'New Year Countdown', theme: 'fest-midnight', mode: { mode: 'blitz' }, goal: { type: 'wins', target: 3 },
-      banner: 'New Year Countdown is on. Quick Blitz rounds to start the year.', notifyTitle: 'New Year Countdown', notifyBody: 'Win 3 rounds before the event ends to keep the Midnight card.' }
+      banner: 'New Year Countdown is on. Quick Blitz rounds to start the year.', notifyTitle: 'New Year Countdown', notifyBody: 'Win 3 games before the event ends to keep the Midnight card.' }
   },
   {
     id: 'pongal', name: 'Pongal and Makar Sankranti', dates: { 2026: '2026-01-14', 2027: '2027-01-14', 2028: '2028-01-15' }, before: 4, after: 3,
     about: 'the winter harvest festival: kites, sugarcane and sweet pongal',
     tmpl: { name: 'Harvest Kite Cup', theme: 'fest-harvest', mode: { mode: 'classic' }, goal: { type: 'rounds', target: 5 },
-      banner: 'Harvest Kite Cup is on for Pongal and Sankranti. Play a few festive rounds.', notifyTitle: 'Harvest Kite Cup', notifyBody: 'Play 5 rounds during the event to keep the Harvest card.' }
+      banner: 'Harvest Kite Cup is on for Pongal and Sankranti. Play a few festive rounds.', notifyTitle: 'Harvest Kite Cup', notifyBody: 'Play 5 games during the event to keep the Harvest card.' }
   },
   {
     id: 'republic-day', name: 'Republic Day', fixed: '01-26', before: 3, after: 1,
     about: "India's Republic Day",
     tmpl: { name: 'Republic Day Rally', theme: 'fest-tricolour', mode: { mode: 'pattern', pattern: 'plus' }, goal: { type: 'wins', target: 3 },
-      banner: 'Republic Day Rally is on. Plus pattern rounds all week.', notifyTitle: 'Republic Day Rally', notifyBody: 'Win 3 rounds during the event to keep the Tricolour card.' }
+      banner: 'Republic Day Rally is on. Plus pattern rounds all week.', notifyTitle: 'Republic Day Rally', notifyBody: 'Win 3 games during the event to keep the Tricolour card.' }
   },
   {
     id: 'holi', name: 'Holi', dates: { 2026: '2026-03-04', 2027: '2027-03-22', 2028: '2028-03-11' }, before: 5, after: 2,
     about: 'the festival of colours',
     tmpl: { name: 'Holi Colour Rush', theme: 'fest-colours', mode: { mode: 'speed' }, goal: { type: 'rounds', target: 5 },
-      banner: 'Holi Colour Rush is on. Fast Speed rounds with a colourful card.', notifyTitle: 'Holi Colour Rush', notifyBody: 'Play 5 rounds during the event to keep the Colours card.' }
+      banner: 'Holi Colour Rush is on. Fast Speed rounds with a colourful card.', notifyTitle: 'Holi Colour Rush', notifyBody: 'Play 5 games during the event to keep the Colours card.' }
   },
   {
     id: 'eid-al-fitr', name: 'Eid al-Fitr', dates: { 2026: '2026-03-20', 2027: '2027-03-10', 2028: '2028-02-27' }, before: 3, after: 3,
     about: 'the festival that ends Ramadan, shared with family and friends',
     tmpl: { name: 'Eid Moonlight Games', theme: 'fest-crescent', mode: { mode: 'classic' }, goal: { type: 'wins', target: 3 },
-      banner: 'Eid Moonlight Games are on. Invite family for a friendly round.', notifyTitle: 'Eid Moonlight Games', notifyBody: 'Win 3 rounds during the event to keep the Crescent card.' }
+      banner: 'Eid Moonlight Games are on. Invite family for a friendly round.', notifyTitle: 'Eid Moonlight Games', notifyBody: 'Win 3 games during the event to keep the Crescent card.' }
   },
   {
     id: 'eid-al-adha', name: 'Eid al-Adha', dates: { 2026: '2026-05-27', 2027: '2027-05-17', 2028: '2028-05-05' }, before: 3, after: 3,
     about: 'the festival of sacrifice, a time for family gatherings',
     tmpl: { name: 'Eid Family Cup', theme: 'fest-crescent', mode: { mode: 'pattern', pattern: 'corners' }, goal: { type: 'rounds', target: 5 },
-      banner: 'Eid Family Cup is on. Four corners rounds with the whole family.', notifyTitle: 'Eid Family Cup', notifyBody: 'Play 5 rounds during the event to keep the Crescent card.' }
+      banner: 'Eid Family Cup is on. Four corners rounds with the whole family.', notifyTitle: 'Eid Family Cup', notifyBody: 'Play 5 games during the event to keep the Crescent card.' }
   },
   {
     id: 'raksha-bandhan', name: 'Raksha Bandhan', dates: { 2026: '2026-08-28', 2027: '2027-08-17', 2028: '2028-08-05' }, before: 3, after: 1,
     about: 'the festival of the bond between brothers and sisters',
     tmpl: { name: 'Rakhi Duo Days', theme: 'fest-thread', mode: { mode: 'classic' }, goal: { type: 'rounds', target: 4 },
-      banner: 'Rakhi Duo Days are on. Play a round with your brother or sister.', notifyTitle: 'Rakhi Duo Days', notifyBody: 'Play 4 rounds during the event to keep the Thread card.' }
+      banner: 'Rakhi Duo Days are on. Play a round with your brother or sister.', notifyTitle: 'Rakhi Duo Days', notifyBody: 'Play 4 games during the event to keep the Thread card.' }
   },
   {
     id: 'independence-day', name: 'Independence Day', fixed: '08-15', before: 3, after: 1,
     about: "India's Independence Day",
     tmpl: { name: 'Freedom Cup', theme: 'fest-tricolour', mode: { mode: 'blitz' }, goal: { type: 'wins', target: 3 },
-      banner: 'Freedom Cup is on for Independence Day. Blitz rounds, first to 3 lines.', notifyTitle: 'Freedom Cup', notifyBody: 'Win 3 rounds during the event to keep the Tricolour card.' }
+      banner: 'Freedom Cup is on for Independence Day. Blitz rounds, first to 3 lines.', notifyTitle: 'Freedom Cup', notifyBody: 'Win 3 games during the event to keep the Tricolour card.' }
   },
   {
     id: 'onam', name: 'Onam', dates: { 2026: '2026-08-26', 2027: '2027-09-12', 2028: '2028-08-31' }, before: 5, after: 2,
     about: 'the harvest festival of Kerala, with pookalam flower carpets',
     tmpl: { name: 'Onam Pookalam Cup', theme: 'fest-harvest', mode: { mode: 'pattern', pattern: 'frame' }, goal: { type: 'wins', target: 3 },
-      banner: 'Onam Pookalam Cup is on. Fill the frame like a flower carpet.', notifyTitle: 'Onam Pookalam Cup', notifyBody: 'Win 3 rounds during the event to keep the Harvest card.' }
+      banner: 'Onam Pookalam Cup is on. Fill the frame like a flower carpet.', notifyTitle: 'Onam Pookalam Cup', notifyBody: 'Win 3 games during the event to keep the Harvest card.' }
   },
   {
     id: 'ganesh-chaturthi', name: 'Ganesh Chaturthi', dates: { 2026: '2026-09-14', 2027: '2027-09-04', 2028: '2028-08-23' }, before: 3, after: 5,
@@ -131,21 +131,62 @@ export const FESTIVALS = [
     id: 'navratri', name: 'Navratri and Durga Puja', dates: { 2026: '2026-10-11', 2027: '2027-09-30', 2028: '2028-09-19' }, before: 2, after: 9,
     about: 'nine nights of Navratri and Durga Puja, ending with Dussehra',
     tmpl: { name: 'Nine Nights Cup', theme: 'fest-marigold', mode: { mode: 'blitz' }, goal: { type: 'rounds', target: 9 },
-      banner: 'Nine Nights Cup is on for Navratri and Durga Puja. One round a night.', notifyTitle: 'Nine Nights Cup', notifyBody: 'Play 9 rounds during the event to keep the Marigold card.' }
+      banner: 'Nine Nights Cup is on for Navratri and Durga Puja. One round a night.', notifyTitle: 'Nine Nights Cup', notifyBody: 'Play 9 games during the event to keep the Marigold card.' }
   },
   {
     id: 'diwali', name: 'Diwali', dates: { 2026: '2026-11-08', 2027: '2027-10-29', 2028: '2028-10-17' }, before: 5, after: 3,
     about: 'the festival of lights',
     tmpl: { name: 'Diwali Lights Cup', theme: 'fest-lights', mode: { mode: 'pattern', pattern: 'frame' }, goal: { type: 'wins', target: 5 },
-      banner: 'Diwali Lights Cup is on. Light up the frame and win with the lamp card.', notifyTitle: 'Diwali Lights Cup', notifyBody: 'Win 5 rounds during the event to keep the Lights card.' }
+      banner: 'Diwali Lights Cup is on. Light up the frame and win with the lamp card.', notifyTitle: 'Diwali Lights Cup', notifyBody: 'Win 5 games during the event to keep the Lights card.' }
   },
   {
     id: 'christmas', name: 'Christmas', fixed: '12-25', before: 6, after: 3,
     about: 'Christmas, celebrated around the world',
     tmpl: { name: 'Christmas Cup', theme: 'fest-pine', mode: { mode: 'classic' }, goal: { type: 'wins', target: 5 },
-      banner: 'Christmas Cup is on. Win rounds this week to keep the Pine card.', notifyTitle: 'Christmas Cup', notifyBody: 'Win 5 rounds before the event ends to keep the Pine card.' }
+      banner: 'Christmas Cup is on. Win games this week to keep the Pine card.', notifyTitle: 'Christmas Cup', notifyBody: 'Win 5 games before the event ends to keep the Pine card.' }
   }
 ];
+
+// Hindi copy for the built-in plans, keyed by festival id. `festival` is the festival name used when
+// a Gemini plan (English only) has no matching template text.
+export const HI = {
+  'new-year': { festival: 'नया साल', name: 'नए साल की उलटी गिनती', banner: 'नए साल की उलटी गिनती शुरू है। साल की शुरुआत तेज़ ब्लिट्ज़ राउंड से करें।' },
+  pongal: { festival: 'पोंगल और मकर संक्रांति', name: 'फसल पतंग कप', banner: 'पोंगल और संक्रांति के लिए फसल पतंग कप शुरू है। कुछ त्योहारी राउंड खेलें।' },
+  'republic-day': { festival: 'गणतंत्र दिवस', name: 'गणतंत्र दिवस रैली', banner: 'गणतंत्र दिवस रैली शुरू है। पूरे हफ़्ते प्लस पैटर्न के राउंड।' },
+  holi: { festival: 'होली', name: 'होली रंग रश', banner: 'होली रंग रश शुरू है। रंगीन कार्ड के साथ तेज़ स्पीड राउंड।' },
+  'eid-al-fitr': { festival: 'ईद-उल-फ़ित्र', name: 'ईद चाँदनी खेल', banner: 'ईद चाँदनी खेल शुरू हैं। परिवार को बुलाकर दोस्ताना राउंड खेलें।' },
+  'eid-al-adha': { festival: 'ईद-उल-अज़हा', name: 'ईद फ़ैमिली कप', banner: 'ईद फ़ैमिली कप शुरू है। पूरे परिवार के साथ चार कोनों वाले राउंड।' },
+  'raksha-bandhan': { festival: 'रक्षा बंधन', name: 'राखी जोड़ी दिन', banner: 'राखी जोड़ी दिन शुरू हैं। अपने भाई या बहन के साथ एक राउंड खेलें।' },
+  'independence-day': { festival: 'स्वतंत्रता दिवस', name: 'आज़ादी कप', banner: 'स्वतंत्रता दिवस के लिए आज़ादी कप शुरू है। ब्लिट्ज़ राउंड, 3 लाइन पहले पूरी करने वाला जीतेगा।' },
+  onam: { festival: 'ओणम', name: 'ओणम पूकलम कप', banner: 'ओणम पूकलम कप शुरू है। फूलों की रंगोली की तरह फ्रेम भरें।' },
+  'ganesh-chaturthi': { festival: 'गणेश चतुर्थी', name: 'गणेश उत्सव खेल', banner: 'गणेश उत्सव खेल शुरू हैं। आपकी पूरी की हुई हर लाइन गिनी जाएगी।' },
+  navratri: { festival: 'नवरात्रि और दुर्गा पूजा', name: 'नौ रातों का कप', banner: 'नवरात्रि और दुर्गा पूजा के लिए नौ रातों का कप शुरू है। हर रात एक राउंड।' },
+  diwali: { festival: 'दिवाली', name: 'दिवाली दीप कप', banner: 'दिवाली दीप कप शुरू है। फ्रेम को रोशन करें और दीया कार्ड के साथ जीतें।' },
+  christmas: { festival: 'क्रिसमस', name: 'क्रिसमस कप', banner: 'क्रिसमस कप शुरू है। पाइन कार्ड पाने के लिए इस हफ़्ते गेम जीतें।' }
+};
+
+export function goalTextHi(goal) {
+  const n = goal.target;
+  // Wins and games played count in every game (Bingo and the others); lines and fast wins are Bingo's.
+  if (goal.type === 'wins') return `कोई भी ${n} गेम जीतें`;
+  if (goal.type === 'rounds') return `कोई भी ${n} गेम खेलें`;
+  if (goal.type === 'lines') return `${n} लाइन पूरी करें`;
+  return `${goal.maxCalls} या कम कॉल में ${n} राउंड जीतें`;
+}
+
+// Hindi name, banner and goal text for a stored plan. A plan still carrying the built-in English
+// text gets the matching Hindi text; a Gemini plan gets a generic line naming the festival.
+export function hindiCopy(p) {
+  const h = HI[p.festivalId];
+  if (!h) return null;
+  const t = FESTIVALS.find(f => f.id === p.festivalId)?.tmpl;
+  const isTmpl = t && p.name === t.name && p.copy?.banner === t.banner;
+  return {
+    name: isTmpl ? h.name : h.festival,
+    banner: isTmpl ? h.banner : `${h.festival} इवेंट शुरू है। इस दौरान खेलकर इनाम कार्ड पाएँ।`,
+    goalText: goalTextHi(p.goal)
+  };
+}
 
 // ---------------------------------------------------------------------------------------------
 // Dates. Day numbers count whole days since 1970-01-01; "today" is the date in IST.
@@ -264,8 +305,9 @@ function intIn(v, lo, hi) {
 
 export function goalTextFor(goal) {
   const n = goal.target;
-  if (goal.type === 'wins') return `Win ${n} round${n === 1 ? '' : 's'}`;
-  if (goal.type === 'rounds') return `Play ${n} rounds`;
+  // Wins and games played count in every game (Bingo and the others); lines and fast wins are Bingo's.
+  if (goal.type === 'wins') return `Win ${n} game${n === 1 ? '' : 's'}, any game`;
+  if (goal.type === 'rounds') return `Play ${n} games, any game`;
   if (goal.type === 'lines') return `Complete ${n} lines`;
   return `Win ${n} round${n === 1 ? '' : 's'} in ${goal.maxCalls} calls or fewer`;
 }
@@ -416,6 +458,7 @@ function buildPrompt(occ, today, previous) {
     `- themeId (and reward.themeId, the same value): one of ${THEME_IDS.map(id => `${id} = ${EVENT_THEMES[id]}`).join('; ')}. Pick the one that fits the festival.`,
     '- mode.mode: classic (first to 5 lines), blitz (first to 3 lines, short rounds), speed (10-second turns), pattern (first to fill a shape).',
     `- mode.pattern only for pattern mode: ${PATTERN_IDS.map(id => `${id} (${PATTERNS[id].label})`).join(', ')}; otherwise null.`,
+    '- Wins and rounds played count in every game of the app (Bingo, Ludo, Carrom and more), so call them games in the copy; lines and fastWin count Bingo rounds only.',
     `- goal.type: wins (target ${GOAL_RANGES.wins.join('-')}), rounds played (target ${GOAL_RANGES.rounds.join('-')}), lines completed (target ${GOAL_RANGES.lines.join('-')}, not with pattern mode), fastWin = wins in at most maxCalls calls (target ${GOAL_RANGES.fastWin.join('-')}, maxCalls ${MIN_FAST_CALLS.blitz}-${MAX_FAST_CALLS}). maxCalls is null unless fastWin.`,
     '- Pick a goal a casual player can reach in a few sessions over the event.',
     `- name at most 40 characters. copy.banner at most ${COPY_LIMITS.banner}, copy.goalText at most ${COPY_LIMITS.goalText} and it must state the target number, copy.notifyTitle at most ${COPY_LIMITS.notifyTitle}, copy.notifyBody at most ${COPY_LIMITS.notifyBody} characters.`,
@@ -557,7 +600,10 @@ export function publicView(p) {
     mode: { mode: p.mode.mode, pattern: p.mode.pattern || null, linesToWin: p.mode.linesToWin ?? null },
     goal: { type: p.goal.type, target: p.goal.target, maxCalls: p.goal.maxCalls || null },
     reward: { type: 'cardTheme', themeId: p.reward?.themeId || p.themeId },
-    copy: { banner: p.copy.banner, goalText: p.copy.goalText }
+    // Wins and games played count in every game now, so the goal line always says so (a plan
+    // written earlier may still say "rounds").
+    copy: { banner: p.copy.banner, goalText: p.goal.type === 'wins' || p.goal.type === 'rounds' ? goalTextFor(p.goal) : p.copy.goalText },
+    hi: hindiCopy(p)
   };
 }
 
@@ -609,11 +655,18 @@ async function maybePush() {
   s.plans[p.key].pushedAt = nowMs(); // marked before sending: a crash never sends twice
   save(s);
   try {
-    const r = await sendBroadcastPushNotification({ title: p.copy.notifyTitle, message: p.copy.notifyBody, url: '/lobby' });
+    const r = await sendBroadcastPushNotification({ title: p.copy.notifyTitle, message: p.copy.notifyBody, url: '/lobby', hi: eventPushHindi(p) });
     logEvent('info', 'seasonal-event', `Event start notice for ${p.name}: ${r?.deliveredCount || 0} delivered`, { key: p.key });
   } catch (err) {
     logEvent('warn', 'seasonal-event', `Event start notice for ${p.name} failed: ${err?.message}`, { key: p.key });
   }
+}
+
+// Hindi text for the event start push (Hindi subscribers get it; see sendBroadcastPushNotification).
+export function eventPushHindi(p) {
+  const h = hindiCopy(p);
+  if (!h || !p?.goal) return null;
+  return { title: h.name, message: `इवेंट के दौरान ${goalTextHi(p.goal)} और इनाम कार्ड हमेशा के लिए पाएँ।` };
 }
 
 let tickRunning = false;

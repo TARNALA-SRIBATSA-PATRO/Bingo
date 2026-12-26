@@ -178,7 +178,7 @@
   padding: 8px 14px;
   border-radius: var(--radius-sm);
   background: var(--brass-soft);
-  border: 1px solid rgba(240, 182, 58, 0.4);
+  border: 1px solid color-mix(in srgb, var(--brass) 40%, transparent);
   color: var(--brass);
   font-weight: 600;
   font-size: 0.9rem;
@@ -202,3 +202,52 @@
   .htp-page { padding-top: calc(76px + var(--safe-top)); }
   .htp-step-body { grid-template-columns: 1fr; }
 }
+
+/* Platform guide additions */
+.htp-brand { margin-bottom: 14px; }
+.htp-games { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.htp-game {
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--surface-2);
+  border: 1px solid var(--line-strong);
+  border-left: 3px solid var(--chip);
+}
+.htp-pick { display: flex; flex-direction: column; gap: 4px; width: 100%; max-width: 240px; }
+.htp-pick select { width: 100%; min-height: 44px; }
+.htp-icon {
+  width: 44px; height: 44px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  border: 1px solid var(--line-strong);
+  color: var(--ink);
+}
+.htp-bubble {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 12px;
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  border: 1px solid var(--line-strong);
+  font-size: 0.85rem;
+  color: var(--ink-2);
+}
+.htp-visual .btn-sm { min-height: 44px; }
+.htp-bingo { margin-top: 40px; padding-top: 24px; border-top: 1px solid var(--line); }
+.htp-section-title { font-size: 1.4rem; margin-bottom: 4px; }
+.htp-section-lead { color: var(--ink-2); margin-bottom: 14px; }
+.htp-details > summary {
+  min-height: 44px;
+  display: flex; align-items: center;
+  padding: 0 14px;
+  margin-bottom: 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  font-weight: 600;
+  cursor: pointer;
+}
+.htp-bingo .htp-footer { margin-top: 16px; }

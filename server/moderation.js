@@ -12,6 +12,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { requireAdminAuth } from './adminAuth.js';
 import { logEvent } from './adminEvents.js';
+import { bumpCounter } from './adminCounters.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const WORDS_FILE = path.join(__dirname, 'data', 'blocked-words.json');
@@ -109,6 +110,7 @@ export function maskAbuse(text) {
     pos = t.end;
   }
   out += input.slice(pos);
+  bumpCounter('abuse-masked'); // admin Moderation: filter hits (chat, names, game text)
   return { text: out, flagged: true };
 }
 

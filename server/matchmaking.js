@@ -19,6 +19,7 @@
 // Export used by index.js: dequeue(socketId) when a socket takes a seat any other way.
 
 import { normalizeName } from './names.js';
+import { notifyBingoMatch } from './friends.js';
 
 const MAX_PLAYERS = 4;
 const MATCH_WAIT_MS = Number(process.env.BINGO_MATCH_WAIT_MS) > 0 ? Number(process.env.BINGO_MATCH_WAIT_MS) : 8000;
@@ -83,6 +84,7 @@ function seatGroup(group) {
       name: reply.name,
       players: names
     });
+    notifyBingoMatch(socket, reply.roomId, reply.playerId); // friends.js: push when the app is in the background
   }
   logRef('info', 'quick-match', `Quick match seated ${seats.length} players in ${seats[0]?.reply?.roomId || '?'}`, {
     roomId: seats[0]?.reply?.roomId, players: seats.length

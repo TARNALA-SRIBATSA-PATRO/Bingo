@@ -1,0 +1,1 @@
+{"pace":{"easy":4545,"medium":3466,"hard":2353},"slip":{"easy":1,"medium":0.45,"hard":0},"weights":[6.886,1.813,0.537,3.085,1.02,-1.17],"trained":{"deals":900,"clearRate":0.995},"fit":{"samples":40,"options":{"layout":"temple"},"targetSeconds":{"easy":330,"medium":250,"hard":170},"steps":{"easy":72.6,"medium":72.1,"hard":72.3}}}

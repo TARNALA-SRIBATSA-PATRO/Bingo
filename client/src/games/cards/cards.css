@@ -1,0 +1,120 @@
+/* Shared card artwork (CardFace.jsx). Tokens from App.css only. A card is 5:7 and sized by
+   --card-w, so a board can scale every card with one variable. */
+.cf-card {
+  --card-w: 56px;
+  --cf-paper: var(--ink);
+  --cf-black: var(--edge);
+  --cf-red: color-mix(in srgb, var(--bad) 78%, var(--edge));
+  --cf-sh: 0 0 0 0.5px rgba(0, 0, 0, 0.38), 0.5px 1px 1px rgba(0, 0, 0, 0.4), 1px 3px 6px rgba(0, 0, 0, 0.3);
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: var(--card-w);
+  aspect-ratio: 5 / 7;
+  line-height: 0;
+  border-radius: calc(var(--card-w) * 0.09);
+  user-select: none;
+  -webkit-user-select: none;
+}
+.cf-card.rl-card { border-radius: calc(var(--card-w) * 0.09); box-shadow: var(--cf-sh); }
+/* Paper tooth and light over the print: kept gentle so the pips stay crisp. */
+.cf-card.rl-overlay::after { opacity: 0.5; }
+/* Printed inner border, like the keyline on a real deck. */
+.cf-print { fill: none; stroke: currentColor; stroke-opacity: 0.16; stroke-width: 0.8; }
+.cf-svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.cf-base { fill: var(--cf-paper); stroke: color-mix(in srgb, var(--cf-paper) 62%, var(--edge)); stroke-width: 1.4; }
+.cf-card.is-black { color: var(--cf-black); }
+.cf-card.is-red { color: var(--cf-red); }
+.cf-center path, .cf-corner path { fill: currentColor; }
+.cf-idx {
+  font-family: var(--font);
+  font-weight: 700;
+  font-size: 27px;
+  fill: currentColor; stroke: currentColor; stroke-width: 0.9; paint-order: stroke;
+  text-anchor: middle;
+  transform: translateX(5.5px);
+}
+.cf-idx.is-ten { font-size: 23px; letter-spacing: -2px; }
+.cf-big { display: none; }
+.cf-big path { fill: currentColor; }
+.cf-frame { fill: color-mix(in srgb, var(--cf-paper) 90%, currentColor); stroke: currentColor; stroke-opacity: 0.6; stroke-width: 1.6; }
+.cf-split { stroke: currentColor; stroke-opacity: 0.35; stroke-width: 1; fill: none; }
+.cf-court-pip path { fill: currentColor; }
+.cf-court .cf-robe { fill: color-mix(in srgb, currentColor 76%, var(--ink)); }
+.cf-court .cf-fold { fill: none; stroke: var(--ink); stroke-opacity: 0.45; stroke-width: 1.1; stroke-linecap: round; }
+.cf-court .cf-trim { fill: var(--brass); stroke: var(--edge); stroke-width: 0.5; stroke-linejoin: round; }
+.cf-court .cf-skin { fill: color-mix(in srgb, var(--brass) 30%, var(--cf-paper)); stroke: var(--edge); stroke-width: 0.6; }
+.cf-court .cf-hair { fill: color-mix(in srgb, var(--edge) 72%, currentColor); }
+.cf-court .cf-crown { fill: var(--brass); stroke: var(--edge); stroke-width: 0.8; stroke-linejoin: round; }
+.cf-court .cf-gem { fill: var(--bad); stroke: var(--edge); stroke-width: 0.5; }
+.cf-court .cf-feather { fill: var(--info); stroke: var(--edge); stroke-width: 0.6; stroke-linejoin: round; }
+.cf-court .cf-flower circle { fill: var(--cf-paper); stroke: var(--edge); stroke-width: 0.5; }
+.cf-court .cf-eye { fill: var(--edge); }
+.cf-court .cf-robe { stroke: var(--edge); stroke-width: 0.6; stroke-linejoin: round; }
+.cf-card.is-joker { color: var(--bad); }
+.cf-joker path, .cf-joker circle { stroke: var(--edge); stroke-width: 1.2; stroke-linejoin: round; }
+.cf-joker > path { fill: var(--brass); }
+.cf-joker .cf-jhorn { fill: var(--bad); }
+.cf-joker .cf-jhorn.b { fill: var(--info); }
+.cf-joker .cf-jbell { fill: var(--brass); }
+.cf-joker .cf-jface { fill: color-mix(in srgb, var(--brass) 30%, var(--cf-paper)); }
+.cf-joker .cf-jband { fill: var(--brass); }
+.cf-joker .cf-jeye { fill: var(--edge); stroke: none; }
+.cf-joker .cf-jsmile { fill: none; stroke: var(--edge); stroke-width: 1.6; stroke-linecap: round; }
+.cf-joker .cf-jcollar { fill: var(--cf-paper); }
+.cf-joker .cf-jnose { fill: var(--bad); stroke: none; }
+.cf-joker .cf-jfold { fill: none; stroke: var(--edge); stroke-width: 1; }
+.cf-jidx text { font-family: var(--font); font-weight: 700; font-size: 8.5px; letter-spacing: 0.5px; fill: var(--bad); stroke: none; }
+.cf-joker .cf-frame { stroke: var(--brass-deep); stroke-width: 1.6; }
+
+/* Wild marker: a brass disc with a star in the free top-right corner. */
+.cf-wild-disc { fill: var(--brass); stroke: var(--edge); stroke-width: 1.6; }
+.cf-wild-star { fill: var(--brass-ink); }
+.cf-card.rl-card.is-wild { box-shadow: 0 0 0 1.5px var(--brass-deep), var(--cf-sh); }
+
+/* Trump marker: a brass keyline just inside the edge. */
+.cf-card.is-trump .cf-base { stroke: var(--brass-deep); stroke-width: 3; }
+
+/* Back */
+/* A real back has a white margin round the printed field. */
+.cf-card.is-back .cf-base { fill: var(--cf-paper); stroke: color-mix(in srgb, var(--cf-paper) 62%, var(--edge)); }
+.cf-back-field { fill: color-mix(in srgb, var(--bg-raised) 70%, var(--edge)); }
+.cf-back-edge { fill: none; stroke: var(--brass); stroke-opacity: 0.85; stroke-width: 2.4; }
+.cf-back-inner { fill: var(--surface-2); stroke: var(--brass); stroke-opacity: 0.4; stroke-width: 1.2; }
+.cf-back-lattice path { stroke: var(--brass); stroke-opacity: 0.2; stroke-width: 1.6; fill: none; }
+.cf-back-corners path { stroke: var(--brass); stroke-opacity: 0.8; stroke-width: 2; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.cf-back-disc { fill: var(--surface-3); }
+.cf-back-ring { fill: none; stroke: var(--brass); stroke-width: 2; }
+.cf-back-rosette ellipse { fill: var(--brass); fill-opacity: 0.88; stroke: var(--brass-deep); stroke-width: 1; }
+.cf-back-dot { fill: var(--surface-3); stroke: var(--brass-deep); stroke-width: 1.4; }
+
+.cf-card.is-dim { filter: saturate(0.4) brightness(0.62); }
+
+/* Standalone suit icon (bids, chosen suit, labels). */
+.cf-suit-icon { width: 1em; height: 1em; display: inline-block; vertical-align: -0.12em; }
+.cf-suit-icon.cf-s-H, .cf-suit-icon.cf-s-D { color: var(--bad); }
+.cf-suit-icon.cf-s-S, .cf-suit-icon.cf-s-C { color: var(--ink); }
+
+html.lite .cf-card.rl-card { box-shadow: 0 1px 0 rgba(0, 0, 0, 0.45); }
+
+.cf-fly { display: inline-block; line-height: 0; }
+.cf-flipin { width: var(--card-w, 56px); aspect-ratio: 5 / 7; flex: none; display: inline-block; vertical-align: top; }
+.cf-flipin .cf-card { --card-w: inherit; width: 100%; }
+
+/* Cards that can be dragged to the table. */
+[data-card] { touch-action: none; }
+[data-card].is-drag { cursor: grabbing; filter: drop-shadow(0 10px 10px rgba(0, 0, 0, 0.45)); }
+
+/* "Lead" tag on the first card of a trick. */
+.cf-lead { position: absolute; left: 50%; bottom: -7px; transform: translateX(-50%); z-index: 2; padding: 0 6px; border-radius: 999px; font-size: 12px; font-weight: 700; line-height: 15px; white-space: nowrap; background: var(--brass); color: var(--brass-ink); pointer-events: none; }
+
+/* End sheet breakdown (RoundLog.jsx). */
+.cf-log { margin-top: 4px; }
+.cf-log summary { min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 6px; font-weight: 700; font-size: 13px; cursor: pointer; }
+.cf-log summary::before { content: '+'; }
+.cf-log[open] summary::before { content: '-'; }
+.cf-log table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 12px; font-variant-numeric: tabular-nums; }
+.cf-log th, .cf-log td { padding: 2px; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cf-log th:first-child { text-align: left; }
+.cf-log tbody tr { border-top: 1px solid color-mix(in srgb, currentColor 22%, transparent); }
+@media (max-height: 500px) { .cf-log summary { min-height: 32px; } }

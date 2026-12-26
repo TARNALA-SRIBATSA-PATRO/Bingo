@@ -1,0 +1,154 @@
+/* Tic Tac Toe board. A wooden slab with carved grooves and moulded plastic X and O pieces. Light from the top left. */
+.ttt {
+  --ttt-size: min(100%, 60dvh, 520px);
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  min-height: 0;
+  font-family: var(--font);
+  color: var(--ink);
+}
+
+.ttt-status {
+  width: var(--ttt-size);
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ttt-round {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  white-space: nowrap;
+  flex: none;
+}
+
+.ttt-turn {
+  flex: 0 1 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+  margin-left: auto;
+  padding: 6px 12px 6px 8px;
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.5);
+}
+.ttt-turn.is-good { --rl-base: var(--brass); --rl-tex: var(--rl-tex-brush); color: var(--brass-ink); text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35); }
+.ttt-turn-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.ttt-chip { display: inline-flex; width: 20px; height: 20px; flex: none; }
+.ttt-chip .ttt-mark { width: 100%; height: 100%; animation: none; }
+.ttt-chip .ttt-sh, .ttt-chip .ttt-hi { display: none; }
+.ttt-chip-x { color: var(--ttt-x); }
+.ttt-chip-o { color: var(--ttt-o); }
+
+.ttt-board {
+  position: relative;
+  width: var(--ttt-size);
+  aspect-ratio: 1;
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  padding: 2.5%;
+  border-radius: var(--radius-lg);
+}
+
+.ttt-grid, .ttt-winline {
+  position: absolute;
+  inset: 2.5%;
+  width: 95%;
+  height: 95%;
+  pointer-events: none;
+  overflow: visible;
+}
+.ttt-grid path { fill: none; stroke-linecap: round; }
+.ttt-groove { stroke: rgba(0, 0, 0, 0.62); stroke-width: 4.5; }
+.ttt-groove-lo { stroke: color-mix(in srgb, color-mix(in srgb, var(--brass) 32%, var(--ink)) 26%, transparent); stroke-width: 1.6; }
+
+.ttt-cell {
+  position: relative;
+  min-width: 44px;
+  min-height: 44px;
+  margin: 6%;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: default;
+  -webkit-tap-highlight-color: transparent;
+  transition: background var(--t-fast) var(--ease), opacity var(--t) var(--ease);
+}
+.ttt-cell:disabled { opacity: 1; }
+.ttt-board.is-live .ttt-cell.is-empty { cursor: pointer; }
+.ttt-board.is-live .ttt-cell.is-empty:active { background: radial-gradient(closest-side, color-mix(in srgb, color-mix(in srgb, var(--brass) 32%, var(--ink)) 30%, transparent), transparent 78%); }
+.ttt-cell:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+.ttt-cell.is-last { background: radial-gradient(closest-side, color-mix(in srgb, var(--ttt-last, var(--ink)) 26%, transparent), transparent 80%); }
+.ttt-cell.is-last.has-x { --ttt-last: var(--ttt-x); }
+.ttt-cell.is-last.has-o { --ttt-last: var(--ttt-o); }
+.ttt-board.has-win .ttt-cell:not(.in-line) { opacity: 0.35; }
+
+/* Moulded plastic pieces: a drop shadow, the thickness below, the lit top and a highlight. */
+.ttt-mark { width: 82%; height: 82%; overflow: visible; }
+.ttt-mark path, .ttt-mark circle { fill: none; stroke-linecap: round; }
+.ttt-mark .ttt-sh { stroke: rgba(0, 0, 0, 0.38); stroke-width: 17; }
+.ttt-mark .ttt-th { stroke: color-mix(in srgb, currentColor 52%, #000); stroke-width: 17; }
+.ttt-mark .ttt-main { stroke: currentColor; stroke-width: 17; }
+.ttt-mark .ttt-hi { stroke: rgba(255, 255, 255, 0.5); stroke-width: 4.5; }
+.ttt-o .ttt-main, .ttt-o .ttt-th, .ttt-o .ttt-sh { stroke-width: 16; }
+.ttt-cell .ttt-mark { animation: ttt-set 440ms var(--ease) both; }
+.ttt-cell.has-x { color: var(--ttt-x); }
+.ttt-cell.has-o { color: var(--ttt-o); }
+.ttt-cell.in-line .ttt-mark { animation: ttt-set 440ms var(--ease) both, ttt-win 520ms var(--ease) 380ms 2; }
+
+.ttt-ghost { display: none; width: 100%; height: 100%; place-items: center; color: var(--ttt-me); opacity: 0.3; filter: drop-shadow(1px 4px 3px rgba(0, 0, 0, 0.4)); transform: translateY(-3px); }
+.ttt-ghost .ttt-mark { animation: none; }
+.ttt-ghost .ttt-sh, .ttt-ghost .ttt-hi { display: none; }
+@media (hover: hover) and (pointer: fine) {
+  .ttt-board.is-live .ttt-cell.is-empty:hover { background: radial-gradient(closest-side, color-mix(in srgb, color-mix(in srgb, var(--brass) 32%, var(--ink)) 26%, transparent), transparent 78%); }
+  .ttt-board.is-live .ttt-cell.is-empty:hover .ttt-ghost { display: grid; }
+}
+
+/* The winning line is a brass rod laid across the three pieces. */
+.ttt-winline line { stroke-linecap: round; fill: none; stroke-dasharray: 1; stroke-dashoffset: 1; animation: ttt-line 360ms var(--ease) 140ms forwards; }
+.ttt-wl-sh { stroke: rgba(0, 0, 0, 0.4); stroke-width: 9; }
+.ttt-wl-th { stroke: var(--brass-deep); stroke-width: 9; }
+.ttt-wl { stroke: var(--brass); stroke-width: 8; }
+.ttt-wl-hi { stroke: rgba(255, 255, 255, 0.6); stroke-width: 2.2; }
+
+@keyframes ttt-line { to { stroke-dashoffset: 0; } }
+@keyframes ttt-set {
+  0% { transform: translateY(-26px) rotate(-9deg) scale(1.22); opacity: 0; }
+  40% { opacity: 1; }
+  62% { transform: translateY(0) rotate(2deg) scale(1.06, 0.92); }
+  80% { transform: translateY(-2px) rotate(-1deg) scale(0.99, 1.02); }
+  100% { transform: none; opacity: 1; }
+}
+@keyframes ttt-win { 50% { transform: scale(1.14); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .ttt-cell .ttt-mark, .ttt-cell.in-line .ttt-mark, .ttt-winline line { animation: none; stroke-dashoffset: 0; }
+}
+html.lite .ttt-cell .ttt-mark, html.lite .ttt-cell.in-line .ttt-mark, html.lite .ttt-winline line { animation: none; stroke-dashoffset: 0; }
+html.lite .ttt-ghost { filter: none; transform: none; }
+html.lite .ttt-turn { text-shadow: none; }
+
+@media (min-width: 700px) {
+  .ttt-turn { font-size: 15px; }
+  .ttt-round { font-size: 13px; }
+}

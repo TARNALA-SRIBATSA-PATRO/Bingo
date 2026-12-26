@@ -1,0 +1,140 @@
+/* Social pieces: friend room actions, head-to-head, appear offline, the watch screen, removing a
+   player from the waiting room. Theme tokens only. */
+.friends-actions .social-btn,
+.social-btn { min-height: 44px; padding: 0 14px; }
+
+.friends-who-btn {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 1px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+}
+.friends-who-btn:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+.friends-who-btn small { font-size: 0.78rem; color: var(--ink-3); }
+.friends-who-btn .is-where { color: var(--ok); }
+
+.social-h2h-row { list-style: none; border-bottom: 1px solid var(--line); }
+.social-h2h {
+  margin: 0 0 8px 19px;
+  padding: 10px 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+.social-h2h-title { margin: 0 0 4px; font-weight: 600; color: var(--ink); font-size: 0.9rem; }
+.social-h2h-total { margin: 0 0 6px; color: var(--ink-2); font-size: 0.85rem; }
+.social-muted { margin: 0; color: var(--ink-3); font-size: 0.85rem; }
+.social-h2h-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.social-h2h-list li { display: flex; justify-content: space-between; gap: 10px; font-size: 0.88rem; color: var(--ink); }
+.social-h2h-game { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.social-h2h-score { font-variant-numeric: tabular-nums; flex-shrink: 0; color: var(--ink-3); }
+.social-h2h-score .is-win { color: var(--ok); font-weight: 600; }
+.social-h2h-score .is-loss { color: var(--bad); font-weight: 600; }
+
+.social-switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  min-height: 48px;
+  padding: 4px 2px;
+  color: var(--ink);
+  cursor: pointer;
+}
+.social-switch-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; font-size: 0.92rem; font-weight: 500; }
+.social-switch-text small { font-size: 0.78rem; font-weight: 400; color: var(--ink-3); line-height: 1.35; }
+.social-switch input[type="checkbox"] {
+  appearance: none;
+  flex-shrink: 0;
+  width: 44px;
+  height: 26px;
+  margin: 0;
+  border-radius: 999px;
+  background: var(--line-strong);
+  position: relative;
+  cursor: pointer;
+  transition: background-color var(--t-fast) var(--ease);
+}
+.social-switch input[type="checkbox"]::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--ink);
+  transition: transform var(--t-fast) var(--ease);
+}
+.social-switch input[type="checkbox"]:checked { background: var(--brass); }
+.social-switch input[type="checkbox"]:checked::after { transform: translateX(18px); background: var(--brass-ink); }
+.social-switch input[type="checkbox"]:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+
+/* Waiting room: the host's Remove button on a seat. */
+.room-kick-btn {
+  min-height: 44px;
+  min-width: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  padding: 0;
+  margin-left: auto;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+.room-kick-btn:hover { color: var(--bad); border-color: var(--bad); }
+.room-kick-btn:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+.room-watchers {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.78rem;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+
+/* Watching a friend's room. */
+.watch-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0 12px 8px;
+  padding: 8px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--ink-2);
+  font-size: 0.85rem;
+}
+.watch-banner strong { color: var(--ink); font-weight: 600; }
+.watch-banner-text { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.watch-eye { display: inline-flex; align-items: center; gap: 6px; color: var(--brass); font-weight: 600; }
+.watch-board { pointer-events: none; }
+.watch-result {
+  margin: 8px 12px;
+  padding: 10px 12px;
+  text-align: center;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--ink);
+  font-weight: 600;
+}

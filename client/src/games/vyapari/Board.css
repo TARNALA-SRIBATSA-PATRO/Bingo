@@ -1,0 +1,309 @@
+/* Vyapari board. App tokens only (client/src/App.css :root); pure white/black only for light and shadow. */
+.vy {
+  --vy-ink-dark: color-mix(in srgb, var(--bg) 82%, #000);
+  --vy-ne: color-mix(in srgb, var(--ok) 55%, var(--info));
+  --vy-east: color-mix(in srgb, var(--bad) 55%, var(--brass));
+  --vy-central: color-mix(in srgb, var(--brass) 82%, var(--ok));
+  --vy-south: var(--ok);
+  --vy-west: color-mix(in srgb, var(--info) 58%, var(--bad));
+  --vy-north: var(--bad);
+  --vy-transport: color-mix(in srgb, var(--ink-3) 70%, var(--edge));
+  --vy-util: color-mix(in srgb, var(--info) 45%, var(--ink-3));
+  position: relative;
+  height: 100%;
+  width: 100%;
+  min-height: 0;
+  min-width: 0;
+  box-sizing: border-box;
+  container-type: size;
+  font-family: var(--font);
+  color: var(--ink);
+  overflow: hidden;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.vy-grid {
+  position: relative;
+  height: 100%;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 6px 8px 8px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-areas: 'players' 'stage' 'panel';
+  gap: 6px;
+}
+.vy-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+.vy-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+/* Wide screens: the board on the left, everything else on the right */
+.vy-sidecol { display: contents; }
+@container (min-aspect-ratio: 23/20) {
+  .vy-grid {
+    grid-template-columns: minmax(0, min(100cqh - 14px, 62cqw)) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-areas: 'stage side';
+  }
+  .vy-sidecol {
+    grid-area: side;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+  .vy-players { grid-template-columns: repeat(auto-fill, minmax(min(112px, 100%), 1fr)); }
+  /* Actions first so they are always in view; the player list may scroll below them. */
+  .vy-panel { order: -1; }
+  .vy-dice { padding: 4px; gap: 8px; }
+}
+
+/* Players */
+.vy-players {
+  grid-area: players;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(124px, 100%), 1fr));
+  gap: 4px;
+  min-width: 0;
+}
+.vy-chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  min-height: 38px;
+  padding: 3px 6px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  box-shadow: inset 3px 0 0 var(--vy-pc);
+}
+.vy-chip.is-turn { border-color: var(--brass); background: color-mix(in srgb, var(--brass) 16%, var(--surface-2)); }
+.vy-chip.is-out { opacity: 0.55; }
+.vy-chip.is-winner { border-color: var(--brass); box-shadow: inset 3px 0 0 var(--vy-pc), 0 0 0 2px var(--brass-soft); }
+.vy-chip-text { display: flex; flex-direction: column; min-width: 0; flex: 1; line-height: 1.15; }
+.vy-chip-name, .vy-chip-coins { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vy-chip-name { font-size: 13px; font-weight: 700; }
+.vy-chip-coins { font-size: 12px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.vy-tok-svg { flex: 0 0 auto; overflow: visible; }
+.vy-secs { font-size: 12px; font-weight: 700; color: var(--ink-2); font-variant-numeric: tabular-nums; flex: 0 0 auto; }
+.vy-secs.low { color: var(--bad); }
+
+/* Board viewport */
+.vy-stage {
+  grid-area: stage;
+  min-height: 0;
+  min-width: 0;
+  container-type: size;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.vy-view {
+  position: relative;
+  width: min(100cqw, 100cqh);
+  height: min(100cqw, 100cqh);
+  box-sizing: border-box;
+  border: 5px solid var(--rl-c-wood-dark);
+  border-radius: 10px;
+  overflow: hidden;
+  touch-action: none;
+  cursor: grab;
+  box-shadow: 0.5px 2px 2px rgba(0, 0, 0, 0.5), 3px 12px 22px rgba(0, 0, 0, 0.45);
+  outline: none;
+}
+.vy-view:focus-visible { box-shadow: 0 0 0 3px var(--brass); }
+.vy-pan { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+.vy-pan.anim { transition: transform 420ms var(--rl-heavy, ease-out); }
+.vy-board { display: block; overflow: visible; }
+
+.vy-cell { fill: none; stroke: color-mix(in srgb, var(--edge) 60%, transparent); stroke-width: 1.4; }
+.vy-band { stroke: color-mix(in srgb, #000 35%, transparent); stroke-width: 1; }
+.vy-centre { fill: color-mix(in srgb, var(--ok) 14%, var(--rl-c-paper)); }
+.vy-outer { stroke: color-mix(in srgb, var(--edge) 80%, #000); stroke-width: 3; }
+.vy-inner-line { stroke: color-mix(in srgb, var(--edge) 70%, transparent); stroke-width: 2.4; }
+.vy-engr-cut { fill: none; stroke: color-mix(in srgb, var(--vy-ink-dark) 80%, var(--brass-deep)); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.vy-engr-lip { fill: none; stroke: rgba(255, 255, 255, 0.55); stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+.vy-engr.on-dark .vy-engr-cut { stroke: color-mix(in srgb, var(--rl-c-paper) 85%, transparent); }
+.vy-engr.on-dark .vy-engr-lip { stroke: rgba(0, 0, 0, 0.45); }
+.vy-sq-name { font-size: 16px; font-weight: 700; fill: var(--vy-ink-dark); letter-spacing: 0.01em; }
+.vy-sq-name.corner { font-size: 17px; }
+.vy-sq-price { font-size: 16px; font-weight: 600; fill: color-mix(in srgb, var(--vy-ink-dark) 75%, var(--brass-deep)); font-variant-numeric: tabular-nums; }
+.vy-own { stroke: rgba(0, 0, 0, 0.5); stroke-width: 1.2; }
+.vy-hatch-line { stroke: color-mix(in srgb, var(--vy-ink-dark) 55%, transparent); stroke-width: 2.4; }
+.vy-mort { opacity: 0.6; }
+.vy-title { font-size: 64px; font-weight: 800; letter-spacing: 0.18em; fill: color-mix(in srgb, var(--ok) 30%, var(--vy-ink-dark)); opacity: 0.55; }
+.vy-title-hi { font-size: 38px; font-weight: 700; fill: color-mix(in srgb, var(--ok) 30%, var(--vy-ink-dark)); opacity: 0.5; }
+.vy-deck-shadow { fill: rgba(0, 0, 0, 0.28); }
+.vy-deck-edge { fill: var(--rl-c-paper); stroke: color-mix(in srgb, var(--edge) 60%, transparent); stroke-width: 1; }
+.vy-deck-top.bazaar { fill: color-mix(in srgb, var(--bad) 55%, var(--brass-deep)); }
+.vy-deck-top.yatra { fill: color-mix(in srgb, var(--info) 60%, var(--edge)); }
+.vy-deck-rule { stroke: color-mix(in srgb, var(--brass) 70%, #fff); stroke-width: 2; opacity: 0.7; }
+.vy-deck-label { font-size: 18px; font-weight: 700; fill: var(--rl-c-paper); }
+.vy-deck-left { font-size: 14px; fill: color-mix(in srgb, var(--rl-c-paper) 80%, transparent); }
+.vy-bld-shadow { fill: rgba(0, 0, 0, 0.35); }
+.vy-shop-body { fill: var(--rl-c-wood-light); stroke: color-mix(in srgb, var(--rl-c-wood-dark) 80%, #000); stroke-width: 1; }
+.vy-shop-roof { fill: none; stroke: color-mix(in srgb, var(--bad) 60%, var(--rl-c-wood-dark)); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.vy-mall-body { fill: var(--rl-c-wood-dark); stroke: color-mix(in srgb, #000 50%, var(--rl-c-wood-dark)); stroke-width: 1.2; }
+.vy-mall-sign { fill: var(--brass); }
+.vy-tok-ring { fill: none; stroke: var(--brass); stroke-width: 2.4; stroke-dasharray: 5 4; opacity: 0.9; }
+.vy-tok-eye { fill: color-mix(in srgb, #000 60%, transparent); stroke: none; }
+
+/* Zoom toggle */
+.vy-btn.vy-zoom { flex: 0 0 44px; width: 44px; padding: 0; display: grid; place-items: center; }
+
+/* Event card */
+.vy-cardwrap {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  z-index: 4;
+  perspective: 900px;
+}
+.vy-card3d { width: min(70%, 240px); aspect-ratio: 5 / 6; }
+.vy-cardback, .vy-cardface {
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 14px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+  border: 1px solid color-mix(in srgb, var(--edge) 60%, transparent);
+}
+.vy-cardback { color: var(--rl-c-paper); font-weight: 800; font-size: 16px; }
+.vy-cardface { color: var(--vy-ink-dark); text-align: center; }
+.vy-cardface p { margin: 0; color: inherit; font-size: 15px; line-height: 1.35; font-weight: 600; overflow-wrap: anywhere; }
+.vy-card-deck { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; }
+.vy-card-by { font-size: 12px; opacity: 0.8; }
+
+/* Panel */
+.vy-panel { grid-area: panel; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.vy-statusbar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-width: 0; }
+.vy-dice { display: flex; gap: 10px; padding: 6px 8px; flex: 0 0 auto; }
+.vy-status { flex: 1 1 140px; min-width: 0; }
+.vy-status-main { font-size: 14px; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
+.vy-status-sub { font-size: 12px; color: var(--ink-2); display: flex; gap: 8px; min-width: 0; }
+.vy-event { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.vy-clock { flex: 0 0 auto; font-variant-numeric: tabular-nums; }
+.vy-row { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
+.vy-btn {
+  flex: 1 1 auto;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 6px 12px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.2;
+  border-radius: var(--radius-sm);
+  overflow-wrap: anywhere;
+}
+.vy-btn:disabled { opacity: 0.5; }
+.vy-primary { flex-grow: 2; }
+.vy-ghost { flex-grow: 0.6; }
+.vy-danger { color: var(--bad); }
+.vy-wide { width: 100%; }
+.vy-muted { color: var(--ink-2); }
+.vy-band-dot { display: inline-block; width: 12px; height: 12px; border-radius: 3px; flex: 0 0 auto; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.35); }
+
+.vy-auction { padding: 8px 10px; border-radius: var(--radius-sm); color: var(--vy-ink-dark); display: flex; flex-direction: column; gap: 6px; }
+.vy-auc-head { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.vy-auc-name { font-weight: 800; font-size: 15px; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vy-auction .vy-secs { color: var(--vy-ink-dark); }
+.vy-auction .vy-secs.low { color: color-mix(in srgb, var(--bad) 70%, #000); }
+.vy-auc-line { font-size: 13px; font-weight: 600; }
+.vy-auction .vy-muted { color: color-mix(in srgb, var(--vy-ink-dark) 75%, transparent); }
+
+/* Sheets */
+.vy-sheet-wrap { position: absolute; inset: 0; z-index: 10; display: flex; align-items: flex-end; justify-content: center; }
+.vy-scrim { position: absolute; inset: 0; background: var(--scrim); }
+.vy-sheet {
+  position: relative;
+  width: min(100%, 560px);
+  max-height: 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 14px 14px 0 0;
+  box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.5);
+}
+.vy-sheet-body { overflow-y: auto; overflow-x: hidden; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
+.vy-close { flex: 0 0 auto; }
+.vy-deed-wrap { display: flex; flex-direction: column; gap: 8px; }
+.vy-deed { border-radius: 10px; color: var(--vy-ink-dark); overflow: hidden; }
+.vy-deed-head { display: flex; align-items: center; gap: 8px; padding: 8px 10px; color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6); min-width: 0; }
+.vy-deed-name { font-weight: 800; font-size: 16px; flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.vy-deed-region { font-size: 12px; font-weight: 700; flex: 0 0 auto; }
+.vy-deed-body { padding: 8px 12px; font-size: 14px; }
+.vy-deed-body p { margin: 4px 0; color: inherit; }
+.vy-rent { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.vy-rent td { padding: 3px 0; border-bottom: 1px dashed color-mix(in srgb, var(--vy-ink-dark) 25%, transparent); }
+.vy-rent td:last-child { text-align: right; font-weight: 700; }
+.vy-deed-foot { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 6px; font-size: 13px; font-weight: 600; }
+.vy-deed-owner { padding: 6px 12px 10px; font-size: 13px; font-weight: 700; }
+.vy-empty { margin: 8px 0; color: var(--ink-2); }
+.vy-mine { display: flex; flex-direction: column; gap: 8px; }
+.vy-mine-head { font-weight: 700; font-size: 14px; }
+.vy-mine-item { display: flex; flex-direction: column; gap: 6px; padding: 6px; border-radius: var(--radius-sm); background: var(--surface-2); }
+.vy-mine-open { display: flex; align-items: center; gap: 8px; min-height: 44px; width: 100%; padding: 0 6px; background: none; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.vy-mine-name { flex: 1; min-width: 0; font-weight: 700; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vy-mine-tag { flex: 0 0 auto; font-size: 12px; color: var(--ink-2); }
+
+.vy-trade { display: flex; flex-direction: column; gap: 8px; }
+.vy-trade-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 8px; }
+.vy-side { display: flex; flex-direction: column; gap: 6px; padding: 8px; border-radius: var(--radius-sm); background: var(--surface-2); min-width: 0; }
+.vy-side-title { font-weight: 800; font-size: 14px; }
+.vy-side-list { display: flex; flex-direction: column; gap: 4px; }
+.vy-pick, .vy-partner {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  min-width: 0;
+  cursor: pointer;
+}
+.vy-pick.on, .vy-partner.on { border-color: var(--brass); background: color-mix(in srgb, var(--brass) 20%, var(--surface)); }
+.vy-pick-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vy-pick-m { font-size: 12px; color: var(--ink-2); }
+.vy-partner { flex: 1 1 auto; max-width: 100%; box-shadow: inset 3px 0 0 var(--vy-pc); }
+.vy-partner span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.vy-coins-step { display: flex; align-items: center; gap: 6px; }
+.vy-coins-step .vy-btn { flex: 0 0 auto; padding: 6px 8px; }
+.vy-coins-val { flex: 1; text-align: center; font-weight: 700; font-size: 13px; font-variant-numeric: tabular-nums; min-width: 0; }
+.vy-offer-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+.vy-offer-list li { display: flex; align-items: center; gap: 6px; min-width: 0; overflow-wrap: anywhere; }
+.vy-err { margin: 0; font-size: 13px; color: var(--bad); }
+
+@media (prefers-reduced-motion: reduce) {
+  .vy-pan.anim { transition: none; }
+}
+html.lite .vy-pan.anim { transition: none; }
+html.lite .vy-view { box-shadow: none; }
+
+/* One-column layout: the auction card floats over the foot of the board instead of pushing the
+   panel taller, so the board keeps its size. Wide screens keep it in the side column. */
+.vy-panel { position: relative; }
+.vy-auction { position: absolute; left: 0; right: 0; bottom: calc(100% + 6px); z-index: 5; box-shadow: var(--shadow-float); }
+@container (min-aspect-ratio: 23/20) {
+  .vy-auction { position: static; box-shadow: none; }
+}

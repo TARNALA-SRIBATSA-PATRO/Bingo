@@ -1,0 +1,49 @@
+general|1|How many days are there in a week?|7;5;6;8|एक सप्ताह में कितने दिन होते हैं?|=;=;=;=
+general|1|How many months are in a year?|12;10;11;13|एक साल में कितने महीने होते हैं?|=;=;=;=
+general|1|How many hours are in a day?|24;12;48;36|एक दिन में कितने घंटे होते हैं?|=;=;=;=
+general|1|How many minutes are in an hour?|60;100;30;90|एक घंटे में कितने मिनट होते हैं?|=;=;=;=
+general|1|How many colours are in a rainbow?|7;5;6;8|इंद्रधनुष में कितने रंग होते हैं?|=;=;=;=
+general|1|What colour do you get by mixing blue and yellow?|Green;Orange;Purple;Brown|नीले और पीले रंग को मिलाने से कौन सा रंग बनता है?|हरा;नारंगी;बैंगनी;भूरा
+general|1|What colour do you get by mixing red and white?|Pink;Orange;Purple;Grey|लाल और सफेद रंग मिलाने से कौन सा रंग बनता है?|गुलाबी;नारंगी;बैंगनी;स्लेटी
+general|1|How many sides does a triangle have?|3;4;5;6|त्रिभुज की कितनी भुजाएँ होती हैं?|=;=;=;=
+general|1|How many sides does a hexagon have?|6;5;7;8|षट्भुज की कितनी भुजाएँ होती हैं?|=;=;=;=
+general|1|How many letters are in the English alphabet?|26;24;25;28|अंग्रेज़ी वर्णमाला में कितने अक्षर होते हैं?|=;=;=;=
+general|1|Which is the first month of the year?|January;March;April;December|साल का पहला महीना कौन सा है?|जनवरी;मार्च;अप्रैल;दिसंबर
+general|1|Which day comes after Friday?|Saturday;Thursday;Sunday;Monday|शुक्रवार के बाद कौन सा दिन आता है?|शनिवार;गुरुवार;रविवार;सोमवार
+general|1|Which animal says moo?|Cow;Dog;Cat;Goat|कौन सा जानवर रंभाता है?|गाय;कुत्ता;बिल्ली;बकरी
+general|1|Which animal is known as the king of the jungle?|Lion;Tiger;Elephant;Bear|किस जानवर को जंगल का राजा कहा जाता है?|शेर;बाघ;हाथी;भालू
+general|1|Which bird cannot fly and lives in Antarctica?|Penguin;Eagle;Owl;Parrot|कौन सा पक्षी उड़ नहीं सकता और अंटार्कटिका में रहता है?|पेंगुइन;चील;उल्लू;तोता
+general|1|Which bird is known for its hooting at night?|Owl;Sparrow;Crow;Duck|कौन सा पक्षी रात में हू-हू की आवाज़ के लिए जाना जाता है?|उल्लू;गौरैया;कौआ;बतख
+general|1|What do bees make?|Honey;Milk;Silk;Butter|मधुमक्खियाँ क्या बनाती हैं?|शहद;दूध;रेशम;मक्खन
+general|1|Which insect makes silk?|Silkworm;Bee;Ant;Butterfly|कौन सा कीट रेशम बनाता है?|रेशमकीट;मधुमक्खी;चींटी;तितली
+general|1|What do you call a baby dog?|Puppy;Kitten;Calf;Cub|कुत्ते के बच्चे को क्या कहते हैं?|पिल्ला;बिल्ली का बच्चा;बछड़ा;शावक
+general|1|What do you call a baby cat?|Kitten;Puppy;Foal;Lamb|बिल्ली के बच्चे को क्या कहते हैं?|बिल्ली का बच्चा;पिल्ला;बछेड़ा;मेमना
+general|1|Which season brings heavy rain to India after the summer?|Monsoon;Winter;Spring;Autumn|भारत में गर्मी के बाद आने वाला वर्षा का मौसम कौन सा है?|मानसून;सर्दी;वसंत;शरद
+general|1|Which festival is celebrated with kites on Makar Sankranti in Gujarat?|Uttarayan;Onam;Baisakhi;Navratri|गुजरात में मकर संक्रांति पर पतंगों के साथ कौन सा पर्व मनाया जाता है?|उत्तरायण;ओणम;बैसाखी;नवरात्रि
+general|2|Which festival marks the end of Ramadan?|Eid al-Fitr;Eid al-Adha;Diwali;Baisakhi|कौन सा त्योहार रमज़ान के अंत का प्रतीक है?|ईद-उल-फ़ित्र;ईद-उल-अज़हा;दिवाली;बैसाखी
+general|2|Which festival celebrates the birth of Jesus Christ?|Christmas;Easter;Diwali;Holi|कौन सा त्योहार ईसा मसीह के जन्म का उत्सव है?|क्रिसमस;ईस्टर;दिवाली;होली
+general|2|Which festival is dedicated to Lord Ganesha and celebrated with large idols?|Ganesh Chaturthi;Holi;Pongal;Lohri|कौन सा त्योहार भगवान गणेश को समर्पित है और बड़ी मूर्तियों के साथ मनाया जाता है?|गणेश चतुर्थी;होली;पोंगल;लोहड़ी
+general|2|Which nine-night festival is celebrated with garba in Gujarat?|Navratri;Diwali;Holi;Onam|गुजरात में गरबा के साथ मनाया जाने वाला नौ रातों का त्योहार कौन सा है?|नवरात्रि;दिवाली;होली;ओणम
+general|2|Which festival is celebrated by tying a sacred thread on a brother's wrist?|Raksha Bandhan;Bhai Dooj;Lohri;Pongal|भाई की कलाई पर पवित्र धागा बाँधने का त्योहार कौन सा है?|रक्षा बंधन;भाई दूज;लोहड़ी;पोंगल
+general|2|Which is the official language of Brazil?|Portuguese;Spanish;English;French|ब्राज़ील की आधिकारिक भाषा कौन सी है?|पुर्तगाली;स्पेनिश;अंग्रेज़ी;फ्रेंच
+general|2|In which script is Hindi written?|Devanagari;Latin;Gurmukhi;Tamil|हिंदी किस लिपि में लिखी जाती है?|देवनागरी;लैटिन;गुरमुखी;तमिल
+general|2|Which script is used for Punjabi in India?|Gurmukhi;Devanagari;Bengali;Tamil|भारत में पंजाबी लिखने के लिए कौन सी लिपि का उपयोग होता है?|गुरमुखी;देवनागरी;बंगाली;तमिल
+general|2|In which city is the Burj Khalifa?|Dubai;Doha;Riyadh;Abu Dhabi|बुर्ज खलीफ़ा किस शहर में है?|दुबई;दोहा;रियाद;अबू धाबी
+general|2|Which company makes the Android operating system?|Google;Apple;Microsoft;Nokia|एंड्रॉइड ऑपरेटिंग सिस्टम कौन सी कंपनी बनाती है?|गूगल;एप्पल;माइक्रोसॉफ्ट;नोकिया
+general|2|What does the abbreviation WWW stand for?|World Wide Web;World Web Window;Wide World Web;Web World Wide|WWW का पूरा रूप क्या है?|वर्ल्ड वाइड वेब;वर्ल्ड वेब विंडो;वाइड वर्ल्ड वेब;वेब वर्ल्ड वाइड
+general|2|What does CPU stand for?|Central Processing Unit;Central Power Unit;Computer Personal Unit;Core Program Utility|CPU का पूरा रूप क्या है?|सेंट्रल प्रोसेसिंग यूनिट;सेंट्रल पावर यूनिट;कंप्यूटर पर्सनल यूनिट;कोर प्रोग्राम यूटिलिटी
+general|2|Which device is used to point and click on a computer screen?|Mouse;Keyboard;Monitor;Speaker|कंप्यूटर स्क्रीन पर पॉइंट और क्लिक करने के लिए कौन सा उपकरण है?|माउस;कीबोर्ड;मॉनिटर;स्पीकर
+general|2|Which is the smallest unit of digital information?|Bit;Byte;Kilobyte;Pixel|डिजिटल जानकारी की सबसे छोटी इकाई कौन सी है?|बिट;बाइट;किलोबाइट;पिक्सेल
+general|3|How many bits are in a byte?|8;4;16;10|एक बाइट में कितने बिट होते हैं?|=;=;=;=
+general|3|What does ISRO stand for?|Indian Space Research Organisation;Indian Science Research Office;International Space Research Organisation;Indian Satellite Radio Office|ISRO का पूरा नाम क्या है?|भारतीय अंतरिक्ष अनुसंधान संगठन;भारतीय विज्ञान अनुसंधान कार्यालय;अंतर्राष्ट्रीय अंतरिक्ष अनुसंधान संगठन;भारतीय उपग्रह रेडियो कार्यालय
+general|3|What does UPI stand for in Indian payments?|Unified Payments Interface;Universal Payment Index;United Pay Interface;Unified Pocket Internet|भारतीय भुगतान में UPI का पूरा रूप क्या है?|यूनिफाइड पेमेंट्स इंटरफ़ेस;यूनिवर्सल पेमेंट इंडेक्स;यूनाइटेड पे इंटरफ़ेस;यूनिफाइड पॉकेट इंटरनेट
+general|3|Which musical instrument has 88 keys?|Piano;Guitar;Flute;Violin|किस वाद्य यंत्र में 88 कुंजियाँ होती हैं?|पियानो;गिटार;बाँसुरी;वायलिन
+general|3|How many strings does a standard guitar have?|6;4;5;8|एक मानक गिटार में कितने तार होते हैं?|=;=;=;=
+general|3|Which Indian film industry is known as Bollywood?|Hindi film industry in Mumbai;Tamil film industry;Telugu film industry;Bengali film industry|बॉलीवुड किस भारतीय फ़िल्म उद्योग को कहा जाता है?|मुंबई का हिंदी फ़िल्म उद्योग;तमिल फ़िल्म उद्योग;तेलुगू फ़िल्म उद्योग;बंगाली फ़िल्म उद्योग
+general|3|What is the fairy tale collection by the Brothers Grimm called?|Grimms' Fairy Tales;Panchatantra;Aesop's Fables;Jataka Tales|ग्रिम बंधुओं का परियों की कहानियों का संग्रह किस नाम से जाना जाता है?|ग्रिम की परी कथाएँ;पंचतंत्र;ईसप की कहानियाँ;जातक कथाएँ
+general|2|Which collection of animal stories was written in Sanskrit to teach wisdom to princes?|Panchatantra;Tenali Raman;Jataka;Vikram Betal|राजकुमारों को सीख देने के लिए संस्कृत में लिखा गया पशु-कथाओं का संग्रह कौन सा है?|पंचतंत्र;तेनाली रामन;जातक;विक्रम बेताल
+general|2|Which fictional boy in a jungle story by Rudyard Kipling was raised by wolves?|Mowgli;Tarzan;Peter Pan;Oliver Twist|रुडयार्ड किपलिंग की जंगल कहानी में भेड़ियों द्वारा पाला गया काल्पनिक लड़का कौन है?|मोगली;टार्ज़न;पीटर पैन;ओलिवर ट्विस्ट
+general|2|Which currency is used in Japan?|Yen;Won;Yuan;Rupee|जापान में कौन सी मुद्रा चलती है?|येन;वॉन;युआन;रुपया
+general|2|Which currency is used in the United Kingdom?|Pound sterling;Euro;Dollar;Franc|यूनाइटेड किंगडम में कौन सी मुद्रा चलती है?|पाउंड स्टर्लिंग;यूरो;डॉलर;फ्रैंक
+general|2|Which currency is used in most of the European Union countries?|Euro;Dollar;Pound;Rouble|यूरोपीय संघ के अधिकतर देशों में कौन सी मुद्रा चलती है?|यूरो;डॉलर;पाउंड;रूबल
+general|2|Which city is the headquarters of the United Nations?|New York;Geneva;Paris;London|संयुक्त राष्ट्र का मुख्यालय किस शहर में है?|न्यूयॉर्क;जिनेवा;पेरिस;लंदन

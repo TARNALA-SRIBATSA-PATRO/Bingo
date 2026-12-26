@@ -1,0 +1,226 @@
+/* Dots and Boxes board. Flat felt card, ink dots, lines in each player's colour. */
+.dab {
+  --dab-size: min(100%, 62dvh, 600px);
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  min-height: 0;
+  font-family: var(--font);
+  color: var(--ink);
+}
+
+/* Score strip: one chip per player, equal widths, never wraps. */
+.dab-scores {
+  width: var(--dab-size);
+  display: grid;
+  gap: 6px;
+}
+.dab-score {
+  min-width: 0;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 8px 0 5px;
+  border-radius: var(--radius-sm);
+  color: var(--ink-2);
+  font-size: 13px;
+  font-weight: 700;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.5);
+  transition: color var(--t) var(--ease);
+}
+.dab-score.is-turn { color: var(--ink); box-shadow: inset 0 0 0 2px var(--dab-c), 0.5px 1.5px 1px rgba(0, 0, 0, 0.5), 1px 3px 5px rgba(0, 0, 0, 0.3); }
+.dab-score.is-won { color: var(--ink); box-shadow: inset 0 0 0 2px var(--brass), 0.5px 1.5px 1px rgba(0, 0, 0, 0.5); }
+.dab-score.is-gone { opacity: 0.45; }
+.dab-score-chip {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 28%, color-mix(in srgb, var(--dab-c) 55%, #fff), var(--dab-c) 52%, color-mix(in srgb, var(--dab-c) 70%, #000));
+  box-shadow: 0 2px 0 color-mix(in srgb, var(--dab-c) 50%, #000), 0.5px 3px 2px rgba(0, 0, 0, 0.45);
+  color: var(--edge);
+  font-size: 13px;
+  font-weight: 700;
+  text-shadow: none;
+}
+.dab-score-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dab-score-n {
+  flex: none;
+  min-width: 18px;
+  text-align: right;
+  font-size: 17px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.dab-status {
+  width: var(--dab-size);
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 12px;
+  border-radius: var(--radius-sm);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 700;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.5);
+}
+.dab-status.is-turn, .dab-status.is-good { --rl-base: var(--brass); --rl-tex: var(--rl-tex-brush); color: var(--brass-ink); text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35); }
+.dab-status-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.dab-board {
+  position: relative;
+  width: var(--dab-size);
+  aspect-ratio: 1;
+  flex: none;
+  padding: 4.5%;
+  border-radius: var(--radius-lg);
+}
+/* A clipboard: paper sheet held to the wooden board by a brass clip. */
+.dab-sheet {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 2px;
+  box-shadow: 0.5px 1px 1px rgba(0, 0, 0, 0.55), 1.5px 3px 5px rgba(0, 0, 0, 0.4);
+  overflow: hidden;
+}
+.dab-sheet::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(0deg, transparent 0 23px, color-mix(in srgb, var(--info) 15%, transparent) 23px 24px),
+    repeating-linear-gradient(90deg, transparent 0 23px, color-mix(in srgb, var(--info) 15%, transparent) 23px 24px);
+}
+.dab-clip {
+  position: absolute;
+  z-index: 2;
+  top: 0.4%;
+  left: 50%;
+  width: 26%;
+  height: 7.5%;
+  transform: translateX(-50%);
+  border-radius: 3px 3px 5px 5px;
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.5), inset -1px -1px 0 rgba(0, 0, 0, 0.3), 0.5px 2px 1px rgba(0, 0, 0, 0.55), 1px 4px 4px rgba(0, 0, 0, 0.35);
+}
+.dab-clip::after { content: ''; position: absolute; left: 12%; right: 12%; top: 38%; height: 14%; border-radius: 2px; background: rgba(0, 0, 0, 0.38); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.4); }
+.dab-svg {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  outline: none;
+}
+.dab-board.is-live .dab-svg { cursor: pointer; }
+.dab-board:has(.dab-svg:focus-visible) { outline: 2px solid var(--brass); outline-offset: 2px; }
+
+.dab-dot { fill: var(--edge); }
+.dab-slot {
+  stroke: color-mix(in srgb, color-mix(in srgb, var(--brass-ink) 40%, var(--edge)) 34%, transparent);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 2 12;
+}
+.dab-board.is-live .dab-slot { stroke: color-mix(in srgb, color-mix(in srgb, var(--brass-ink) 40%, var(--edge)) 50%, transparent); }
+
+/* Marker pen: a soft bleed, the ink, and a faint sheen where the felt tip caught the light. */
+.dab-line {
+  stroke: inherit;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: dab-draw 180ms var(--ease) forwards;
+}
+.dab-bleed { stroke-width: 15; opacity: 0.22; }
+.dab-ink { stroke-width: 11; opacity: 0.94; }
+.dab-gloss { stroke: #fff; stroke-width: 2.6; opacity: 0.3; }
+.dab-glow {
+  stroke-width: 26;
+  stroke-linecap: round;
+  opacity: 0.28;
+  animation: dab-fade 260ms var(--ease);
+}
+.dab-preview {
+  stroke: var(--dab-me);
+  stroke-width: 11;
+  stroke-linecap: round;
+  opacity: 0.45;
+  pointer-events: none;
+}
+.dab-preview.is-press { opacity: 0.8; stroke-width: 14; }
+.dab-cursor {
+  stroke: var(--brass);
+  stroke-width: 20;
+  stroke-linecap: round;
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.dab-wash {
+  fill: color-mix(in srgb, var(--dab-c) 16%, transparent);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: dab-fade 220ms var(--ease);
+}
+.dab-hatch { opacity: 0.38; animation: dab-fade 220ms var(--ease); }
+.dab-badge { transform-box: fill-box; transform-origin: center; animation: dab-fade 220ms var(--ease); }
+.dab-box.is-new .dab-badge { animation: dab-badge 380ms var(--ease); }
+.dab-box.is-champ .dab-wash { animation: dab-champ 640ms var(--ease) 2; }
+.dab-box text {
+  fill: color-mix(in srgb, var(--dab-c) 50%, #000);
+  font-family: var(--font);
+  font-size: 44px;
+  font-weight: 700;
+  font-style: italic;
+  pointer-events: none;
+}
+.dab-box.is-new .dab-wash { animation: dab-pulse 520ms var(--ease); }
+
+@keyframes dab-badge { 0% { transform: scale(0); } 70% { transform: scale(1.2); } 100% { transform: scale(1); } }
+@keyframes dab-champ { 50% { fill: color-mix(in srgb, var(--dab-c) 60%, transparent); } }
+@keyframes dab-draw { to { stroke-dashoffset: 0; } }
+@keyframes dab-fade { from { opacity: 0; } }
+@keyframes dab-pulse {
+  0% { opacity: 0; transform: scale(0.6); }
+  55% { opacity: 1; transform: scale(1.08); fill: color-mix(in srgb, var(--dab-c) 55%, transparent); }
+  100% { transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dab-line, .dab-glow, .dab-wash, .dab-hatch, .dab-badge, .dab-box.is-champ .dab-wash, .dab-box.is-new .dab-wash { animation: none; stroke-dashoffset: 0; }
+}
+html.lite .dab-line, html.lite .dab-glow, html.lite .dab-wash, html.lite .dab-hatch, html.lite .dab-badge, html.lite .dab-box.is-champ .dab-wash, html.lite .dab-box.is-new .dab-wash { animation: none; stroke-dashoffset: 0; }
+html.lite .dab-score, html.lite .dab-status { text-shadow: none; }
+html.lite .dab-sheet::before { display: none; }
+html.lite .dab-marks { filter: none; }
+
+/* Four players on a phone: the initial chip and the score are enough; the name is in the label. */
+@media (max-width: 479px) {
+  .dab-scores.n4 .dab-score { justify-content: center; gap: 8px; padding: 0 10px 0 5px; }
+  .dab-scores.n4 .dab-score-name { display: none; }
+  .dab-scores.n3 .dab-score { gap: 5px; padding-right: 7px; }
+  .dab-scores.n3 .dab-score-chip { width: 26px; height: 26px; }
+}
+
+@media (min-width: 700px) {
+  .dab-score { height: 44px; font-size: 14px; }
+  .dab-status { font-size: 15px; }
+}
+
+/* numbered marks on the lines of a chain of extra turns */
+.dab-step circle { stroke: var(--edge); stroke-width: 2; opacity: 0.92; }
+.dab-step text { font-family: var(--font); font-size: 13px; font-weight: 700; text-anchor: middle; fill: var(--ink); pointer-events: none; paint-order: stroke; stroke: rgba(0, 0, 0, 0.45); stroke-width: 2px; }
+.dab-step { pointer-events: none; }

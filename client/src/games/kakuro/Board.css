@@ -1,0 +1,37 @@
+.kk-grid {
+  --s: min(100cqw, 100cqh, calc(var(--n) * 68px));
+  width: var(--s);
+  height: var(--s);
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  grid-template-rows: repeat(var(--n), minmax(0, 1fr));
+  gap: 1px;
+  padding: 4px;
+  border-radius: var(--radius-sm);
+  box-shadow: 0 6px 14px color-mix(in srgb, var(--edge) 55%, transparent);
+  color: var(--edge);
+}
+.kk-block { position: relative; background: color-mix(in srgb, var(--edge) 88%, var(--brass)); min-width: 0; min-height: 0; overflow: hidden; }
+.kk-block.has { background: linear-gradient(to top right, color-mix(in srgb, var(--edge) 88%, var(--brass)) calc(50% - 1px), var(--ink-3) 50%, color-mix(in srgb, var(--edge) 88%, var(--brass)) calc(50% + 1px)); }
+.kk-block b { position: absolute; font-size: clamp(12px, calc(var(--s) / var(--n) * 0.27), 18px); line-height: 1; color: var(--ink); font-weight: 600; }
+.kk-block b.across { top: 2px; right: 2px; }
+.kk-block b.down { bottom: 2px; left: 2px; }
+.kk-cell { position: relative; appearance: none; margin: 0; padding: 0; min-width: 0; min-height: 0; border: 0; box-shadow: 0 0 0 1px color-mix(in srgb, var(--edge) 40%, transparent); background: transparent; color: var(--edge); font: inherit; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.kk-cell.run { background: color-mix(in srgb, var(--info) 18%, transparent); }
+.kk-cell.sel { background: color-mix(in srgb, var(--brass) 55%, transparent); box-shadow: inset 0 0 0 2px var(--brass-deep); }
+.kk-cell.bad { color: color-mix(in srgb, var(--bad) 55%, var(--edge)); }
+.kk-cell.bad::after { content: ''; position: absolute; left: 25%; right: 25%; bottom: 8%; height: 2px; background: currentColor; }
+.kk-cell.is-hint { box-shadow: inset 0 0 0 3px var(--info); }
+.kk-digit { font-size: calc(var(--s) / var(--n) * 0.55); font-weight: 600; }
+.kk-ghost { position: absolute; font-size: calc(var(--s) / var(--n) * 0.55); opacity: 0.45; }
+.kk-notes { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; font-size: clamp(12px, calc(var(--s) / var(--n) * 0.24), 14px); line-height: 1; text-align: center; }
+.kk-notes i { font-style: normal; min-height: 1.05em; }
+.kk-combos { margin: 0; height: calc(2.5em + 4px); overflow: hidden; display: flex; flex-direction: column; justify-content: center; gap: 2px; font-size: 13px; line-height: 1.25; color: var(--ink-2); font-variant-numeric: tabular-nums; text-align: center; }
+.kk-combos span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kk-pad { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+.kk-key { font-size: 20px; font-weight: 600; padding: 0; }
+.kk-pad .kk-erase { grid-column: span 2; font-size: 13px; padding: 0 2px; }
+.kk-pad .kk-notes-btn { grid-column: span 1; font-size: 12px; padding: 0 2px; }
+@media (min-width: 700px) and (orientation: portrait) { .kk-pad { grid-template-columns: repeat(12, minmax(0, 1fr)); } .kk-pad .kk-erase { grid-column: span 2; } }
+@media (orientation: landscape) and (max-height: 600px) { .kk-pad { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; } .kk-pad .kk-erase { grid-column: span 2; } }
+@media (max-width: 340px) { .kk-pad { gap: 3px; } }

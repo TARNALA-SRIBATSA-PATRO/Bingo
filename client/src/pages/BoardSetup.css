@@ -79,7 +79,7 @@
   padding: 8px 14px;
   border-radius: var(--radius-sm);
   background: var(--ok-soft);
-  border: 1px solid rgba(95, 197, 133, 0.5);
+  border: 1px solid color-mix(in srgb, var(--ok) 50%, transparent);
   color: var(--ok);
   font-weight: 500;
   font-size: 0.9rem;
@@ -161,7 +161,7 @@
 }
 .controls-row > .btn { flex: 1 1 0; min-width: 0; }
 .clear-btn { width: 38px; height: 38px; }
-.clear-btn:hover { color: var(--bad); border-color: rgba(227, 104, 79, 0.5); background: var(--bad-soft); }
+.clear-btn:hover { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 50%, transparent); background: var(--bad-soft); }
 
 .manual-input-row {
   display: flex;
@@ -205,7 +205,7 @@
   background: var(--bg-raised);
   border: 1px solid var(--line);
 }
-.player-row.me { border-color: rgba(240, 182, 58, 0.45); }
+.player-row.me { border-color: color-mix(in srgb, var(--brass) 45%, transparent); }
 .player-name { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; font-size: 0.925rem; }
 .host-icon { color: var(--brass); }
 .you-note { color: var(--ink-3); font-size: 0.78rem; font-weight: 400; }

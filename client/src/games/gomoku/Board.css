@@ -1,0 +1,124 @@
+/* Five in a Row board. Wooden board with a printed grid; stones are lens-shaped, lit from the top left. */
+.gmk {
+  --gmk-wood: color-mix(in srgb, var(--brass) 55%, color-mix(in srgb, var(--bad) 30%, var(--edge)));
+  --gmk-wood-hi: color-mix(in srgb, var(--brass) 62%, color-mix(in srgb, var(--bad) 20%, var(--ink)));
+  --gmk-size: min(100%, 66dvh, 680px);
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  min-height: 0;
+  font-family: var(--font);
+  color: var(--ink);
+}
+
+.gmk-status {
+  width: var(--gmk-size);
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.gmk-round {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  white-space: nowrap;
+  flex: none;
+}
+
+.gmk-turn {
+  flex: 0 1 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+  margin-left: auto;
+  padding: 6px 12px 6px 10px;
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.5);
+}
+.gmk-turn.is-good, .gmk-turn.is-tag { --rl-base: var(--brass); --rl-tex: var(--rl-tex-brush); color: var(--brass-ink); text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35); }
+.gmk-turn-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gmk-chip { width: 14px; height: 14px; flex: none; }
+
+.gmk-frame { width: var(--gmk-size); flex: none; box-sizing: border-box; --rl-frame: clamp(8px, 2.6%, 18px); }
+.gmk-board {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  flex: none;
+  padding: 2%;
+  border-radius: 6px;
+  --rl-tex-size: 200px 200px;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.gmk-board.is-slide { touch-action: none; }
+.gmk-confirm {
+  flex: none; min-height: 36px; padding: 4px 10px; border-radius: var(--radius-sm);
+  font: inherit; font-size: 12px; font-weight: 600; color: var(--ink-2); cursor: pointer;
+}
+.gmk-confirm.is-on { color: var(--brass-ink); }
+.gmk-board:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+
+.gmk-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.gmk-board.is-live .gmk-svg { cursor: pointer; }
+
+.gmk-grid { fill: none; stroke: color-mix(in srgb, color-mix(in srgb, var(--brass-ink) 40%, var(--edge)) 78%, transparent); stroke-width: 0.045; stroke-linecap: round; }
+.gmk-star { fill: color-mix(in srgb, color-mix(in srgb, var(--brass-ink) 40%, var(--edge)) 85%, transparent); }
+.gmk-guide path { fill: none; stroke: var(--gmk-me); stroke-width: 0.05; opacity: 0.45; }
+
+
+.gmk-hole { fill: none; stroke: var(--edge); stroke-width: 0.07; opacity: 0.7; }
+.gmk-last { fill: none; stroke: rgba(255, 255, 255, 0.6); stroke-width: 0.045; }
+
+.gmk-board.has-win .gmk-stone:not(.in-win) { opacity: 0.5; }
+
+.gmk-ghost-st { transform: translate(-0.04px, -0.16px); opacity: 0.78; }
+.gmk-ghost-st circle:first-child { fill: var(--gmk-me); }
+.gmk-ghost-sh { opacity: 0.8; }
+
+.gmk-ring { fill: none; stroke: var(--ink); stroke-width: 0.09; animation: gmk-glow 800ms ease-in-out infinite alternate; }
+.gmk-winline { stroke: var(--ink); stroke-width: 0.12; stroke-linecap: round; opacity: 0.8; }
+@keyframes gmk-glow { from { opacity: 0.45; } to { opacity: 1; } }
+
+.gmk-result { position: absolute; inset: 0; z-index: 4; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+.gmk-result span { max-width: 88%; padding: 10px 18px; border-radius: 999px; border: 2px solid var(--line-strong); background: var(--surface-2); color: var(--ink); font-size: 16px; font-weight: 700; text-align: center; box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5); animation: gmk-ribbon 2600ms var(--ease) both; }
+.gmk-result.is-good span { background: var(--brass); border-color: var(--brass-deep); color: var(--brass-ink); }
+@keyframes gmk-ribbon { 0% { transform: scale(0.6); opacity: 0; } 10% { transform: scale(1.05); opacity: 1; } 16% { transform: scale(1); } 80% { opacity: 1; } 100% { transform: scale(1); opacity: 0; } }
+
+.gmk-tick { stroke: var(--ink-3); stroke-width: 0.06; fill: none; stroke-dasharray: 0.18 0.14; }
+.gmk-lens { fill: color-mix(in srgb, var(--gmk-wood-hi) 80%, var(--bg-raised)); stroke: var(--gmk-me); stroke-width: 0.09; }
+.gmk-cross { stroke: var(--line-strong); stroke-width: 0.05; fill: none; }
+.gmk-lens-stone { fill: var(--gmk-me); }
+.gmk-lens-hole { fill: none; stroke: var(--edge); stroke-width: 0.1; opacity: 0.7; }
+
+@media (prefers-reduced-motion: reduce) { .gmk-ring, .gmk-result span { animation: none; } .gmk-result span { opacity: 0; } }
+html.lite .gmk-ring, html.lite .gmk-result span { animation: none; }
+html.lite .gmk-turn { text-shadow: none; }
+
+@media (min-width: 700px) {
+  .gmk-turn { font-size: 15px; }
+  .gmk-round { font-size: 13px; }
+}
+
+/* the ribbon sits clear of the winning row */
+.gmk-result { align-items: flex-start; padding-top: 4%; }
+.gmk-result.is-low { align-items: flex-end; padding: 0 0 4%; }

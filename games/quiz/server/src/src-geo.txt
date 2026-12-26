@@ -1,0 +1,64 @@
+geo|1|What is the capital of France?|Paris;Lyon;Marseille;Nice|फ्रांस की राजधानी क्या है?|पेरिस;लियोन;मार्सिले;नीस
+geo|1|What is the capital of Japan?|Tokyo;Osaka;Kyoto;Nagoya|जापान की राजधानी क्या है?|टोक्यो;ओसाका;क्योटो;नागोया
+geo|1|What is the capital of China?|Beijing;Shanghai;Hong Kong;Guangzhou|चीन की राजधानी क्या है?|बीजिंग;शंघाई;हांगकांग;ग्वांगझोउ
+geo|1|What is the capital of the United Kingdom?|London;Manchester;Edinburgh;Liverpool|यूनाइटेड किंगडम की राजधानी क्या है?|लंदन;मैनचेस्टर;एडिनबरा;लिवरपूल
+geo|1|What is the capital of the United States?|Washington, D.C.;New York;Los Angeles;Chicago|संयुक्त राज्य अमेरिका की राजधानी क्या है?|वाशिंगटन डी.सी.;न्यूयॉर्क;लॉस एंजिल्स;शिकागो
+geo|1|What is the capital of Australia?|Canberra;Sydney;Melbourne;Perth|ऑस्ट्रेलिया की राजधानी क्या है?|कैनबरा;सिडनी;मेलबर्न;पर्थ
+geo|2|What is the capital of Canada?|Ottawa;Toronto;Vancouver;Montreal|कनाडा की राजधानी क्या है?|ओटावा;टोरंटो;वैंकूवर;मॉन्ट्रियल
+geo|2|What is the capital of Brazil?|Brasilia;Rio de Janeiro;Sao Paulo;Salvador|ब्राज़ील की राजधानी क्या है?|ब्रासीलिया;रियो डी जनेरियो;साओ पाउलो;साल्वाडोर
+geo|1|What is the capital of Russia?|Moscow;Saint Petersburg;Kazan;Sochi|रूस की राजधानी क्या है?|मॉस्को;सेंट पीटर्सबर्ग;कज़ान;सोची
+geo|1|What is the capital of Germany?|Berlin;Munich;Hamburg;Frankfurt|जर्मनी की राजधानी क्या है?|बर्लिन;म्यूनिख;हैम्बर्ग;फ्रैंकफर्ट
+geo|1|What is the capital of Italy?|Rome;Milan;Venice;Naples|इटली की राजधानी क्या है?|रोम;मिलान;वेनिस;नेपल्स
+geo|2|What is the capital of Egypt?|Cairo;Alexandria;Luxor;Giza|मिस्र की राजधानी क्या है?|काहिरा;अलेक्जेंड्रिया;लक्सर;गीज़ा
+geo|2|What is the capital of Nepal?|Kathmandu;Pokhara;Lalitpur;Biratnagar|नेपाल की राजधानी क्या है?|काठमांडू;पोखरा;ललितपुर;विराटनगर
+geo|2|What is the capital of Bangladesh?|Dhaka;Chittagong;Sylhet;Khulna|बांग्लादेश की राजधानी क्या है?|ढाका;चटगाँव;सिलहट;खुलना
+geo|2|What is the capital of Bhutan?|Thimphu;Paro;Punakha;Phuntsholing|भूटान की राजधानी क्या है?|थिम्पू;पारो;पुनाखा;फुंटशोलिंग
+geo|2|What is the capital of Pakistan?|Islamabad;Karachi;Lahore;Peshawar|पाकिस्तान की राजधानी क्या है?|इस्लामाबाद;कराची;लाहौर;पेशावर
+geo|2|What is the capital of Thailand?|Bangkok;Phuket;Chiang Mai;Pattaya|थाईलैंड की राजधानी क्या है?|बैंकॉक;फुकेट;चिआंग माई;पटाया
+geo|2|What is the capital of South Korea?|Seoul;Busan;Incheon;Daegu|दक्षिण कोरिया की राजधानी क्या है?|सियोल;बुसान;इंचियोन;देगू
+geo|2|What is the capital of Spain?|Madrid;Barcelona;Seville;Valencia|स्पेन की राजधानी क्या है?|मैड्रिड;बार्सिलोना;सेविले;वालेंसिया
+geo|3|What is the capital of Turkey?|Ankara;Istanbul;Izmir;Antalya|तुर्किये की राजधानी क्या है?|अंकारा;इस्तांबुल;इज़मिर;अंताल्या
+geo|3|What is the capital of New Zealand?|Wellington;Auckland;Christchurch;Queenstown|न्यूज़ीलैंड की राजधानी क्या है?|वेलिंगटन;ऑकलैंड;क्राइस्टचर्च;क्वीन्सटाउन
+geo|3|What is the capital of Kenya?|Nairobi;Mombasa;Kisumu;Nakuru|केन्या की राजधानी क्या है?|नैरोबी;मोम्बासा;किसुमु;नाकुरु
+geo|1|Which is the largest continent by area?|Asia;Africa;Europe;North America|क्षेत्रफल में सबसे बड़ा महाद्वीप कौन सा है?|एशिया;अफ्रीका;यूरोप;उत्तरी अमेरिका
+geo|1|Which is the smallest continent by area?|Australia;Europe;Antarctica;South America|क्षेत्रफल में सबसे छोटा महाद्वीप कौन सा है?|ऑस्ट्रेलिया;यूरोप;अंटार्कटिका;दक्षिण अमेरिका
+geo|1|How many continents are there?|7;5;6;8|महाद्वीप कितने हैं?|=;=;=;=
+geo|1|How many oceans are there?|5;3;4;7|महासागर कितने हैं?|=;=;=;=
+geo|1|Which is the largest ocean?|Pacific Ocean;Atlantic Ocean;Indian Ocean;Arctic Ocean|सबसे बड़ा महासागर कौन सा है?|प्रशांत महासागर;अटलांटिक महासागर;हिंद महासागर;आर्कटिक महासागर
+geo|1|Which is the longest river in the world, by most measures?|Nile;Amazon;Ganga;Yangtze|अधिकतर मापों के अनुसार दुनिया की सबसे लंबी नदी कौन सी है?|नील;अमेज़न;गंगा;यांग्त्से
+geo|1|Which is the highest mountain above sea level?|Mount Everest;K2;Kangchenjunga;Mont Blanc|समुद्र तल से सबसे ऊँचा पर्वत कौन सा है?|माउंट एवरेस्ट;के2;कंचनजंगा;मोंट ब्लांक
+geo|1|Which is the largest hot desert in the world?|Sahara;Thar;Gobi;Kalahari|दुनिया का सबसे बड़ा गर्म रेगिस्तान कौन सा है?|सहारा;थार;गोबी;कालाहारी
+geo|1|Which is the largest country by area?|Russia;Canada;China;India|क्षेत्रफल में सबसे बड़ा देश कौन सा है?|रूस;कनाडा;चीन;भारत
+geo|1|Which is the smallest country in the world by area?|Vatican City;Monaco;Malta;San Marino|क्षेत्रफल में दुनिया का सबसे छोटा देश कौन सा है?|वेटिकन सिटी;मोनाको;माल्टा;सैन मैरिनो
+geo|1|On which continent is Egypt?|Africa;Asia;Europe;South America|मिस्र किस महाद्वीप में है?|अफ्रीका;एशिया;यूरोप;दक्षिण अमेरिका
+geo|1|On which continent is Brazil?|South America;Africa;Asia;Europe|ब्राज़ील किस महाद्वीप में है?|दक्षिण अमेरिका;अफ्रीका;एशिया;यूरोप
+geo|1|Which is the coldest continent?|Antarctica;Asia;Europe;North America|सबसे ठंडा महाद्वीप कौन सा है?|अंटार्कटिका;एशिया;यूरोप;उत्तरी अमेरिका
+geo|2|In which country is the Eiffel Tower?|France;Italy;Spain;Germany|एफ़िल टावर किस देश में है?|फ्रांस;इटली;स्पेन;जर्मनी
+geo|2|In which country is the Great Wall located?|China;Japan;India;South Korea|महान दीवार किस देश में है?|चीन;जापान;भारत;दक्षिण कोरिया
+geo|2|In which country is the Colosseum?|Italy;Greece;Egypt;Turkey|कोलोसियम किस देश में है?|इटली;यूनान;मिस्र;तुर्किये
+geo|2|In which country are the Pyramids of Giza?|Egypt;Sudan;Iraq;Morocco|गीज़ा के पिरामिड किस देश में हैं?|मिस्र;सूडान;इराक;मोरक्को
+geo|2|In which country is the Statue of Liberty?|United States;France;United Kingdom;Canada|स्टैच्यू ऑफ़ लिबर्टी किस देश में है?|संयुक्त राज्य अमेरिका;फ्रांस;यूनाइटेड किंगडम;कनाडा
+geo|2|In which country is Mount Fuji?|Japan;China;South Korea;Nepal|माउंट फ़ूजी किस देश में है?|जापान;चीन;दक्षिण कोरिया;नेपाल
+geo|2|In which country is the city of Sydney?|Australia;New Zealand;Canada;South Africa|सिडनी शहर किस देश में है?|ऑस्ट्रेलिया;न्यूज़ीलैंड;कनाडा;दक्षिण अफ्रीका
+geo|2|Which country has the city of Dubai?|United Arab Emirates;Saudi Arabia;Qatar;Oman|दुबई शहर किस देश में है?|संयुक्त अरब अमीरात;सऊदी अरब;क़तर;ओमान
+geo|2|Which country is shaped like a boot?|Italy;Greece;Portugal;Norway|कौन सा देश जूते के आकार का है?|इटली;यूनान;पुर्तगाल;नॉर्वे
+geo|2|Which is the largest island in the world (not a continent)?|Greenland;Madagascar;Borneo;Sri Lanka|दुनिया का सबसे बड़ा द्वीप (महाद्वीप को छोड़कर) कौन सा है?|ग्रीनलैंड;मेडागास्कर;बोर्नियो;श्रीलंका
+geo|2|Which river flows through London?|Thames;Seine;Danube;Rhine|लंदन से होकर कौन सी नदी बहती है?|टेम्स;सीन;डेन्यूब;राइन
+geo|2|Which river flows through Paris?|Seine;Thames;Danube;Tiber|पेरिस से होकर कौन सी नदी बहती है?|सीन;टेम्स;डेन्यूब;टाइबर
+geo|3|Which river flows through Egypt?|Nile;Amazon;Tigris;Congo|मिस्र से होकर कौन सी नदी बहती है?|नील;अमेज़न;दजला;कांगो
+geo|3|Which is the largest lake by area in the world?|Caspian Sea;Lake Superior;Lake Victoria;Lake Baikal|क्षेत्रफल में दुनिया की सबसे बड़ी झील कौन सी है?|कैस्पियन सागर;सुपीरियर झील;विक्टोरिया झील;बैकाल झील
+geo|2|Which is the deepest ocean trench?|Mariana Trench;Java Trench;Puerto Rico Trench;Tonga Trench|सबसे गहरी महासागरीय खाई कौन सी है?|मारियाना ट्रेंच;जावा ट्रेंच;प्यूर्टो रिको ट्रेंच;टोंगा ट्रेंच
+geo|2|Which line divides the Earth into northern and southern halves?|Equator;Prime Meridian;Tropic of Cancer;Arctic Circle|कौन सी रेखा पृथ्वी को उत्तरी और दक्षिणी भागों में बाँटती है?|भूमध्य रेखा;मुख्य मध्याह्न रेखा;कर्क रेखा;आर्कटिक वृत्त
+geo|2|Which direction does the Sun rise in?|East;West;North;South|सूरज किस दिशा में उगता है?|पूर्व;पश्चिम;उत्तर;दक्षिण
+geo|2|Which continent has the Amazon rainforest?|South America;Africa;Asia;Australia|अमेज़न वर्षावन किस महाद्वीप में है?|दक्षिण अमेरिका;अफ्रीका;एशिया;ऑस्ट्रेलिया
+geo|2|The Sahara desert is on which continent?|Africa;Asia;Australia;South America|सहारा रेगिस्तान किस महाद्वीप में है?|अफ्रीका;एशिया;ऑस्ट्रेलिया;दक्षिण अमेरिका
+geo|3|Which country is both in Europe and Asia and has Istanbul?|Turkey;Greece;Bulgaria;Georgia|कौन सा देश यूरोप और एशिया दोनों में है और इस्तांबुल यहीं है?|तुर्किये;यूनान;बुल्गारिया;जॉर्जिया
+geo|3|Which strait separates Europe from Africa at the western end of the Mediterranean?|Strait of Gibraltar;Bosphorus;Strait of Hormuz;Palk Strait|भूमध्य सागर के पश्चिमी छोर पर यूरोप को अफ्रीका से कौन सा जलडमरूमध्य अलग करता है?|जिब्राल्टर जलडमरूमध्य;बॉस्फ़रस;होर्मुज़ जलडमरूमध्य;पाक जलडमरूमध्य
+geo|3|In which country is Mount Kilimanjaro?|Tanzania;Kenya;Uganda;Ethiopia|माउंट किलिमंजारो किस देश में है?|तंज़ानिया;केन्या;युगांडा;इथियोपिया
+geo|3|Which African country is the largest in area?|Algeria;Nigeria;Egypt;Kenya|क्षेत्रफल में अफ्रीका का सबसे बड़ा देश कौन सा है?|अल्जीरिया;नाइजीरिया;मिस्र;केन्या
+geo|3|Which waterfall lies on the border of Zambia and Zimbabwe?|Victoria Falls;Niagara Falls;Angel Falls;Iguazu Falls|ज़ाम्बिया और ज़िम्बाब्वे की सीमा पर कौन सा जलप्रपात है?|विक्टोरिया फॉल्स;नियाग्रा फॉल्स;एंजेल फॉल्स;इगुआज़ु फॉल्स
+geo|3|Which country is known as the Land of the Rising Sun?|Japan;China;Thailand;Vietnam|किस देश को उगते सूरज की भूमि कहा जाता है?|जापान;चीन;थाईलैंड;वियतनाम
+geo|2|Which country is famous for the tulip fields and windmills?|Netherlands;Belgium;Denmark;Sweden|ट्यूलिप के खेतों और पवनचक्कियों के लिए कौन सा देश प्रसिद्ध है?|नीदरलैंड;बेल्जियम;डेनमार्क;स्वीडन
+geo|2|Which country has the maple leaf on its flag?|Canada;Australia;Norway;Switzerland|किस देश के झंडे पर मेपल की पत्ती है?|कनाडा;ऑस्ट्रेलिया;नॉर्वे;स्विट्ज़रलैंड
+geo|2|Which country is known for kangaroos?|Australia;Brazil;Kenya;Norway|कंगारुओं के लिए कौन सा देश जाना जाता है?|ऑस्ट्रेलिया;ब्राज़ील;केन्या;नॉर्वे
+geo|3|Which country's flag has a red circle on a white background?|Japan;Bangladesh;Switzerland;Poland|किस देश के झंडे में सफेद पृष्ठभूमि पर लाल गोला है?|जापान;बांग्लादेश;स्विट्ज़रलैंड;पोलैंड

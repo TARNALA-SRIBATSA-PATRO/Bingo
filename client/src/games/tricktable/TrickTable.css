@@ -1,0 +1,192 @@
+/* Shared table for Hearts and Spades. Colours come from App.css tokens only. */
+.tt-root {
+  display: flex; flex-direction: column; gap: 4px;
+  width: 100%; max-width: 820px; height: 100%; min-height: 0; margin: 0 auto; padding: 6px 10px 8px;
+  box-sizing: border-box; overflow: hidden; font-family: var(--font); color: var(--ink);
+  user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+}
+.tt-head { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; }
+.tt-round { font-weight: 600; font-size: 14px; white-space: nowrap; }
+.tt-note { font-size: 12px; color: var(--ink-2); line-height: 15px; overflow-wrap: anywhere; min-width: 0; flex: 1 1 0; display: flex; align-items: center; gap: 4px; }
+.tt-secs { font-variant-numeric: tabular-nums; font-weight: 600; font-size: 14px; padding: 1px 9px; border-radius: var(--radius-sm); background: var(--surface-2); }
+.tt-secs.is-low { background: color-mix(in srgb, var(--bad) 40%, var(--edge)); }
+.tt-status { order: 4; flex: 1 0 100%; min-width: 0; margin: 0; min-height: 20px; line-height: 19px; font-size: 14px; text-align: center; color: var(--ink-2); overflow-wrap: anywhere; }
+.tt-tone-brass { color: var(--brass); font-weight: 600; }
+.tt-tone-ok { color: var(--ok); font-weight: 600; }
+.tt-tone-bad { color: var(--bad); font-weight: 600; }
+
+.tt-table { position: relative; flex: 1 1 auto; min-height: 120px; }
+.tt-felt { --rl-frame: 11px; position: absolute; inset: 0; border-radius: calc(var(--radius-lg) + 6px); box-sizing: border-box; }
+.tt-felt-in { width: 100%; height: 100%; box-sizing: border-box; }
+
+.tt-seat {
+  position: absolute; z-index: 5; display: flex; align-items: center; gap: 6px; box-sizing: border-box;
+  max-width: 46%; padding: 5px 8px 6px; border-radius: var(--radius);
+  --rl-sh-out: var(--rl-sh-contact), var(--rl-sh-drop);
+}
+.tt-seat.is-turn { --rl-sh-out: 0 0 0 2px var(--brass), 0 0 14px color-mix(in srgb, var(--brass) 55%, transparent), var(--rl-sh-drop); }
+.tt-seat.is-left { opacity: 0.6; }
+.tt-at-top { top: 6px; left: 50%; transform: translateX(-50%); }
+.tt-at-tl { top: 6px; left: 6px; }
+.tt-at-tr { top: 6px; right: 6px; }
+.tt-at-left, .tt-at-right { top: 50%; transform: translateY(-50%); flex-direction: column; gap: 2px; max-width: 30%; text-align: center; }
+.tt-n5 .tt-at-left, .tt-n5 .tt-at-right { top: 62%; }
+.tt-at-left { left: 6px; }
+.tt-at-right { right: 6px; }
+.tt-seat-main { display: flex; flex-direction: column; min-width: 0; max-width: 100%; }
+.tt-seat-name { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.tt-seat-sub { display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 12px; color: var(--ink-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.tt-seat-sub b { color: var(--ink); }
+.tt-chip { padding: 0 7px; border-radius: 999px; font-weight: 700; color: var(--ink); background: color-mix(in srgb, var(--seat) 45%, var(--edge)); box-shadow: inset 0 0 0 1.5px var(--seat); }
+.tt-chip.is-good { background: color-mix(in srgb, var(--ok) 45%, var(--edge)); box-shadow: inset 0 0 0 1.5px var(--ok); }
+.tt-chip.is-bad { background: color-mix(in srgb, var(--bad) 45%, var(--edge)); box-shadow: inset 0 0 0 1.5px var(--bad); }
+.tt-left-tag { color: var(--bad); }
+.tt-avatar { --rl-color: var(--seat); --rl-depth: 2px; flex: none; width: 30px; height: 30px; display: grid; place-items: center; font-size: 14px; font-weight: 700; text-shadow: 0 1px 1px rgba(0, 0, 0, 0.55); }
+.tt-dealer { --rl-color: var(--brass); --rl-depth: 2px; position: absolute; top: -8px; right: -8px; width: 20px; height: 20px; display: grid; place-items: center; font-size: 12px; font-weight: 800; color: var(--brass-ink); }
+.tt-seat-timer { position: absolute; left: 6px; right: 6px; bottom: 2px; height: 3px; border-radius: 2px; background: var(--surface-3); overflow: hidden; }
+.tt-seat-timer-fill { display: block; height: 100%; background: var(--seat); transform-origin: left; animation: tt-drain linear forwards; }
+@keyframes tt-drain { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+
+/* Trick: each card sits toward its owner's seat. */
+.tt-trick { --card-w: clamp(40px, min(12vw, 8.5vh), 74px); position: absolute; left: 50%; top: 52%; width: 0; height: 0; pointer-events: none; }
+.tt-played { position: absolute; left: 0; top: 0; line-height: 0; --px: 0; --py: 0; transform: translate(calc(-50% + var(--px) * var(--card-w)), calc(-50% + var(--py) * var(--card-w))); }
+.tt-p-bottom { --py: 0.7; }
+.tt-p-top { --py: -0.7; }
+.tt-p-left { --px: -0.95; }
+.tt-p-right { --px: 0.95; }
+.tt-p-tl { --px: -0.58; --py: -0.6; }
+.tt-p-tr { --px: 0.58; --py: -0.6; }
+.tt-n5 .tt-p-left { --py: 0.25; }
+.tt-n5 .tt-p-right { --py: 0.25; }
+.tt-played.is-win .cf-card.rl-card { box-shadow: 0 0 0 3px var(--brass), 1px 5px 10px rgba(0, 0, 0, 0.45); }
+.tt-trick[class*='to-'] .tt-played { animation: tt-out 440ms cubic-bezier(0.5, 0, 0.8, 0.5) calc(600ms + var(--k, 0) * 50ms) forwards; }
+.tt-trick.to-bottom { --tx: 0px; --ty: 150px; }
+.tt-trick.to-top { --tx: 0px; --ty: -150px; }
+.tt-trick.to-left { --tx: -160px; --ty: 0px; }
+.tt-trick.to-right { --tx: 160px; --ty: 0px; }
+.tt-trick.to-tl { --tx: -130px; --ty: -120px; }
+.tt-trick.to-tr { --tx: 130px; --ty: -120px; }
+@keyframes tt-out { 60% { opacity: 1; } to { opacity: 0; translate: var(--tx) var(--ty); scale: 0.7; } }
+
+/* Score sheet */
+.tt-sheet-wrap { position: absolute; inset: 0; z-index: 20; display: grid; place-items: center; padding: 6px; }
+.tt-sheet { width: min(100%, 400px); max-height: 100%; overflow: auto; box-sizing: border-box; padding: 10px 12px; border-radius: var(--radius); color: var(--edge); animation: tt-pop 200ms var(--ease) both; }
+@keyframes tt-pop { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: none; } }
+.tt-sheet-title { display: block; font-weight: 700; font-size: 15px; margin-bottom: 4px; }
+.tt-sheet-note { display: block; font-size: 12px; margin-top: 4px; }
+.tt-score { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; table-layout: fixed; }
+.tt-score th { font-size: 12px; font-weight: 600; text-align: right; padding: 1px 3px; color: color-mix(in srgb, var(--edge) 65%, transparent); }
+.tt-score th:first-child { width: 40%; }
+.tt-score td { text-align: right; padding: 3px; border-top: 1px solid color-mix(in srgb, var(--edge) 22%, transparent); overflow-wrap: anywhere; }
+.tt-score td:first-child { text-align: left; }
+.tt-score tr.is-top td { font-weight: 700; background: color-mix(in srgb, var(--brass) 40%, transparent); }
+.tt-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; background: var(--seat); }
+
+/* Last trick peek */
+.tt-lastbtn { font-size: 13px; }
+.tt-last { --card-w: 44px; display: flex; justify-content: center; gap: 8px; }
+.tt-last-card { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; flex: 0 1 60px; line-height: 0; }
+.tt-last-card .cf-card { --card-w: inherit; }
+.tt-last-card.is-win .cf-card.rl-card { box-shadow: 0 0 0 3px var(--brass); }
+.tt-last-name { max-width: 100%; font-size: 12px; line-height: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Celebration */
+.tt-party { position: absolute; inset: 0; z-index: 25; overflow: hidden; pointer-events: none; }
+.tt-party i { position: absolute; top: -12px; width: 8px; height: 12px; border-radius: 2px; background: var(--c); opacity: 0; animation: tt-fall 1.8s var(--ease) forwards; }
+@keyframes tt-fall { 0% { opacity: 1; translate: 0 0; rotate: 0deg; } 100% { opacity: 0; translate: 14px 300px; rotate: 420deg; } }
+
+/* Bottom: own seat, actions, hand */
+.tt-bottom { flex: none; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.tt-me { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 8px; width: 100%; }
+.tt-me .tt-seat { position: relative; max-width: 100%; }
+.tt-me .tt-seat-main { flex-direction: row; align-items: center; gap: 10px; }
+.tt-actions { display: flex; align-items: center; justify-content: center; gap: 6px; }
+.tt-btn { --rl-depth: 4px; min-width: 44px; min-height: 44px; margin-bottom: 4px; padding: 0 14px; border-radius: var(--radius); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+.tt-btn:disabled { opacity: 0.55; cursor: default; }
+.tt-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.tt-num { min-width: 34px; text-align: center; font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; }
+
+.tt-hand { width: 100%; display: flex; flex-direction: column; align-items: center; padding-top: 12px; }
+.tt-row { position: relative; height: calc(var(--card-w) * 1.4); flex: none; }
+.tt-row + .tt-row { margin-top: calc(46px - var(--card-w) * 1.4); }
+.tt-card {
+  position: absolute; top: 0; margin: 0; padding: 0; border: 0; background: none; line-height: 0; cursor: default;
+  border-radius: calc(var(--card-w) * 0.09); transform: translateY(var(--dy, 0px)) rotate(var(--rot, 0deg)); transform-origin: 50% 85%;
+  transition: transform var(--t) var(--ease);
+  animation: tt-deal 420ms var(--rl-heavy) both; animation-delay: calc(var(--i, 0) * 30ms);
+}
+@keyframes tt-deal { from { opacity: 0; translate: 0 -120px; scale: 0.75; rotate: -12deg; } 30% { opacity: 1; } to { opacity: 1; translate: 0 0; scale: 1; rotate: 0deg; } }
+.tt-card .cf-card, .tt-card .cf-flipin, .tt-played .cf-card { --card-w: inherit; }
+.tt-card:disabled { opacity: 1; }
+.tt-card.is-legal { cursor: pointer; transform: translateY(calc(var(--dy, 0px) - 5px)) rotate(var(--rot, 0deg)); }
+.tt-card.is-legal .cf-card.rl-card { box-shadow: 0 0 0 2px color-mix(in srgb, var(--brass) 60%, transparent), var(--cf-sh); }
+.tt-card.is-new .cf-card.rl-card { box-shadow: 0 0 0 2px var(--info), var(--cf-sh); }
+.tt-card:not(:disabled) { cursor: pointer; }
+.tt-card.is-up { transform: translateY(calc(var(--dy, 0px) - 14px)) rotate(0deg); }
+.tt-card.is-up .cf-card.rl-card { box-shadow: 0 0 0 3px var(--brass), 3px 9px 14px rgba(0, 0, 0, 0.45); }
+.tt-card:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .tt-card, .tt-sheet, .tt-trick[class*='to-'] .tt-played, .tt-seat-timer-fill, .tt-party i { animation: none !important; transition: none; }
+}
+html.lite .tt-card, html.lite .tt-sheet, html.lite .tt-trick[class*='to-'] .tt-played, html.lite .tt-party i { animation: none !important; transition: none; }
+
+@media (max-width: 420px) { .tt-root { padding-left: 2px; padding-right: 2px; } }
+@media (max-width: 360px) {
+  .tt-head { gap: 2px 6px; }
+  .tt-btn { padding: 0 8px; }
+  .tt-actions { gap: 4px; }
+  .tt-score { font-size: 12px; }
+  .tt-score th, .tt-score td { padding-left: 2px; padding-right: 2px; }
+  .tt-score th:first-child { width: 28%; }
+  .tt-sheet { padding: 8px 6px; }
+}
+
+/* Small phones held upright: side seats drop their initial so they clear the top seat. */
+@media (max-height: 600px) { .tt-at-left .tt-avatar, .tt-at-right .tt-avatar { display: none; } }
+
+/* Short screens (landscape phones): status shares the header row, own seat shares the actions row. */
+@media (max-height: 500px) {
+  .tt-root { padding: 3px 8px 4px; gap: 2px; }
+  .tt-head { flex-wrap: nowrap; }
+  .tt-round { font-size: 13px; }
+  .tt-note { flex: 0 1 auto; }
+  .tt-minor { display: none; }
+  .tt-status { order: 0; flex: 1 1 0; font-size: 12px; min-height: 18px; line-height: 15px; }
+  .tt-secs { order: 5; }
+  .tt-table { min-height: 92px; }
+  .tt-felt { --rl-frame: 7px; }
+  .tt-seat { padding: 2px 6px 4px; gap: 4px; }
+  .tt-avatar, .tt-at-left .tt-avatar, .tt-at-right .tt-avatar { display: none; }
+  .tt-at-top, .tt-at-tl, .tt-at-tr { top: 2px; }
+  .tt-at-top .tt-seat-main { flex-direction: row; gap: 8px; align-items: center; }
+  .tt-at-left, .tt-at-right { gap: 0; }
+  .tt-seat-sub { font-size: 12px; gap: 4px; }
+  .tt-dealer { width: 18px; height: 18px; font-size: 12px; }
+  .tt-trick { --card-w: clamp(28px, 9vh, 42px); top: 56%; }
+  .tt-hand { padding-top: 8px; }
+  .tt-me .tt-seat { padding: 2px 8px 4px; }
+  .tt-btn { margin-bottom: 2px; --rl-depth: 2px; }
+  .tt-sheet-wrap { padding: 2px; }
+  .tt-sheet { padding: 4px 10px; }
+  .tt-sheet-title { font-size: 13px; margin-bottom: 0; }
+  .tt-score { font-size: 12px; }
+  .tt-score td { padding: 0 3px; }
+}
+
+/* The smallest landscape phones: every spare line goes to the cards. */
+@media (max-height: 340px) {
+  .tt-root { gap: 0; padding-top: 1px; padding-bottom: 1px; }
+  .tt-table { min-height: 58px; }
+  .tt-felt { --rl-frame: 4px; }
+  .tt-hand { padding-top: 4px; }
+  .tt-seat-main, .tt-at-top .tt-seat-main { flex-direction: row; gap: 6px; align-items: center; }
+  .tt-at-left, .tt-at-right { max-width: 40%; }
+}
+
+/* Room for the actions row is kept even when it is empty, so the table does not move. */
+.tt-me { min-height: 48px; }
+
+/* Bid and pass keys lie on the table, so the table and hand never move when they appear. */
+.tt-table > .tt-actions { position: absolute; left: 4px; right: 4px; bottom: 8px; z-index: 15; flex-wrap: wrap; }
+@media (max-height: 500px) { .tt-table > .tt-actions { bottom: 2px; } }

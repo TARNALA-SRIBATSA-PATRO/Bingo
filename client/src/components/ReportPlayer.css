@@ -62,3 +62,21 @@
 .report-details:focus-visible { outline: none; border-color: var(--brass); }
 
 .report-actions { display: flex; justify-content: flex-end; gap: 8px; }
+
+/* Report and block sheet (PlayerSafety.jsx) */
+.safety-block {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.safety-block .btn { align-self: flex-start; max-width: 100%; white-space: normal; }
+.safety-report { display: flex; flex-direction: column; gap: 8px; }
+.safety-head { font-size: 1rem; margin: 0; }
+.report-reason span { min-width: 0; overflow-wrap: anywhere; }
+.report-actions { flex-wrap: wrap; }
+.report-actions .btn { white-space: normal; }
+@media (max-width: 359px) {
+  .report-reasons { grid-template-columns: 1fr; }
+}

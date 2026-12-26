@@ -219,7 +219,7 @@ export default function BotBoardModal({
 
             {/* Continuous SVG cut lines for bot's completed rows/cols/diagonals */}
             {Object.keys(lineCoords).length > 0 && (
-              <svg
+              <svg aria-hidden="true" focusable="false"
                 className="bot-board-lines-svg"
                 width={svgSize.w}
                 height={svgSize.h}

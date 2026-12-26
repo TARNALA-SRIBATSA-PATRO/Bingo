@@ -1,0 +1,11 @@
+{
+ "w": [
+  1,
+  0,
+  0.485,
+  0
+ ],
+ "iterations": 150,
+ "vsDefaultRate": 0.6083333333333333,
+ "vsGreedyRate": 0.9
+}

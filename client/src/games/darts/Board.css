@@ -1,0 +1,333 @@
+/* Darts board. Tokens from App.css only (pure white / black only for light and shadow);
+   player colours come in as inline fills. Portrait: board on top, score plaque below.
+   Landscape: board left, plaque right. Nothing here has a fixed width, so no width overflows. */
+.drt {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  max-width: 1400px;
+  margin: 0 auto;
+  box-sizing: border-box;
+  font-family: var(--font);
+  color: var(--ink);
+  overflow: hidden;
+}
+
+/* ---- the wall and the board ------------------------------------------------------------- */
+.drt-wall {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 220px;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: inset 2px 3px 12px rgba(0, 0, 0, 0.6), 0 1px 0 rgba(255, 255, 255, 0.1);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+/* A warm cone of light from the lamp above the board, top left. */
+.drt-lamp {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 70% 60% at 38% 30%, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0) 70%),
+    radial-gradient(ellipse 120% 90% at 50% 50%, rgba(0, 0, 0, 0) 55%, rgba(0, 0, 0, 0.45) 100%);
+}
+.drt-svg {
+  position: absolute;
+  inset: 8px;
+  width: calc(100% - 16px);
+  height: calc(100% - 16px);
+  display: block;
+  overflow: visible;
+  outline: none;
+  touch-action: none;
+}
+.drt-myturn .drt-svg { cursor: crosshair; }
+.drt-svg:focus-visible { filter: drop-shadow(0 0 3px var(--brass)); }
+
+.drt-surround { fill: color-mix(in srgb, var(--edge) 55%, #000); }
+.drt-surround-edge { fill: none; stroke: color-mix(in srgb, #fff 55%, var(--ink-3)); stroke-width: 2.4; opacity: 0.75; }
+.drt-numring-wire { fill: none; stroke: color-mix(in srgb, #fff 60%, var(--ink-3)); stroke-width: 1.2; opacity: 0.7; }
+.drt-num {
+  fill: color-mix(in srgb, #fff 90%, var(--brass));
+  font-family: var(--font);
+  font-size: 23px;
+  font-weight: 700;
+  paint-order: stroke;
+  stroke: rgba(0, 0, 0, 0.45);
+  stroke-width: 1.2px;
+  pointer-events: none;
+}
+.drt-bed-dk { fill: color-mix(in srgb, var(--edge) 30%, #000); }
+.drt-bed-lt { fill: color-mix(in srgb, color-mix(in srgb, var(--brass) 26%, #fff) 88%, #000); }
+.drt-ring-a { fill: color-mix(in srgb, var(--bad) 80%, #000); }
+.drt-ring-b { fill: color-mix(in srgb, var(--ok) 70%, #000); }
+/* sisal fibre over the whole scoring area */
+.drt-fibre { opacity: 0.55; mix-blend-mode: multiply; pointer-events: none; }
+.drt-wire path, .drt-wire circle {
+  fill: none;
+  stroke: color-mix(in srgb, #fff 62%, var(--ink-3));
+  stroke-width: 1.05;
+  opacity: 0.9;
+}
+.drt-wire-lit circle { fill: none; stroke: #fff; stroke-width: 0.45; opacity: 0.45; }
+
+/* ---- darts ------------------------------------------------------------------------------- */
+.drt-dart { pointer-events: none; }
+.drt-dart line { stroke-linecap: round; }
+.drt-dart-shadow { fill: #000; opacity: 0.35; }
+.drt-dart-point { stroke: color-mix(in srgb, #fff 70%, var(--ink-3)); stroke-width: 1.3; }
+.drt-dart-barrel { stroke: color-mix(in srgb, var(--ink-3) 55%, #000); stroke-width: 4.4; }
+.drt-dart-knurl { stroke: color-mix(in srgb, #fff 55%, var(--ink-3)); stroke-width: 4.4; stroke-dasharray: 0.8 1.2; opacity: 0.55; }
+.drt-dart-lit { stroke: #fff; stroke-width: 0.9; opacity: 0.55; }
+.drt-dart-shaft { stroke: color-mix(in srgb, var(--edge) 60%, #000); stroke-width: 2.2; }
+.drt-flight { stroke: rgba(0, 0, 0, 0.55); stroke-width: 0.5; stroke-linejoin: round; }
+.drt-flight-dk { filter: brightness(0.7); }
+.drt-flight-gloss { fill: #fff; opacity: 0.28; }
+.drt-wobble { transform-box: fill-box; transform-origin: 0 100%; animation: drt-wobble 620ms cubic-bezier(0.3, 0.6, 0.3, 1); }
+@keyframes drt-wobble {
+  0% { transform: rotate(-7deg); }
+  25% { transform: rotate(5deg); }
+  50% { transform: rotate(-3deg); }
+  75% { transform: rotate(1.4deg); }
+  100% { transform: rotate(0); }
+}
+.drt-stuck-bust { opacity: 0.6; }
+.drt-flash { fill: none; stroke: var(--brass); stroke-width: 3; transform-box: fill-box; transform-origin: center; animation: drt-flash 600ms ease-out forwards; }
+@keyframes drt-flash { from { transform: scale(0.4); opacity: 1; } to { transform: scale(3.4); opacity: 0; } }
+
+/* ---- aim reticle with hand sway ---------------------------------------------------------- */
+.drt-reticle line { stroke: #fff; stroke-width: 1.6; stroke-linecap: round; filter: drop-shadow(0 0 1px #000); }
+.drt-spread { fill: rgba(255, 255, 255, 0.12); stroke: #fff; stroke-width: 1.2; stroke-dasharray: 3 3; }
+.drt-spread2 { fill: none; stroke: rgba(255, 255, 255, 0.45); stroke-width: 0.8; stroke-dasharray: 2 4; }
+.drt-sway-dot { fill: var(--brass); stroke: #000; stroke-width: 0.6; }
+.drt-sway { animation: drt-sway 2.3s ease-in-out infinite; }
+@keyframes drt-sway {
+  0% { transform: translate(0, 0); }
+  20% { transform: translate(var(--sw), calc(var(--sw) * -0.4)); }
+  45% { transform: translate(calc(var(--sw) * -0.5), calc(var(--sw) * 0.8)); }
+  70% { transform: translate(calc(var(--sw) * -0.8), calc(var(--sw) * -0.6)); }
+  100% { transform: translate(0, 0); }
+}
+
+/* ---- overlays on the wall ---------------------------------------------------------------- */
+.drt-timer {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  top: 6px;
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+  z-index: 2;
+}
+.drt-timer span { display: block; height: 100%; background: var(--brass); transform-origin: left; transition: transform 250ms linear; }
+.drt-timer span.drt-timer-low { background: var(--bad); }
+.drt-hud {
+  position: absolute;
+  top: 14px;
+  left: 10px;
+  right: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  pointer-events: none;
+  z-index: 2;
+}
+.drt-chip, .drt-aimchip {
+  max-width: 100%;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface) 82%, transparent);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-sizing: border-box;
+}
+.drt-aimchip {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  max-width: calc(100% - 120px);
+  z-index: 2;
+  pointer-events: none;
+  font-variant-numeric: tabular-nums;
+}
+.drt-quiver {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  display: flex;
+  gap: 5px;
+  z-index: 2;
+  padding: 5px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface) 75%, transparent);
+  pointer-events: none;
+}
+.drt-quiver i {
+  width: 7px;
+  height: 24px;
+  border-radius: 3px 3px 1px 1px;
+  background: linear-gradient(180deg, var(--c) 0 38%, color-mix(in srgb, var(--ink-3) 60%, #000) 38% 100%);
+  opacity: 0.22;
+  transition: opacity var(--t-fast, 150ms);
+}
+.drt-quiver i.on { opacity: 1; }
+.drt-callout {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  transform: translate(-50%, -50%);
+  z-index: 3;
+  max-width: 80%;
+  padding: 6px 18px;
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  border: 2px solid var(--brass);
+  color: var(--ink);
+  font-size: clamp(22px, 6vmin, 44px);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  pointer-events: none;
+  animation: drt-callout 1.6s ease-out forwards;
+  overflow-wrap: anywhere;
+}
+.drt-callout-bust { border-color: var(--bad); color: var(--bad); }
+@keyframes drt-callout {
+  0% { opacity: 0; transform: translate(-50%, -40%) scale(0.85); }
+  15% { opacity: 1; transform: translate(-50%, -50%) scale(1.04); }
+  25% { transform: translate(-50%, -50%) scale(1); }
+  80% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* ---- side: status, checkout and the score plaque ----------------------------------------- */
+.drt-side {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  max-height: 44%;
+  overflow-y: auto;
+}
+.drt-status {
+  margin: 0;
+  min-height: 20px;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.drt-checkout {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.drt-checkout b {
+  padding: 2px 9px;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--brass) 22%, var(--surface));
+  border: 1px solid var(--brass-line, var(--line));
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.drt-checkout em { font-style: normal; color: var(--ink-3); }
+.drt-plaque {
+  border-radius: var(--radius);
+  padding: 6px 8px;
+  min-width: 0;
+  box-sizing: border-box;
+}
+.drt-scores { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.drt-scores td { padding: 4px 4px; vertical-align: middle; font-size: 14px; color: var(--ink); }
+.drt-scores tr + tr td { border-top: 1px solid color-mix(in srgb, var(--line) 70%, transparent); }
+.drt-who { width: 44%; }
+.drt-who { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.drt-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; box-shadow: inset -1px -1px 2px rgba(0, 0, 0, 0.4); }
+.drt-name { font-weight: 600; }
+.drt-legs { width: 18%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.drt-legs i { display: inline-block; width: 9px; height: 9px; margin-right: 3px; border-radius: 50%; border: 1.5px solid var(--brass); box-sizing: border-box; }
+.drt-legs i.on { background: var(--brass); }
+.drt-small { font-size: 12px; color: var(--ink-2); }
+.drt-last { width: 16%; text-align: right; color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.drt-bustv { color: var(--bad); font-weight: 600; }
+.drt-rem { width: 22%; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.drt-rem b { font-size: 20px; font-variant-numeric: tabular-nums; color: var(--brass); }
+.drt-rem-clock b { font-size: 14px; }
+.drt-row-now td { background: color-mix(in srgb, var(--brass) 12%, transparent); }
+.drt-row-now .drt-name { color: var(--brass); }
+.drt-row-out { opacity: 0.5; }
+.drt-row-out em { font-style: normal; font-size: 12px; }
+.drt-visit { display: flex; gap: 6px; margin-top: 6px; }
+.drt-slot {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  background: rgba(0, 0, 0, 0.28);
+  box-shadow: inset 1px 2px 4px rgba(0, 0, 0, 0.45);
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.drt-slot-bust { color: var(--bad); }
+.drt-slot-hit { color: var(--ok); }
+
+/* Landscape and wide screens: board left, plaque right. */
+@media (orientation: landscape) and (min-width: 560px) {
+  .drt { flex-direction: row; }
+  .drt-wall { min-height: 0; }
+  .drt-side { flex: 0 1 clamp(220px, 34%, 380px); max-height: none; justify-content: center; }
+}
+/* Short landscape phones: tighter side panel. */
+@media (orientation: landscape) and (max-height: 460px) {
+  .drt-side { gap: 4px; }
+  .drt-scores td { padding: 2px 4px; }
+  .drt-rem b { font-size: 17px; }
+  .drt-visit { margin-top: 4px; }
+  .drt-slot { min-height: 24px; }
+}
+/* Narrow portrait phones. */
+@media (max-width: 360px) {
+  .drt-scores td { font-size: 13px; }
+  .drt-rem b { font-size: 18px; }
+}
+
+/* Lite and reduced motion: flat and still. */
+html.lite .drt-sway, html.lite .drt-wobble, html.lite .drt-flash, html.lite .drt-callout { animation: none; }
+html.lite .drt-flash { display: none; }
+html.lite .drt-lamp { background: none; }
+html.lite .drt-fibre, html.lite .drt-wire-lit { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .drt-sway, .drt-wobble, .drt-flash, .drt-callout { animation: none; }
+  .drt-flash { display: none; }
+}

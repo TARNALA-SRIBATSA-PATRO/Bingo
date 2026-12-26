@@ -119,11 +119,11 @@
 .btn-whatsapp {
   background: var(--ok-soft);
   color: var(--ok);
-  border-color: rgba(95, 197, 133, 0.4);
+  border-color: color-mix(in srgb, var(--ok) 40%, transparent);
   text-decoration: none;
 }
 
 .btn-whatsapp:hover {
-  background: rgba(95, 197, 133, 0.22);
+  background: color-mix(in srgb, var(--ok) 22%, transparent);
   color: var(--ok);
 }

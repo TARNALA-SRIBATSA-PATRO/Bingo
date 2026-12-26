@@ -132,7 +132,7 @@ async function pushToAdmins(msg) {
     supportId: msg.id,
     title: `Support: ${TOPIC_LABELS[msg.topic] || 'Message'} from ${who}`,
     body: msg.message.length > 140 ? `${msg.message.slice(0, 137)}...` : msg.message,
-    icon: '/icons/icon-192-v3.png',
+    icon: '/icons/icon-v5-192.png',
     url: `${ADMIN_PATH}#support`,
     timestamp: msg.createdAt
   });
@@ -208,6 +208,8 @@ export function registerSupport(app, io) {
     }
 
     const playerId = cleanText(b.playerId, 64);
+    // Device details only when the sender ticked the box (older clients send no flag).
+    const noDevice = b.device === false;
     const msg = {
       id: `sup_${Date.now().toString(36)}_${crypto.randomBytes(4).toString('hex')}`,
       createdAt: Date.now(),
@@ -219,7 +221,7 @@ export function registerSupport(app, io) {
       version: cleanText(b.version, 20) || null,
       path: cleanText(b.path, 120) || null,
       standalone: b.standalone === true,
-      userAgent: cleanText(b.userAgent || req.headers['user-agent'] || '', 200) || null,
+      userAgent: noDevice ? null : cleanText(b.userAgent || req.headers['user-agent'] || '', 200) || null,
       read: false,
       resolved: false,
       resolvedAt: null,

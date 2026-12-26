@@ -1,0 +1,68 @@
+science|1|Which planet is known as the Red Planet?|Mars;Venus;Jupiter;Mercury|किस ग्रह को लाल ग्रह कहा जाता है?|मंगल;शुक्र;बृहस्पति;बुध
+science|1|Which is the largest planet in the Solar System?|Jupiter;Saturn;Earth;Neptune|सौरमंडल का सबसे बड़ा ग्रह कौन सा है?|बृहस्पति;शनि;पृथ्वी;वरुण
+science|1|Which is the closest planet to the Sun?|Mercury;Venus;Earth;Mars|सूरज के सबसे नज़दीक का ग्रह कौन सा है?|बुध;शुक्र;पृथ्वी;मंगल
+science|1|Which planet is known for its prominent rings?|Saturn;Mars;Mercury;Venus|कौन सा ग्रह अपने प्रमुख छल्लों के लिए जाना जाता है?|शनि;मंगल;बुध;शुक्र
+science|1|How many planets are in the Solar System?|8;7;9;10|सौरमंडल में कितने ग्रह हैं?|=;=;=;=
+science|1|What is the Sun?|A star;A planet;A moon;A comet|सूरज क्या है?|एक तारा;एक ग्रह;एक चंद्रमा;एक धूमकेतु
+science|1|What is the natural satellite of the Earth?|Moon;Sun;Mars;Venus|पृथ्वी का प्राकृतिक उपग्रह कौन सा है?|चंद्रमा;सूरज;मंगल;शुक्र
+science|1|Which gas do humans need to breathe to live?|Oxygen;Nitrogen;Carbon dioxide;Helium|जीवित रहने के लिए इंसान को कौन सी गैस साँस में चाहिए?|ऑक्सीजन;नाइट्रोजन;कार्बन डाइऑक्साइड;हीलियम
+science|1|Which gas do plants take in for photosynthesis?|Carbon dioxide;Oxygen;Nitrogen;Hydrogen|प्रकाश संश्लेषण के लिए पौधे कौन सी गैस लेते हैं?|कार्बन डाइऑक्साइड;ऑक्सीजन;नाइट्रोजन;हाइड्रोजन
+science|1|What is the chemical formula for water?|H2O;CO2;O2;NaCl|पानी का रासायनिक सूत्र क्या है?|=;=;=;=
+science|1|What is the chemical formula for common salt?|NaCl;H2O;CO2;KCl|साधारण नमक का रासायनिक सूत्र क्या है?|=;=;=;=
+science|1|At what temperature in Celsius does water boil at sea level?|100;90;80;120|समुद्र तल पर पानी कितने डिग्री सेल्सियस पर उबलता है?|=;=;=;=
+science|1|At what temperature in Celsius does water freeze?|0;10;-10;32|पानी कितने डिग्री सेल्सियस पर जमता है?|=;=;=;=
+science|1|How many bones does a typical adult human body have?|206;106;306;156|एक सामान्य वयस्क इंसान के शरीर में कितनी हड्डियाँ होती हैं?|=;=;=;=
+science|1|Which organ pumps blood around the body?|Heart;Lungs;Liver;Kidney|कौन सा अंग पूरे शरीर में खून पंप करता है?|हृदय;फेफड़े;यकृत;गुर्दा
+science|1|Which organ do we use to see?|Eyes;Ears;Nose;Skin|हम देखने के लिए किस अंग का उपयोग करते हैं?|आँखें;कान;नाक;त्वचा
+science|1|Which part of the plant makes food using sunlight?|Leaf;Root;Stem;Flower|पौधे का कौन सा भाग सूरज की रोशनी से भोजन बनाता है?|पत्ती;जड़;तना;फूल
+science|1|Which part of the plant absorbs water from the soil?|Root;Leaf;Flower;Fruit|पौधे का कौन सा भाग मिट्टी से पानी सोखता है?|जड़;पत्ती;फूल;फल
+science|1|Which animal is the largest mammal?|Blue whale;Elephant;Giraffe;Hippopotamus|सबसे बड़ा स्तनपायी कौन सा है?|नीली व्हेल;हाथी;जिराफ़;दरियाई घोड़ा
+science|1|Which is the fastest land animal?|Cheetah;Lion;Horse;Leopard|सबसे तेज़ दौड़ने वाला ज़मीनी जानवर कौन सा है?|चीता;शेर;घोड़ा;तेंदुआ
+science|1|Which is the tallest animal?|Giraffe;Elephant;Camel;Horse|सबसे ऊँचा जानवर कौन सा है?|जिराफ़;हाथी;ऊँट;घोड़ा
+science|1|Which animal is known as the ship of the desert?|Camel;Horse;Donkey;Elephant|किस जानवर को रेगिस्तान का जहाज़ कहा जाता है?|ऊँट;घोड़ा;गधा;हाथी
+science|1|How many legs does a spider have?|8;6;4;10|मकड़ी के कितने पैर होते हैं?|=;=;=;=
+science|1|How many legs does an insect have?|6;4;8;10|एक कीट के कितने पैर होते हैं?|=;=;=;=
+science|1|Which is the hardest natural substance?|Diamond;Gold;Iron;Quartz|सबसे कठोर प्राकृतिक पदार्थ कौन सा है?|हीरा;सोना;लोहा;स्फटिक
+science|1|Which metal is liquid at room temperature?|Mercury;Iron;Copper;Aluminium|कमरे के तापमान पर कौन सी धातु तरल होती है?|पारा;लोहा;ताँबा;एल्युमिनियम
+science|2|What is the chemical symbol for gold?|Au;Ag;Gd;Go|सोने का रासायनिक प्रतीक क्या है?|=;=;=;=
+science|2|What is the chemical symbol for iron?|Fe;Ir;In;I|लोहे का रासायनिक प्रतीक क्या है?|=;=;=;=
+science|2|What is the chemical symbol for silver?|Ag;Au;Si;Sv|चाँदी का रासायनिक प्रतीक क्या है?|=;=;=;=
+science|2|Which gas makes up most of the Earth's atmosphere?|Nitrogen;Oxygen;Carbon dioxide;Argon|पृथ्वी के वायुमंडल का अधिकांश भाग कौन सी गैस है?|नाइट्रोजन;ऑक्सीजन;कार्बन डाइऑक्साइड;आर्गन
+science|2|What force pulls objects towards the Earth?|Gravity;Magnetism;Friction;Inertia|कौन सा बल वस्तुओं को पृथ्वी की ओर खींचता है?|गुरुत्वाकर्षण;चुंबकत्व;घर्षण;जड़त्व
+science|2|Who proposed the law of gravity after seeing an apple fall, according to the popular story?|Isaac Newton;Albert Einstein;Galileo;Thomas Edison|लोकप्रिय कहानी के अनुसार सेब गिरते देखकर गुरुत्वाकर्षण का नियम किसने दिया?|आइज़ैक न्यूटन;अल्बर्ट आइंस्टीन;गैलीलियो;थॉमस एडिसन
+science|2|Who is famous for the theory of relativity?|Albert Einstein;Isaac Newton;Niels Bohr;Marie Curie|सापेक्षता के सिद्धांत के लिए कौन प्रसिद्ध है?|अल्बर्ट आइंस्टीन;आइज़ैक न्यूटन;नील्स बोर;मैरी क्यूरी
+science|2|Who invented the practical electric light bulb?|Thomas Edison;Alexander Graham Bell;Nikola Tesla;James Watt|व्यावहारिक बिजली का बल्ब किसने बनाया?|थॉमस एडिसन;अलेक्जेंडर ग्राहम बेल;निकोला टेस्ला;जेम्स वाट
+science|2|Who invented the telephone?|Alexander Graham Bell;Thomas Edison;Marconi;Newton|टेलीफ़ोन का आविष्कार किसने किया?|अलेक्जेंडर ग्राहम बेल;थॉमस एडिसन;मार्कोनी;न्यूटन
+science|2|Which scientist from India won the Nobel Prize in Physics in 1930?|C. V. Raman;Homi Bhabha;Jagadish Bose;Vikram Sarabhai|1930 में भौतिकी का नोबेल पुरस्कार किस भारतीय वैज्ञानिक को मिला?|सी. वी. रमन;होमी भाभा;जगदीश बोस;विक्रम साराभाई
+science|2|What is the unit of electric current?|Ampere;Volt;Ohm;Watt|विद्युत धारा की इकाई क्या है?|एम्पियर;वोल्ट;ओम;वाट
+science|2|What is the unit of force?|Newton;Joule;Pascal;Watt|बल की इकाई क्या है?|न्यूटन;जूल;पास्कल;वाट
+science|2|What is the unit of energy?|Joule;Newton;Pascal;Hertz|ऊर्जा की इकाई क्या है?|जूल;न्यूटन;पास्कल;हर्ट्ज़
+science|2|Which vitamin do we get from sunlight?|Vitamin D;Vitamin A;Vitamin C;Vitamin K|हमें सूरज की रोशनी से कौन सा विटामिन मिलता है?|विटामिन डी;विटामिन ए;विटामिन सी;विटामिन के
+science|2|Which vitamin is found in oranges and lemons?|Vitamin C;Vitamin D;Vitamin B12;Vitamin K|संतरे और नींबू में कौन सा विटामिन होता है?|विटामिन सी;विटामिन डी;विटामिन बी12;विटामिन के
+science|2|Which blood cells carry oxygen?|Red blood cells;White blood cells;Platelets;Plasma|कौन सी रक्त कोशिकाएँ ऑक्सीजन ले जाती हैं?|लाल रक्त कोशिकाएँ;श्वेत रक्त कोशिकाएँ;प्लेटलेट्स;प्लाज़्मा
+science|2|Which organ filters blood and makes urine?|Kidney;Heart;Stomach;Brain|कौन सा अंग खून को छानकर मूत्र बनाता है?|गुर्दा;हृदय;पेट;मस्तिष्क
+science|2|What do bees collect from flowers to make honey?|Nectar;Pollen;Leaves;Water|मधुमक्खियाँ शहद बनाने के लिए फूलों से क्या इकट्ठा करती हैं?|मकरंद;परागकण;पत्तियाँ;पानी
+science|2|What is a baby frog called?|Tadpole;Cub;Calf;Caterpillar|मेंढक के बच्चे को क्या कहते हैं?|टैडपोल;शावक;बछड़ा;इल्ली
+science|2|Which gas is called laughing gas?|Nitrous oxide;Oxygen;Methane;Helium|किस गैस को हँसाने वाली गैस कहते हैं?|नाइट्रस ऑक्साइड;ऑक्सीजन;मीथेन;हीलियम
+science|2|What type of energy does the Sun mainly give us?|Light and heat;Sound;Magnetic;Nuclear waste|सूरज हमें मुख्य रूप से किस प्रकार की ऊर्जा देता है?|प्रकाश और ऊष्मा;ध्वनि;चुंबकीय;परमाणु कचरा
+science|2|Which instrument is used to see very small things?|Microscope;Telescope;Periscope;Stethoscope|बहुत छोटी चीज़ें देखने के लिए किस यंत्र का उपयोग होता है?|सूक्ष्मदर्शी;दूरबीन;परिदर्शी;स्टेथोस्कोप
+science|2|Which instrument is used to see faraway stars?|Telescope;Microscope;Thermometer;Barometer|दूर के तारे देखने के लिए किस यंत्र का उपयोग होता है?|दूरबीन;सूक्ष्मदर्शी;थर्मामीटर;बैरोमीटर
+science|2|Which instrument measures temperature?|Thermometer;Barometer;Speedometer;Seismograph|कौन सा यंत्र तापमान मापता है?|थर्मामीटर;बैरोमीटर;स्पीडोमीटर;सिस्मोग्राफ
+science|3|What is the powerhouse of the cell?|Mitochondria;Nucleus;Ribosome;Cell wall|कोशिका का पावरहाउस किसे कहते हैं?|माइटोकॉन्ड्रिया;केंद्रक;राइबोसोम;कोशिका भित्ति
+science|3|What is the green pigment in plants called?|Chlorophyll;Melanin;Haemoglobin;Keratin|पौधों में हरे रंग का वर्णक क्या कहलाता है?|क्लोरोफिल;मेलेनिन;हीमोग्लोबिन;केराटिन
+science|3|What is the speed of light, approximately?|300,000 km per second;3,000 km per second;30,000 km per second;3 million km per second|प्रकाश की गति लगभग कितनी है?|3,00,000 किमी प्रति सेकंड;3,000 किमी प्रति सेकंड;30,000 किमी प्रति सेकंड;30 लाख किमी प्रति सेकंड
+science|3|What is the atomic number of hydrogen?|1;2;8;6|हाइड्रोजन का परमाणु क्रमांक क्या है?|=;=;=;=
+science|3|What is the atomic number of carbon?|6;12;8;14|कार्बन का परमाणु क्रमांक क्या है?|=;=;=;=
+science|3|Which planet has the shortest year?|Mercury;Venus;Mars;Earth|किस ग्रह का वर्ष सबसे छोटा होता है?|बुध;शुक्र;मंगल;पृथ्वी
+science|3|Which planet is the hottest in the Solar System?|Venus;Mercury;Mars;Jupiter|सौरमंडल का सबसे गर्म ग्रह कौन सा है?|शुक्र;बुध;मंगल;बृहस्पति
+science|3|What is the largest organ of the human body?|Skin;Liver;Brain;Lungs|मानव शरीर का सबसे बड़ा अंग कौन सा है?|त्वचा;यकृत;मस्तिष्क;फेफड़े
+science|3|What is the pH of pure water?|7;1;10;14|शुद्ध पानी का pH कितना होता है?|=;=;=;=
+science|3|Which gas is most responsible for global warming from burning fuels?|Carbon dioxide;Oxygen;Helium;Neon|ईंधन जलाने से ग्लोबल वार्मिंग के लिए सबसे ज़्यादा ज़िम्मेदार गैस कौन सी है?|कार्बन डाइऑक्साइड;ऑक्सीजन;हीलियम;नियॉन
+science|3|Which is the chemical name for table sugar?|Sucrose;Glucose;Lactose;Maltose|खाने की चीनी का रासायनिक नाम क्या है?|सुक्रोज़;ग्लूकोज़;लैक्टोज़;माल्टोज़
+science|2|Which of these is a source of renewable energy?|Solar power;Coal;Petrol;Natural gas|इनमें से कौन सा नवीकरणीय ऊर्जा का स्रोत है?|सौर ऊर्जा;कोयला;पेट्रोल;प्राकृतिक गैस
+science|2|What do we call animals that eat only plants?|Herbivores;Carnivores;Omnivores;Scavengers|केवल पौधे खाने वाले जानवरों को क्या कहते हैं?|शाकाहारी;मांसाहारी;सर्वाहारी;मृतभक्षी
+science|2|What do we call animals that eat both plants and meat?|Omnivores;Herbivores;Carnivores;Insectivores|पौधे और माँस दोनों खाने वाले जानवरों को क्या कहते हैं?|सर्वाहारी;शाकाहारी;मांसाहारी;कीटभक्षी
+science|2|How many days does the Earth take to go around the Sun, roughly?|365;30;180;730|पृथ्वी को सूरज का एक चक्कर लगाने में लगभग कितने दिन लगते हैं?|=;=;=;=
+science|1|Which sense organ do we use to smell?|Nose;Tongue;Eyes;Ears|हम सूँघने के लिए किस अंग का उपयोग करते हैं?|नाक;जीभ;आँखें;कान
+science|1|Which is the closest star to the Earth?|The Sun;Sirius;Polaris;Proxima Centauri|पृथ्वी के सबसे नज़दीक का तारा कौन सा है?|सूरज;व्याध;ध्रुव तारा;प्रॉक्सिमा सेंटॉरी
+science|2|Which type of rock is formed from cooled lava?|Igneous;Sedimentary;Metamorphic;Fossil|ठंडे हुए लावा से कौन सी चट्टान बनती है?|आग्नेय;अवसादी;रूपांतरित;जीवाश्म

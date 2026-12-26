@@ -24,6 +24,7 @@ const GameContext = createContext(null);
 // Session storage helpers (cleared on tab/window close, persists on refresh)
 const SESSION_KEY = 'bingo_session';
 const ACK_TIMEOUT_MS = 6000;
+const RESULT_DELAY_MS = 1200;
 // A rejoin waits longer: right after a deploy the server may still be loading its store.
 const REJOIN_TIMEOUT_MS = 15000;
 const ROOM_SCREENS = ['/game', '/board-setup'];
@@ -90,6 +91,7 @@ export function GameProvider({ children }) {
   const [showLeaveModal, setShowLeaveModal] = useState(false);
   // The result popup can be put aside to look at the final card; a new result brings it back.
   const [resultHidden, setResultHidden] = useState(false);
+  const [resultPending, setResultPending] = useState(false);
   useEffect(() => { setResultHidden(false); }, [gameOver]);
   // Room chat for the current room, newest last.
   const [chatMessages, setChatMessages] = useState([]);
@@ -98,6 +100,9 @@ export function GameProvider({ children }) {
   const [sessionPending, setSessionPending] = useState(() => hasMultiplayerSession());
 
   const notifTimer = useRef(null);
+  // The result popup waits RESULT_DELAY_MS after the winning call so the last stamp and line are seen.
+  const gameOverTimerRef = useRef(null);
+  const pendingGameOverRef = useRef(null);
   const botSecretBoardRef = useRef(null);
   const botTurnTimerRef = useRef(null);
   const botInactivityTimerRef = useRef(null);
@@ -133,12 +138,39 @@ export function GameProvider({ children }) {
   }, []);
 
   // Forget the current room on this client: session, room state, result, modals.
+  function dropGameOver() {
+    clearTimeout(gameOverTimerRef.current);
+    gameOverTimerRef.current = null;
+    pendingGameOverRef.current = null;
+    setResultPending(false);
+    setGameOver(null);
+  }
+  // Show the result after a short pause (none under reduced motion). A later, fuller result for the
+  // same round (game:over after room:update) replaces the pending one without restarting the wait.
+  function showGameOverSoon(value, { prefer = false } = {}) {
+    if (!value) return;
+    pendingGameOverRef.current = prefer ? value : (pendingGameOverRef.current || value);
+    if (gameOverTimerRef.current) return;
+    const reduce = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const fire = () => {
+      gameOverTimerRef.current = null;
+      const v = pendingGameOverRef.current;
+      pendingGameOverRef.current = null;
+      setResultPending(false);
+      if (v) setGameOver(prev => (prefer ? v : (prev || v)));
+    };
+    if (reduce) { fire(); return; }
+    setResultPending(true);
+    gameOverTimerRef.current = setTimeout(fire, RESULT_DELAY_MS);
+  }
+  useEffect(() => () => clearTimeout(gameOverTimerRef.current), []);
+
   const resetRoomState = useCallback(() => {
     clearSession();
     roomRef.current = { id: null, version: -1, creatorId: null, isBot: false };
     setRoomData(null);
     setPlayerId('');
-    setGameOver(null);
+    dropGameOver();
     setInactivityWarning(null);
     setShowLeaveModal(false);
     setSessionPending(false);
@@ -301,13 +333,16 @@ export function GameProvider({ children }) {
       const version = typeof data.version === 'number' ? data.version : null;
       if (ref.id === data.id && version !== null && version < ref.version) return; // older than what is on screen
       const previousCreator = ref.id === data.id ? ref.creatorId : null;
-      roomRef.current = { id: data.id, version: version ?? ref.version, creatorId: data.creatorId, isBot: false };
+      const wasPlaying = ref.id === data.id && ref.status === 'playing';
+      roomRef.current = { id: data.id, version: version ?? ref.version, creatorId: data.creatorId, isBot: false, status: data.status };
       setRoomData(data);
       setSessionPending(false);
       if (data.status === 'finished') {
-        setGameOver(prev => prev || gameOverFromRoom(data));
+        // A round that just ended on screen waits a moment; a finished room met on rejoin shows at once.
+        if (wasPlaying || gameOverTimerRef.current) showGameOverSoon(gameOverFromRoom(data));
+        else setGameOver(prev => prev || gameOverFromRoom(data));
       } else {
-        setGameOver(null);
+        dropGameOver();
       }
       if (previousCreator && data.creatorId && data.creatorId !== previousCreator) {
         const host = (data.players || []).find(p => p.id === data.creatorId);
@@ -334,14 +369,14 @@ export function GameProvider({ children }) {
 
     listen('game:replaying', (payload) => {
       if (!forCurrentRoom(payload)) return;
-      setGameOver(null);
+      dropGameOver();
       navigateRef.current('/board-setup');
     });
 
     listen('game:over', (payload) => {
       if (!forCurrentRoom(payload)) return;
       const { winners, gameHistory, draw, tied, reason, leftNames, goal, awards } = payload;
-      setGameOver({
+      showGameOverSoon({
         winners: winners || [],
         gameHistory,
         draw: Boolean(draw),
@@ -350,7 +385,7 @@ export function GameProvider({ children }) {
         leftNames: Array.isArray(leftNames) ? leftNames : [],
         goal: goal || null,
         awards: Array.isArray(awards) ? awards : []
-      });
+      }, { prefer: true });
       trackPushConversion();
     });
 
@@ -480,7 +515,7 @@ export function GameProvider({ children }) {
     if (!opts.tutorial) setPersistentPlayerName(cleanName);
     setPlayerId(myId);
     setRoomData(newRoomData);
-    setGameOver(null);
+    dropGameOver();
     setInactivityWarning(null);
 
     // Persist bot session
@@ -551,7 +586,7 @@ export function GameProvider({ children }) {
         setPlayerName(cleanName);
         setPersistentPlayerName(cleanName);
         setPlayerId(res.playerId);
-        setGameOver(null);
+        dropGameOver();
         saveSession({ playerName: cleanName, playerId: res.playerId, token: res.token, roomId: res.roomId, isBot: false });
         // The room itself arrives in the next frame; the setup screen waits for it.
         setSessionPending(true);
@@ -587,7 +622,7 @@ export function GameProvider({ children }) {
           setPlayerName(cleanName);
           setPersistentPlayerName(cleanName);
           setPlayerId(res.playerId);
-          setGameOver(null);
+          dropGameOver();
           saveSession({ playerName: cleanName, playerId: res.playerId, token: res.token, roomId: cleanRoomId, isBot: false });
           setSessionPending(true);
           // Taking a seat back in a running or finished round lands on the game screen.
@@ -643,7 +678,7 @@ export function GameProvider({ children }) {
     setPlayerName(seatName);
     setPersistentPlayerName(cleanName);
     setPlayerId(match.playerId);
-    setGameOver(null);
+    dropGameOver();
     saveSession({ playerName: seatName, playerId: match.playerId, token: match.token, roomId: match.roomId, isBot: false });
     setSessionPending(true);
     navigate(match.status && match.status !== 'filling' ? '/game' : '/board-setup');
@@ -873,7 +908,7 @@ export function GameProvider({ children }) {
 
         setRoomData(finishedRoom);
         syncBotSession(finishedRoom);
-        setGameOver({
+        showGameOverSoon({
           winners,
           draw,
           gameHistory: nextGameHistory,
@@ -952,7 +987,7 @@ export function GameProvider({ children }) {
   // Replay the game.
   const replayGame = useCallback((cb) => {
     if (roomData?.isBot) {
-      setGameOver(null);
+      dropGameOver();
 
       // A fresh board for the bot; the daily challenge plays the day's card again.
       const newBotBoard = roomData.daily?.key ? dailySetup(roomData.daily.key).botBoard : generateBotBoard(roomData.difficulty);
@@ -1002,7 +1037,7 @@ export function GameProvider({ children }) {
     if (!socket) return;
     if (!socket.connected) return offlineReply(cb);
     emitWithAck(socket, 'game:replay', { gameIndex: roomData?.currentGameIndex }, (res) => {
-      if (res.success) setGameOver(null);
+      if (res.success) dropGameOver();
       if (cb) cb(res);
     });
   }, [roomData, playerId, syncBotSession, navigate, socket]);
@@ -1205,7 +1240,7 @@ export function GameProvider({ children }) {
       roomData, playerId, myPlayer, isCreator, isMyTurn, sessionPending,
       notification, showNotif,
       gameOver, setGameOver,
-      resultHidden, setResultHidden, showResult,
+      resultHidden, setResultHidden, showResult, resultPending,
       chatMessages, sendChat,
       createRoom, joinRoom, startBotGame, acceptMatch, submitBoard, startGame, callNumber, replayGame, setNextReady,
       leaveRoom: requestLeaveRoom,

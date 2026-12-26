@@ -1,0 +1,59 @@
+/* Tier metals, mixed from the app's tokens only. */
+.rank-badge {
+  --rb-metal: var(--line-strong);
+  --rb-deep: var(--line);
+  --rb-ink: var(--ink);
+  display: inline-flex;
+  flex: none;
+  width: var(--rb-size);
+  line-height: 0;
+}
+.rank-badge svg { display: block; overflow: visible; }
+.rank-bronze { --rb-metal: color-mix(in srgb, var(--brass-deep) 62%, var(--bad)); --rb-deep: color-mix(in srgb, var(--brass-deep) 45%, var(--edge)); --rb-ink: var(--brass-ink); }
+.rank-silver { --rb-metal: color-mix(in srgb, var(--ink) 78%, var(--line-strong)); --rb-deep: color-mix(in srgb, var(--line-strong) 70%, var(--edge)); --rb-ink: var(--edge); }
+.rank-gold { --rb-metal: var(--brass); --rb-deep: var(--brass-deep); --rb-ink: var(--brass-ink); }
+.rank-platinum { --rb-metal: color-mix(in srgb, var(--info) 45%, var(--ink)); --rb-deep: color-mix(in srgb, var(--info) 60%, var(--edge)); --rb-ink: var(--edge); }
+.rank-diamond { --rb-metal: color-mix(in srgb, var(--info) 75%, var(--glow)); --rb-deep: color-mix(in srgb, var(--info) 40%, var(--edge)); --rb-ink: var(--ink); }
+
+.rank-badge .rb-metal { fill: var(--rb-metal); stroke: var(--rb-deep); stroke-width: 2; }
+.rank-badge .rb-rim { fill: none; stroke: var(--rb-deep); stroke-width: 1.5; opacity: 0.75; }
+.rank-badge .rb-mark { fill: var(--rb-ink); opacity: 0.8; }
+.rank-badge .rb-ribbon { fill: none; stroke: var(--rb-deep); stroke-width: 4; stroke-linejoin: round; }
+.rank-badge .rb-facet { fill: none; stroke: color-mix(in srgb, var(--ink) 70%, transparent); stroke-width: 1.2; stroke-linejoin: round; }
+.rank-badge .rb-pip { fill: var(--rb-metal); stroke: var(--rb-deep); stroke-width: 0.8; }
+.rank-badge .rb-ring { fill: none; stroke: var(--line-strong); stroke-width: 2.5; stroke-dasharray: 5 4; }
+
+/* Ranked card in the quick match panel (components/RankedQuick.jsx). */
+.ranked-quick-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+  padding: 6px 10px;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: var(--bg-raised);
+  min-width: 0;
+}
+.ranked-quick-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.ranked-quick-text strong { font-size: 0.95rem; }
+.ranked-quick-text span { color: var(--ink-2); font-size: 0.8rem; line-height: 1.3; }
+.ranked-quick-link {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 4px;
+  color: var(--brass);
+  font-weight: 600;
+  font-size: 0.85rem;
+  text-decoration: none;
+}
+.ranked-quick-link:hover, .ranked-quick-link:focus-visible { text-decoration: underline; }
+
+/* Ranked summary in the profile sheet. */
+.profile-ranked-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.profile-ranked-list li { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.profile-ranked-list .pr-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.profile-ranked-list .pr-tier { color: var(--ink-2); font-size: 0.85rem; white-space: nowrap; }
+.profile-ranked-more { min-height: 44px; align-self: flex-start; }

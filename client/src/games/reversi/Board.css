@@ -1,0 +1,125 @@
+/* Reversi board. Felt in a wooden frame, printed grid, moulded two-sided discs, painted rings for legal squares. */
+.rv {
+  --rv-felt: color-mix(in srgb, var(--ok) 34%, var(--bg));
+  --rv-size: min(calc(100vw - 8px), 100%, 60dvh, 560px);
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  min-height: 0;
+  font-family: var(--font);
+  color: var(--ink);
+}
+.rv-side, .rv-foot { width: var(--rv-size); }
+.rv-foot { display: flex; flex-direction: column; gap: 8px; }
+.rv-side {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  padding: 4px 10px;
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  color: var(--ink-2);
+  min-width: 0;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.5);
+}
+.rv-side.is-turn { color: var(--ink); }
+.rv-dot { width: 18px; height: 18px; border-radius: 50%; background: radial-gradient(circle at 34% 28%, color-mix(in srgb, var(--rv-c) 55%, #fff), var(--rv-c) 50%, color-mix(in srgb, var(--rv-c) 75%, #000)); box-shadow: 0 2px 0 color-mix(in srgb, var(--rv-c) 50%, #000); flex: none; }
+.rv-side.is-turn .rv-dot { box-shadow: 0 0 0 3px color-mix(in srgb, var(--rv-c) 45%, transparent); }
+.rv-stack { position: relative; flex: none; width: 20px; height: 24px; margin-bottom: -6px; }
+.rv-stack i { position: absolute; left: 0; width: 20px; height: 9px; border-radius: 50%; background: radial-gradient(ellipse at 34% 28%, color-mix(in srgb, var(--rv-c) 55%, #fff), var(--rv-c) 60%); box-shadow: 0 1.5px 0 color-mix(in srgb, var(--rv-c) 45%, #000), 0 2.5px 2px rgba(0, 0, 0, 0.4); }
+.rv-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+.rv-count { flex: none; font-size: 12px; color: var(--ink-2); white-space: nowrap; }
+
+.rv-frame { width: var(--rv-size); flex: none; box-sizing: border-box; --rl-frame: clamp(7px, 2.4%, 14px); }
+.rv-board {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  grid-template-rows: repeat(8, 1fr);
+  overflow: hidden;
+  --rl-tex-size: 120px 120px;
+}
+.rv-cell {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.5);
+  font: inherit;
+  color: inherit;
+  cursor: default;
+  -webkit-tap-highlight-color: transparent;
+  perspective: 300px;
+}
+.rv-cell:disabled { opacity: 1; }
+.rv-cell.is-hint { cursor: pointer; }
+.rv-cell.is-hint:active { background: radial-gradient(closest-side, rgba(255, 255, 255, 0.14), transparent); }
+.rv-cell.is-last::before { content: ''; position: absolute; inset: 6%; border-radius: 50%; box-shadow: 0 0 0 1.5px color-mix(in srgb, color-mix(in srgb, var(--brass) 32%, var(--ink)) 50%, transparent); }
+.rv-cell:focus-visible { outline: 2px solid var(--brass); outline-offset: -2px; z-index: 1; }
+
+/* A two-sided disc: the front shows the owner's colour, the back the colour it flipped from. */
+/* A two-sided disc (drawn by the kit). Turning over, it shows the old colour until it is edge on. */
+.rv-disc {
+  position: relative;
+  z-index: 1;
+  width: 80%;
+  height: 80%;
+}
+.rv-face { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.rv-back { opacity: 0; }
+.rv-disc.is-flip { animation: rv-flip 360ms var(--ease) var(--rv-d) both; }
+.rv-disc.is-flip .rv-front { animation: rv-show 360ms linear var(--rv-d) both; }
+.rv-disc.is-flip .rv-back { animation: rv-hide 360ms linear var(--rv-d) both; }
+.rv-hint { position: absolute; width: 34%; height: 34%; border-radius: 50%; border: 2px solid rgba(0, 0, 0, 0.3); box-shadow: 0.5px 1px 0 rgba(255, 255, 255, 0.1), inset 0.5px 1px 0 rgba(0, 0, 0, 0.18); }
+.rv-board.is-live .rv-hint { border-color: rgba(0, 0, 0, 0.42); background: radial-gradient(closest-side, color-mix(in srgb, color-mix(in srgb, var(--brass) 32%, var(--ink)) 20%, transparent), transparent); }
+
+.rv-result { position: absolute; inset: 0; z-index: 4; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+.rv-result span {
+  max-width: 88%;
+  padding: 10px 18px;
+  border-radius: 999px;
+  border: 2px solid var(--line-strong);
+  background: var(--surface-2);
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 700;
+  text-align: center;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5);
+  animation: rv-ribbon 2600ms var(--ease) both;
+}
+.rv-result.is-good span { background: var(--brass); border-color: var(--brass-deep); color: var(--brass-ink); }
+@keyframes rv-ribbon { 0% { transform: scale(0.6); opacity: 0; } 10% { transform: scale(1.05); opacity: 1; } 16% { transform: scale(1); } 80% { opacity: 1; } 100% { transform: scale(1); opacity: 0; } }
+
+.rv-status {
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink-2);
+  text-align: center;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.5);
+}
+.rv-status.is-turn, .rv-status.is-good { --rl-base: var(--brass); --rl-tex: var(--rl-tex-brush); color: var(--brass-ink); text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35); }
+
+@keyframes rv-flip { 0% { transform: rotateX(0) scale(1); } 49.9% { transform: rotateX(90deg) scale(1.18); } 50% { transform: rotateX(-90deg) scale(1.18); } 100% { transform: rotateX(0) scale(1); } }
+@keyframes rv-show { 0%, 49.9% { opacity: 0; } 50%, 100% { opacity: 1; } }
+@keyframes rv-hide { 0%, 49.9% { opacity: 1; } 50%, 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .rv-disc.is-flip, .rv-disc.is-flip .rv-face { animation: none; } .rv-result span { animation: none; opacity: 0; } }
+html.lite .rv-disc.is-flip, html.lite .rv-disc.is-flip .rv-face, html.lite .rv-result span { animation: none; }
+html.lite .rv-status, html.lite .rv-side { text-shadow: none; }
+@media (max-height: 700px) { .rv { gap: 6px; } .rv-status { min-height: 32px; } }
+
+.rv-cell:not(.is-hint) { cursor: default; }

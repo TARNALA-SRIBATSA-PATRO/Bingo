@@ -1,0 +1,41 @@
+{
+ "version": 1,
+ "method": "REINFORCE self-play, linear softmax policy over move features",
+ "games": 30000,
+ "seed": 7,
+ "features": [
+  "capture",
+  "riskAfter",
+  "riskBefore",
+  "castle",
+  "enter",
+  "progress",
+  "safeRun",
+  "reachHome",
+  "chase",
+  "lossAfter",
+  "lossBefore",
+  "stack",
+  "spread"
+ ],
+ "weights": [
+  6.518,
+  -10.996,
+  10.275,
+  2.114,
+  7.473,
+  2.773,
+  2.676,
+  5.025,
+  5.694,
+  -10.143,
+  11.476,
+  -0.859,
+  4.454
+ ],
+ "eval": {
+  "vsRandom": 0.88,
+  "vsRandom2": 0.61,
+  "vsMedium": 0.575
+ }
+}

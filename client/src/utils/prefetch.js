@@ -4,6 +4,9 @@
 export const loadWatchPage = () => import('../pages/WatchPage');
 export const loadLegalPage = () => import('../pages/LegalPage');
 export const loadAdminDashboard = () => import('../pages/AdminDashboard');
+// Khelo game page and room shell; each game's own board and rules load per game (play/catalog.js).
+export const loadGamePlay = () => import('../pages/GamePlay');
+export const loadGameRoom = () => import('../pages/GameRoom');
 
 let started = false;
 export function prefetchLazyScreens() {
@@ -16,6 +19,8 @@ export function prefetchLazyScreens() {
       () => import('../components/ReplaySheet'),
       () => import('../components/FriendsPanel'),
       () => import('../components/ProfileSheet'),
+      loadGamePlay,
+      loadGameRoom,
       loadWatchPage,
       loadLegalPage
     ];

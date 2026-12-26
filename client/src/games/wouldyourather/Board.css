@@ -1,0 +1,24 @@
+.wy-ask { flex: none; text-align: center; font-weight: 600; font-size: 16px; }
+.wy-ask.is-mine { color: var(--brass); }
+.wy-cards { flex: none; }
+.wy-card { width: 100%; min-height: 92px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border: 0; font: inherit; cursor: pointer; }
+.wy-card:disabled { cursor: default; }
+.wy-card:active:not(:disabled) { transform: translateY(2px); }
+.wy-card.is-mine { outline: 4px solid var(--brass); outline-offset: -4px; }
+.wy-card.is-top { outline: 4px solid var(--ok); outline-offset: -4px; }
+.wy-text { min-width: 0; max-width: 100%; font-size: 18px; font-weight: 700; }
+.wy-tag { font-size: 12px; font-weight: 600; opacity: 0.75; }
+.wy-voters { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px; font-size: 12px; max-width: 100%; }
+.wy-voters b { font-size: 18px; margin-right: 4px; }
+.wy-voters span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 1px 6px; border-radius: 999px; border: 1px solid currentColor; }
+.wy-scores { flex: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 4px; }
+.wy-scores li { display: flex; align-items: center; gap: 6px; min-width: 0; padding: 4px 8px; border-radius: var(--radius-sm); background: var(--surface); border: 1px solid var(--line); font-size: 13px; }
+.wy-scores span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wy-scores i { width: 8px; height: 8px; border-radius: 50%; background: var(--brass); flex: none; }
+.wy-scores li.is-up { border-color: var(--ok); }
+.wy-scores li.is-left { opacity: 0.45; }
+@media (orientation: landscape) and (max-height: 620px) {
+  .pk-root.wy-root { max-width: 980px; }
+  .wy-cards { flex-direction: row; }
+  .wy-cards > * { flex: 1 1 0; min-width: 0; }
+}

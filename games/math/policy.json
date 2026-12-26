@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "targets": {
+    "easy": 0.3,
+    "medium": 0.5,
+    "hard": 0.7
+  },
+  "base": {
+    "readMs": 650,
+    "sigma": 0.35,
+    "sizeCoef": 0.35,
+    "ops": {
+      "add": {
+        "ms": 1700,
+        "err": 0.04
+      },
+      "sub": {
+        "ms": 2100,
+        "err": 0.06
+      },
+      "mul": {
+        "ms": 2300,
+        "err": 0.07
+      },
+      "div": {
+        "ms": 2700,
+        "err": 0.08
+      },
+      "square": {
+        "ms": 3000,
+        "err": 0.1
+      },
+      "pct": {
+        "ms": 4000,
+        "err": 0.12
+      },
+      "two": {
+        "ms": 4600,
+        "err": 0.14
+      }
+    }
+  },
+  "difficulty": {
+    "easy": {
+      "speed": -0.277,
+      "err": 1.574
+    },
+    "medium": {
+      "speed": 0.06,
+      "err": -0.257
+    },
+    "hard": {
+      "speed": -0.174,
+      "err": -0.21
+    }
+  },
+  "achieved": {
+    "easy": 0.282,
+    "medium": 0.489,
+    "hard": 0.698
+  }
+}

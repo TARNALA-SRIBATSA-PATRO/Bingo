@@ -3,47 +3,48 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <link rel="icon" type="image/svg+xml" href="/favicon-v3.svg" />
-    <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192-v3.png" />
+    <link rel="icon" type="image/svg+xml" href="/favicon-v5.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-v5-32.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-v5-192.png" />
     <link rel="canonical" href="https://bingo-online-game.onrender.com/" />
     <meta name="google-site-verification" content="VVpy8zUZ_eiiqAAAj03G1Yir4iTsAucN4V_LVzmUhmA" />
 
-    <title>Bingo with friends - free online multiplayer bingo</title>
-    <meta name="description" content="Play 5x5 bingo with up to four friends in the browser. Make a room, share the code, take turns calling numbers. Free, no ads, no account." />
+    <title>Khel Mandi - Ludo, Chess, Carrom, Bingo and more with friends</title>
+    <meta name="description" content="Play Ludo, Chess, Carrom, Tic Tac Toe, Dots and Boxes, Bingo and more with friends in the browser. Play the bot, a friend&#39;s room or a quick match. Free, no ads, no account." />
     <meta name="author" content="Tarnala Sribatsa Patro" />
     <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
-    <meta name="theme-color" content="#0e1612" />
-    <link rel="manifest" href="/manifest-v3.json" />
+    <meta name="theme-color" content="#100e26" />
+    <link rel="manifest" href="/manifest-v5.json" />
     <script>
       // The admin page installs as its own app, so point the manifest at it when loaded there.
       if (location.pathname.indexOf("/sys-admin-panel-92f7") === 0) {
-        document.querySelector("link[rel=manifest]").setAttribute("href", "/admin-manifest-v3.json");
+        document.querySelector("link[rel=manifest]").setAttribute("href", "/admin-manifest-v5.json");
       }
     </script>
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="apple-mobile-web-app-title" content="Bingo" />
-    <link rel="apple-touch-icon" href="/icons/icon-192-v3.png" />
+    <meta name="apple-mobile-web-app-title" content="Khel Mandi" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon-v5.png" />
 
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://bingo-online-game.onrender.com/" />
-    <meta property="og:title" content="Bingo with friends" />
-    <meta property="og:description" content="5x5 bingo for up to four players in the browser. Free, no ads, no account." />
-    <meta property="og:site_name" content="Bingo" />
+    <meta property="og:title" content="Khel Mandi: games with friends" />
+    <meta property="og:description" content="Ludo, Chess, Carrom, Bingo and more for friends in the browser. Free, no ads, no account." />
+    <meta property="og:site_name" content="Khel Mandi" />
     <meta property="og:locale" content="en_US" />
-    <meta property="og:image" content="https://bingo-online-game.onrender.com/og-image.png" />
+    <meta property="og:image" content="https://bingo-online-game.onrender.com/og-image-v5.png" />
     <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="A 5x5 bingo card with the letters B I N G O" />
+    <meta property="og:image:alt" content="The Khel Mandi logo" />
 
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:url" content="https://bingo-online-game.onrender.com/" />
-    <meta name="twitter:title" content="Bingo with friends" />
-    <meta name="twitter:description" content="5x5 bingo for up to four players in the browser. Free, no ads, no account." />
-    <meta name="twitter:image" content="https://bingo-online-game.onrender.com/og-image.png" />
-    <meta name="twitter:image:alt" content="A 5x5 bingo card with the letters B I N G O" />
+    <meta name="twitter:title" content="Khel Mandi: games with friends" />
+    <meta name="twitter:description" content="Ludo, Chess, Carrom, Bingo and more for friends in the browser. Free, no ads, no account." />
+    <meta name="twitter:image" content="https://bingo-online-game.onrender.com/og-image-v5.png" />
+    <meta name="twitter:image:alt" content="The Khel Mandi logo" />
 
     <link rel="preload" href="/sounds/bgm-lobby%20and%20home.mp3" as="fetch" crossorigin="anonymous" />
     <link rel="preload" href="/sounds/bgm-game.mp3" as="fetch" crossorigin="anonymous" />
@@ -52,9 +53,11 @@
     {
       "@context": "https://schema.org",
       "@type": "WebApplication",
-      "name": "Bingo",
+      "name": "Khel Mandi",
+      "alternateName": "खेल मंडी",
+      "softwareVersion": "3.0.0",
       "url": "https://bingo-online-game.onrender.com/",
-      "description": "Play 5x5 bingo with up to four friends in the browser. Make a room, share the code, take turns calling numbers. Free, no ads, no account.",
+      "description": "Play Ludo, Chess, Carrom, Tic Tac Toe, Dots and Boxes, Bingo and more with friends in the browser. Play the bot, a friend's room or a quick match. Free, no ads, no account.",
       "applicationCategory": "GameApplication",
       "operatingSystem": "All modern web browsers",
       "inLanguage": "en",
@@ -64,8 +67,9 @@
         "priceCurrency": "USD"
       },
       "featureList": [
-        "Private rooms for up to four players",
-        "Play against a bot offline",
+        "Board, card, party and brain games",
+        "Private rooms with friends and quick match",
+        "Play against a bot offline, three levels",
         "Round history and win counts per room",
         "Installable as a web app"
       ]
@@ -98,7 +102,7 @@
           "name": "How do I play with friends?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "One person creates a room and gets a 6-character code and a link. Everyone else enters the code or opens the link. Up to 4 people can be in a room."
+            "text": "Pick a game, make a room and share its code or link. Friends enter the code or open the link. You can also use quick match to play someone online."
           }
         },
         {
@@ -106,7 +110,7 @@
           "name": "Can I play on my own?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Yes. Pick the bot in the lobby. It works offline once the page has loaded."
+            "text": "Yes. Pick any game and play the bot. Bot games work offline once the page has loaded."
           }
         },
         {

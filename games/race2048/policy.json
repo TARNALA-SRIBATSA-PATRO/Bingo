@@ -1,0 +1,22 @@
+{
+ "w": [
+  4.28,
+  1.19,
+  0.574,
+  3.143,
+  0.502
+ ],
+ "eval": {
+  "default": {
+   "reach1024": 0.85,
+   "meanScore": 9253,
+   "games": 20
+  },
+  "trained": {
+   "reach1024": 0.85,
+   "meanScore": 9017,
+   "games": 20
+  },
+  "kept": "trained"
+ }
+}

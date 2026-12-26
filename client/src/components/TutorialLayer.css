@@ -11,7 +11,7 @@
 .tut-dim {
   position: absolute;
   inset: 0;
-  color: rgba(6, 10, 8, 0.72);
+  color: color-mix(in srgb, var(--edge) 72%, transparent);
   pointer-events: none;
   animation: fade-in var(--t) var(--ease);
 }
@@ -28,7 +28,7 @@
 
 @keyframes tut-pulse {
   0%, 100% { box-shadow: 0 0 0 4px var(--brass-soft); }
-  50% { box-shadow: 0 0 0 9px rgba(240, 182, 58, 0.08); }
+  50% { box-shadow: 0 0 0 9px color-mix(in srgb, var(--brass) 8%, transparent); }
 }
 
 .tut-bubble {

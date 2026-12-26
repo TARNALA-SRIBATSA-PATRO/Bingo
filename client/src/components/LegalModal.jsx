@@ -1,29 +1,23 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
+import useModalA11y from '../hooks/useModalA11y';
 import LegalContent from './LegalContent';
 import { useT } from '../i18n';
 import './LegalModal.css';
 
 export default function LegalModal({ isOpen, onClose }) {
   const t = useT();
+  const panelRef = useRef(null);
+  useModalA11y(panelRef, onClose, isOpen);
   useEffect(() => {
     if (!isOpen) return;
-
-    const handleKeyDown = (e) => {
-      if (e.key === 'Escape') {
-        onClose();
-      }
-    };
 
     // Prevent body scrolling while modal is open
     const originalOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-    window.addEventListener('keydown', handleKeyDown);
-
     return () => {
       document.body.style.overflow = originalOverflow;
-      window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [isOpen, onClose]);
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
@@ -36,12 +30,13 @@ export default function LegalModal({ isOpen, onClose }) {
       aria-labelledby="legal-modal-title"
     >
       <div 
+        ref={panelRef}
         className="legal-modal-card" 
         onClick={(e) => e.stopPropagation()}
       >
         <header className="legal-modal-header">
           <div className="legal-modal-title-wrap">
-            <svg 
+            <svg aria-hidden="true" focusable="false" 
               className="legal-modal-icon" 
               viewBox="0 0 24 24" 
               width="22" 

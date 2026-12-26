@@ -85,6 +85,22 @@ function scheduleSave() {
   if (typeof writeTimer.unref === 'function') writeTimer.unref();
 }
 
+// Recovery (trust.js): this week's rows and the invite reward move to the new device id. Rows the
+// new device already had are added to the moved ones.
+export function moveLeaderboardDevice(fromDev, toDev) {
+  if (!fromDev || !toDev || fromDev === toDev) return;
+  const data = getData();
+  for (const week of Object.values(data.weeks)) {
+    const from = hasOwn(week, fromDev) ? week[fromDev] : null;
+    if (!from) continue;
+    const to = hasOwn(week, toDev) ? week[toDev] : null;
+    week[toDev] = to ? { ...from, w: (from.w || 0) + (to.w || 0), p: (from.p || 0) + (to.p || 0), d: (from.d || 0) + (to.d || 0) } : from;
+    delete week[fromDev];
+  }
+  if (hasOwn(data.invite, fromDev)) { data.invite[toDev] = data.invite[fromDev]; delete data.invite[fromDev]; }
+  scheduleSave();
+}
+
 // Write now (tests, shutdown).
 export function flushLeaderboard() {
   if (writeTimer) { clearTimeout(writeTimer); writeTimer = null; }

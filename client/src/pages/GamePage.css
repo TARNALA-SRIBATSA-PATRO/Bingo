@@ -94,7 +94,7 @@
   gap: 8px;
   padding: 8px 16px;
   background: var(--bad-soft);
-  border-bottom: 1px solid rgba(227, 104, 79, 0.4);
+  border-bottom: 1px solid color-mix(in srgb, var(--bad) 40%, transparent);
   color: var(--bad);
   font-size: 0.875rem;
   font-weight: 500;
@@ -226,6 +226,10 @@
   100% { transform: none; filter: none; }
 }
 .game-board.waiting .game-cell:not(.marked) { color: var(--ink-2); }
+/* The number called last, ringed on the card so it is found at a glance. */
+.game-cell.is-last { outline: 3px solid var(--brass); outline-offset: -3px; }
+/* Auto-playing after repeated timeouts. */
+.strip-auto { flex-shrink: 0; padding: 1px 6px; border-radius: 999px; background: var(--surface-3); color: var(--ink-2); font-size: 0.75rem; font-weight: 700; line-height: 1.4; }
 
 .board-lines {
   position: absolute;
@@ -831,3 +835,14 @@ html.screen-fixed .mode-tag { display: none; }
     width: calc(100dvh / var(--zoom, 1) - 112px - var(--safe-top) - var(--safe-bottom));
   }
 }
+
+/* Phones in portrait: the last calls as balls above the card (the side panel holds them on wider screens). */
+.recent-calls { display: none; }
+@media (max-width: 768px) and (min-height: 600px) {
+  html.screen-fixed .recent-calls { display: flex; flex-shrink: 0; align-items: center; justify-content: center; gap: 6px; min-height: 38px; margin: 0; padding: 0; list-style: none; }
+}
+.recent-calls li { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--ball, var(--line-strong)); background: var(--surface-2); color: var(--ink-2); font-size: 0.8rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.recent-calls li.is-new { width: 38px; height: 38px; font-size: 1.05rem; color: var(--ink); background: color-mix(in srgb, var(--ball, var(--brass)) 28%, var(--surface-2)); animation: recent-in 280ms var(--ease); }
+.recent-calls li.recent-empty { width: auto; height: auto; border: 0; background: none; color: var(--ink-3); font-size: 0.75rem; font-weight: 400; }
+@keyframes recent-in { from { transform: scale(0.4); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .recent-calls li.is-new { animation: none; } }

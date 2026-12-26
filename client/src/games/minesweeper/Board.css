@@ -1,0 +1,111 @@
+/* Mine Sweep: raised tiles over a stone bed. Colours from App.css tokens only. */
+.ms {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  width: 100%;
+  max-width: 640px;
+  height: 100%;
+  min-height: 0;
+  margin: 0 auto;
+  padding: 6px 6px 8px;
+  box-sizing: border-box;
+  color: var(--ink);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.ms-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 4px 12px; border-radius: var(--radius); }
+.ms-stat { display: inline-flex; align-items: center; gap: 6px; min-width: 56px; font-size: 16px; font-variant-numeric: tabular-nums; }
+.ms-stat:last-child { justify-content: flex-end; }
+.ms-stat svg { flex: none; width: 18px; height: 18px; }
+.ms-lives { justify-content: center; }
+.ms-lives i { flex: none; width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--ink-3); }
+.ms-lives i.on { background: var(--bad); border-color: var(--bad); }
+.ms-racers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 8px; list-style: none; margin: 0; padding: 0; }
+.ms-racers.n1 { grid-template-columns: minmax(0, 1fr); }
+.ms-racer { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 6px; padding: 2px 8px 4px; border-radius: var(--radius-sm); background: var(--surface); border: 1px solid var(--line); font-size: 12px; }
+.ms-racer.st-out, .ms-racer.st-left { opacity: 0.6; }
+.ms-rn { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.ms-rp { font-variant-numeric: tabular-nums; color: var(--ink-2); }
+.ms-bar { grid-column: 1 / -1; height: 5px; border-radius: 3px; background: var(--surface-3); overflow: hidden; }
+.ms-bar span { display: block; height: 100%; background: var(--pc); transition: width var(--t) var(--ease); }
+
+.ms-wrap { min-height: 0; min-width: 0; container-type: size; display: flex; align-items: center; justify-content: center; }
+.ms-grid {
+  --gs: min(100cqw, 100cqh);
+  width: var(--gs);
+  height: var(--gs);
+  display: grid;
+  grid-template-columns: repeat(var(--w), minmax(0, 1fr));
+  grid-template-rows: repeat(var(--h), minmax(0, 1fr));
+  gap: 1px;
+  padding: 3px;
+  box-sizing: border-box;
+  border-radius: var(--radius-sm);
+  touch-action: none;
+  container-type: size;
+}
+.ms-cell {
+  display: flex; align-items: center; justify-content: center; min-width: 0; min-height: 0;
+  margin: 0; padding: 0; border: 0; border-radius: 3px; appearance: none;
+  font: inherit; font-weight: 800; font-size: max(12px, calc(100cqw / var(--w) * 0.58)); line-height: 1; color: var(--ink); cursor: pointer;
+}
+.ms-cell.is-closed {
+  background: linear-gradient(160deg, color-mix(in srgb, var(--ink) 22%, var(--surface-3)), var(--surface-3));
+  box-shadow: inset 1px 1px 0 color-mix(in srgb, var(--ink) 40%, transparent), inset -2px -3px 0 color-mix(in srgb, var(--edge) 55%, transparent);
+}
+.ms-grid .ms-cell.is-closed:active { transform: scale(0.92); box-shadow: inset 2px 2px 4px color-mix(in srgb, var(--edge) 55%, transparent); }
+.ms-cell.is-open { background: color-mix(in srgb, var(--edge) 70%, var(--surface)); box-shadow: inset 1px 1px 3px color-mix(in srgb, var(--edge) 80%, transparent); animation: ms-press 160ms var(--ease); }
+.ms-cell.is-boom { background: var(--bad); color: var(--edge); }
+.ms-cell.is-wrong { opacity: 0.55; outline: 2px solid var(--bad); outline-offset: -2px; }
+.ms-cell:focus-visible { outline: 2px solid var(--brass); outline-offset: -2px; }
+.ms-cell svg { width: 70%; height: 70%; }
+.ms-cell span { pointer-events: none; }
+.ms-pennant { fill: var(--bad); }
+.ms-glint { fill: var(--ink); }
+.ms-cell.n1 { color: var(--info); }
+.ms-cell.n2 { color: var(--ok); }
+.ms-cell.n3 { color: var(--bad); }
+.ms-cell.n4 { color: var(--brass); }
+.ms-cell.n5 { color: color-mix(in srgb, var(--bad) 50%, var(--brass)); }
+.ms-cell.n6 { color: color-mix(in srgb, var(--info) 50%, var(--ok)); }
+.ms-cell.n7, .ms-cell.n8 { color: var(--ink); }
+.ms-banner { min-height: 18px; text-align: center; font-size: 13px; font-weight: 600; line-height: 1.3; }
+.ms-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.ms-modes.has-zoom { grid-template-columns: 1fr 1fr 56px; }
+.ms-zoom { justify-content: center; padding: 0; }
+.ms-mode {
+  min-height: 46px; display: flex; align-items: center; justify-content: center; gap: 8px;
+  border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--surface-2); color: var(--ink);
+  font: inherit; font-weight: 700; cursor: pointer; touch-action: manipulation;
+}
+.ms-mode svg { width: 20px; height: 20px; }
+.ms-mode.is-on { background: var(--brass); border-color: var(--brass); color: var(--brass-ink); }
+.ms-mode:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+@keyframes ms-press { from { transform: scale(1.12); } to { transform: none; } }
+
+@media (orientation: landscape) and (max-height: 560px) {
+  .ms {
+    max-width: 900px;
+    grid-template-columns: minmax(148px, 1fr) minmax(0, 2.4fr);
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    grid-template-areas: 'top grid' 'racers grid' 'banner grid' 'modes grid';
+    padding-block: 4px;
+  }
+  .ms-top { grid-area: top; padding-inline: 8px; }
+  .ms-stat { min-width: 0; }
+  .ms-racers { grid-area: racers; grid-template-columns: minmax(0, 1fr); align-content: start; }
+  .ms-wrap { grid-area: grid; }
+  .ms-banner { grid-area: banner; align-self: end; }
+  .ms-modes, .ms-modes.has-zoom { grid-area: modes; grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .ms-mode { min-height: 44px; }
+  .ms-top { gap: 6px; }
+  .ms-stat { gap: 4px; font-size: 14px; }
+  .ms-lives i { width: 10px; height: 10px; }
+}
+@media (prefers-reduced-motion: reduce) { .ms-cell.is-open { animation: none; } .ms-bar span { transition: none; } }
+html.lite .ms-cell.is-open { animation: none; }
+html.lite .ms-cell.is-closed { background: var(--surface-3); }

@@ -228,8 +228,10 @@ export default function BoardSetup() {
   };
 
   const players = roomData?.players || [];
-  const readyCount = players.filter(p => p.ready).length;
-  const allReady = players.length >= 2 && readyCount === players.length;
+  // Away players sit the round out (the server starts without them), so they do not hold up the prompt.
+  const here = players.filter(p => p.connected !== false);
+  const readyCount = here.filter(p => p.ready).length;
+  const allReady = here.length >= 2 && here.every(p => p.ready);
 
   useEffect(() => {
     if (!isBot && isCreator && allReady) {
@@ -271,9 +273,9 @@ export default function BoardSetup() {
         </button>
       );
     } else if (!isBot && isCreator) {
-      coachLines = [allReady ? t('setup.allReadyHost') : t('setup.waitAllHost', { ready: readyCount, total: players.length })];
+      coachLines = [allReady ? t('setup.allReadyHost') : t('setup.waitAllHost', { ready: readyCount, total: here.length })];
     } else if (!isBot) {
-      coachLines = [allReady ? t('setup.allReadyGuest') : t('setup.waitOthers', { ready: readyCount, total: players.length })];
+      coachLines = [allReady ? t('setup.allReadyGuest') : t('setup.waitOthers', { ready: readyCount, total: here.length })];
     }
   }
 
@@ -414,7 +416,7 @@ export default function BoardSetup() {
         <div className="setup-phone-bar">
           <button type="button" className="btn btn-secondary setup-sheet-btn" onClick={() => setSheetOpen(true)}>
             {isBot && !disguised ? <BotIcon size={16} /> : <ChatIcon size={16} />}
-            <span>{isBot ? t('setup.matchInfo') : t('setup.playersChat', { ready: readyCount, total: players.length })}</span>
+            <span>{isBot ? t('setup.matchInfo') : t('setup.playersChat', { ready: readyCount, total: here.length })}</span>
           </button>
           {!isBot && isCreator && isLocked && (
             <button type="button" className="btn btn-primary" onClick={handleStartGame} disabled={!allReady}>
@@ -478,7 +480,7 @@ export default function BoardSetup() {
                 ))}
               </div>
 
-              <p className="ready-summary">{t('setup.readyCount', { ready: readyCount, total: players.length })}</p>
+              <p className="ready-summary">{t('setup.readyCount', { ready: readyCount, total: here.length })}</p>
               {players.length < 4 && (
                 <button type="button" className="btn btn-ghost btn-sm invite-friends-btn" onClick={() => openFriends('friends')}>{t('game.inviteFriends')}</button>
               )}

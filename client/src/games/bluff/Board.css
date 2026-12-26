@@ -1,0 +1,263 @@
+/* Bluff board. Felt table in a wooden rail, a face-down pile that grows, the hand held by rank.
+   Tokens from App.css only. */
+.bf {
+  container-type: inline-size;
+  position: relative;
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 0;
+  height: 100%;
+  font-family: var(--font);
+  color: var(--ink);
+}
+
+.bf-status { min-height: 36px; display: flex; align-items: center; justify-content: center; gap: 8px; flex: none; }
+.bf-turn {
+  flex: 0 1 auto; display: inline-flex; align-items: center; gap: 8px; min-width: 0; max-width: 100%;
+  padding: 6px 12px; border-radius: var(--radius-sm);
+  font-size: 14px; font-weight: 500; color: var(--ink-2);
+}
+.bf-turn:not(.rl-mat) { background: color-mix(in srgb, var(--rl-c-wood-dark) 80%, var(--edge)); box-shadow: inset 1px 1px 3px rgba(0, 0, 0, 0.6), inset -1px -1px 0 color-mix(in srgb, var(--ink) 10%, transparent); }
+.bf-turn.rl-plaque { color: var(--brass-ink); font-weight: 700; }
+.bf-turn.is-bad { color: var(--ink); background: color-mix(in srgb, var(--bad) 55%, var(--edge)); }
+.bf-turn-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bf-dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+
+.bf-timer { height: 4px; border-radius: 2px; background: var(--surface); overflow: hidden; flex: none; }
+.bf-timer span { display: block; height: 100%; width: 100%; transform-origin: left center; animation: bf-drain linear forwards; }
+@keyframes bf-drain { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+
+/* Opponents */
+.bf-opps { display: flex; gap: 6px; justify-content: center; min-height: 48px; flex: none; }
+.bf-opp {
+  position: relative; flex: 1 1 0; min-width: 0; max-width: 150px; min-height: 48px; box-sizing: border-box;
+  display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: 'av name' 'av row'; align-items: center; column-gap: 7px; row-gap: 1px;
+  padding: 5px 8px 5px 6px; border-radius: var(--radius);
+  --rl-sh-out: var(--rl-sh-contact), var(--rl-sh-drop);
+  transition: box-shadow var(--t) var(--ease);
+}
+.bf-opp.is-active { --rl-sh-out: 0 0 0 2px var(--brass), 0 0 14px color-mix(in srgb, var(--brass) 55%, transparent), var(--rl-sh-drop); }
+.bf-opp.is-winner { --rl-sh-out: 0 0 0 2px var(--ok), 0 0 16px color-mix(in srgb, var(--ok) 55%, transparent), var(--rl-sh-drop); }
+.bf-avatar {
+  --rl-color: var(--pc); --rl-depth: 2px;
+  grid-area: av; width: 32px; height: 32px; display: grid; place-items: center;
+  font-size: 14px; font-weight: 700; color: var(--ink); text-shadow: 0 1px 1px rgba(0, 0, 0, 0.55);
+}
+.bf-opp-name { grid-area: name; min-width: 0; font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bf-opp-row { grid-area: row; display: flex; align-items: center; gap: 5px; min-width: 0; font-size: 13px; color: var(--ink-2); }
+.bf-mini { display: inline-flex; flex: none; }
+.bf-mini .cf-card + .cf-card { margin-left: -11px; }
+.bf-opp-count { font-weight: 700; color: var(--ink); min-width: 1ch; font-variant-numeric: tabular-nums; }
+.bf-tag {
+  position: absolute; top: -7px; right: 4px; z-index: 1; padding: 1px 6px; border-radius: 999px;
+  font-size: 12px; font-weight: 700; line-height: 15px; white-space: nowrap;
+  background: var(--surface-3); color: var(--ink-2); border: 1px solid var(--line-strong);
+}
+/* Four or five opponents on a phone: avatar and count on top, the name below. */
+@container (max-width: 520px) {
+  .bf-opps.is-many .bf-opp {
+    grid-template-columns: auto minmax(0, 1fr); grid-template-areas: 'av row' 'name name'; padding: 4px 6px; column-gap: 4px;
+  }
+  .bf-opps.is-many .bf-avatar { width: 24px; height: 24px; font-size: 12px; }
+  .bf-opps.is-many .bf-mini { display: none; }
+  .bf-opps.is-many .bf-opp-name { font-size: 12px; }
+}
+
+/* Table */
+.bf-table {
+  position: relative; flex: 1 1 auto; min-height: 150px; box-sizing: border-box;
+  container-type: size; container-name: bft;
+  display: flex; --rl-frame: 11px;
+}
+.bf-felt {
+  position: relative; flex: 1 1 auto; min-width: 0; min-height: 0; box-sizing: border-box;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 8px;
+  padding: 8px 10px; overflow: hidden;
+  --bf-pile: clamp(40px, min(24cqw, calc((100cqh - 74px) / 1.4)), 112px);
+}
+
+/* The set-aside heap: out of play, small and to the side. */
+.bf-aside { justify-self: start; align-self: start; display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 44px; }
+.bf-aside-stack { display: block; width: calc(var(--bf-pile) * 0.42); aspect-ratio: 5 / 7; line-height: 0; transform: rotate(-8deg); opacity: 0.85; }
+.bf-aside-stack .cf-card { --card-w: calc(var(--bf-pile) * 0.42); }
+.bf-aside-n { font-size: 12px; font-weight: 700; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+
+.bf-centre { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; }
+.bf-pile { --cw: var(--bf-pile); position: relative; width: var(--cw); aspect-ratio: 5 / 7; }
+.bf-pile .cf-card { --card-w: var(--cw); }
+.bf-pile-spot {
+  position: absolute; inset: 0; border-radius: calc(var(--cw) * 0.09);
+  border: 2px dashed color-mix(in srgb, var(--ink) 22%, transparent);
+}
+.bf-under { position: absolute; left: 0; top: 0; }
+/* Each play lands a little askew, so the pile builds up by hand. */
+.bf-played { position: absolute; left: 0; top: 0; line-height: 0; transform: translate(var(--ox, 0), var(--oy, 0)) rotate(var(--rz, 0deg)); }
+.bf-pile-n {
+  position: absolute; z-index: 30; top: -8px; right: -10px; min-width: 26px; height: 26px; padding: 0 5px; box-sizing: border-box;
+  display: grid; place-items: center; border-radius: 4px; font-size: 13px; font-weight: 800; color: var(--brass-ink);
+}
+
+/* The reveal: the called cards turn over in a fan above the pile. */
+.bf-reveal { position: absolute; z-index: 20; left: 50%; top: 0; width: 0; height: 100%; }
+.bf-rcard {
+  position: absolute; top: 0; left: calc(var(--cw) * -0.5); line-height: 0;
+  transform: translateX(calc((var(--i) - var(--mid)) * var(--cw) * 0.52)) rotate(calc((var(--i) - var(--mid)) * 6deg)) translateY(calc(var(--cw) * -0.06));
+  animation: bf-lift 360ms var(--rl-out-back) both; animation-delay: calc(var(--i) * 120ms);
+}
+.bf-rcard .cf-flipin { --card-w: var(--cw); }
+.bf-rcard.is-lie .cf-card.rl-card { box-shadow: 0 0 0 3px var(--bad), var(--cf-sh); }
+.bf-rcard.is-true .cf-card.rl-card { box-shadow: 0 0 0 2px var(--ok), var(--cf-sh); }
+@keyframes bf-lift { from { translate: 0 calc(var(--cw) * 0.1); } to { translate: 0 0; } }
+.bf-stamp {
+  position: absolute; z-index: 25; left: 50%; top: 58%; translate: -50% -50%; rotate: -12deg;
+  padding: 2px 10px; border: 3px solid currentColor; border-radius: 6px;
+  font-size: clamp(14px, calc(var(--cw) * 0.24), 24px); font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap;
+  background: color-mix(in srgb, var(--edge) 55%, transparent);
+  animation: bf-stamp 420ms var(--rl-heavy) both; animation-delay: 900ms;
+}
+.bf-stamp.is-bluff { color: var(--bad); }
+.bf-stamp.is-true { color: var(--ok); }
+@keyframes bf-stamp { from { opacity: 0; scale: 2.2; } 60% { opacity: 1; scale: 0.92; } to { opacity: 1; scale: 1; } }
+
+/* The claim: an engraved brass plate under the pile. */
+.bf-claim-row { min-height: 30px; display: flex; align-items: center; justify-content: center; }
+.bf-claim {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 2px 10px; box-sizing: border-box; border-radius: 4px;
+  color: var(--brass-ink); font-weight: 800; white-space: nowrap;
+  animation: bf-plate 300ms var(--rl-out-back);
+}
+.bf-claim-big { font-size: 17px; letter-spacing: 0.02em; font-variant-numeric: tabular-nums; }
+.bf-claim-dot { width: 9px; height: 9px; border-radius: 50%; flex: none; box-shadow: 0 0 0 1px var(--edge); }
+.bf-seal { display: inline-grid; place-items: center; width: 20px; height: 20px; }
+.bf-seal-icon { width: 20px; height: 20px; fill: none; stroke: var(--brass-ink); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+@keyframes bf-plate { from { opacity: 0; translate: 0 6px; } to { opacity: 1; translate: 0 0; } }
+
+/* Actions */
+.bf-acts { min-height: 44px; max-width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px; flex: none; }
+.bf-felt .bf-acts { justify-self: end; flex-direction: column; align-items: stretch; gap: 6px; min-height: 0; }
+.bf-btn {
+  --rl-depth: 4px;
+  flex: 0 1 auto; min-height: 44px; min-width: 96px; max-width: 100%; padding: 0 14px; box-sizing: border-box;
+  font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.bf-btn.is-main { min-width: 140px; }
+.bf-btn:disabled { cursor: default; opacity: 0.6; }
+.bf-btn.is-call { --rl-color: var(--bad); color: var(--ink); background-color: color-mix(in srgb, var(--bad) 70%, var(--edge)); }
+.bf-btn.is-quiet { color: var(--ink-2); }
+.bf-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.bf-hand-label { font-size: 12px; color: var(--ink-3); letter-spacing: 0.04em; text-transform: uppercase; }
+
+.bf-note {
+  min-height: 34px; flex: none;
+  font-size: 13px; line-height: 17px; color: var(--ink-3); text-align: center;
+  overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+}
+.bf-note.is-hint { color: var(--ink-2); }
+
+/* My hand: one tight fan per rank. */
+.bf-mine { flex: none; display: flex; flex-direction: column; }
+.bf-hand {
+  --cw: 48px;
+  display: flex; flex-direction: column; align-items: center; width: 100%; box-sizing: border-box; padding-top: 14px;
+}
+.bf-row { position: relative; display: flex; justify-content: center; align-items: flex-end; gap: 6px; width: 100%; }
+.bf-row + .bf-row { margin-top: calc(var(--cw) * -0.42); }
+.bf-group {
+  --s: max(6px, calc(var(--cw) * 0.24));
+  position: relative; flex: none; display: flex; justify-content: center; align-items: flex-end;
+  min-width: 44px; min-height: 44px; padding: 0; border: 0; background: transparent; color: inherit;
+  font: inherit; border-radius: calc(var(--cw) * 0.09); -webkit-tap-highlight-color: transparent;
+  animation: bf-deal 460ms var(--rl-heavy) both; animation-delay: calc(var(--gi, 0) * 45ms);
+}
+.bf-group:disabled { cursor: default; opacity: 1; }
+.bf-hand.is-live .bf-group { cursor: pointer; }
+.bf-hand.is-live .bf-group:active { transform: translateY(1px); }
+.bf-group:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; z-index: 3; }
+.bf-card { display: block; line-height: 0; width: var(--cw); flex: none; transition: transform 240ms var(--rl-spring); }
+.bf-card + .bf-card { margin-left: calc(var(--s) - var(--cw)); }
+.bf-card .cf-card, .bf-card .cf-flipin { --card-w: var(--cw); }
+.bf-card.is-sel { transform: translateY(-14px); }
+.bf-card.is-sel .cf-card.rl-card { box-shadow: 0 0 0 2px var(--brass), 3px 10px 12px rgba(0, 0, 0, 0.45); }
+.bf-count {
+  position: absolute; z-index: 5; right: -4px; bottom: -4px; min-width: 20px; height: 20px; padding: 0 4px; box-sizing: border-box;
+  display: grid; place-items: center; border-radius: 999px; font-size: 12px; font-weight: 800; line-height: 1;
+  background: var(--surface-3); color: var(--ink); border: 1px solid var(--line-strong); font-variant-numeric: tabular-nums;
+}
+.bf-group.is-picked .bf-count { background: var(--brass); color: var(--brass-ink); border-color: var(--brass-deep); }
+@keyframes bf-deal { from { opacity: 0; translate: 0 -120px; scale: 0.8; rotate: -10deg; } 30% { opacity: 1; } to { opacity: 1; translate: 0 0; scale: 1; rotate: 0deg; } }
+
+/* Rank picker */
+.bf-sheet-wrap {
+  position: fixed; inset: 0; z-index: 50; display: flex; align-items: flex-end; justify-content: center;
+  background: rgba(0, 0, 0, 0.55); padding: 12px calc(12px + var(--safe-right)) calc(12px + var(--safe-bottom)) calc(12px + var(--safe-left));
+}
+.bf-sheet {
+  width: min(100%, 440px); box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 14px;
+  border-radius: var(--radius-lg); animation: bf-rise 200ms var(--ease);
+}
+.bf-sheet-title { font-size: 15px; font-weight: 700; }
+.bf-ranks { width: 100%; display: grid; grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); gap: 6px; }
+.bf-rank-btn {
+  --rl-depth: 4px; min-height: 48px; display: grid; place-items: center; padding: 0;
+  font: inherit; color: var(--ink); cursor: pointer;
+}
+.bf-rank-big { font-size: 19px; font-weight: 800; }
+.bf-rank-btn.is-true { box-shadow: 0 0 0 2px var(--brass), var(--rl-sh-out, 0 0 0 transparent); }
+.bf-rank-btn:active { transform: scale(0.96); }
+.bf-rank-btn:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+@keyframes bf-rise { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* A card in flight from the pile to a seat. */
+.bf-flight { position: fixed; z-index: 40; pointer-events: none; line-height: 0; }
+
+/* Win: brass rays turn slowly behind a plate. */
+.bf-win { position: absolute; inset: 0; z-index: 40; display: grid; place-items: center; pointer-events: none; }
+.bf-rays {
+  position: absolute; width: 150%; aspect-ratio: 1; border-radius: 50%;
+  background: repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--brass) 28%, transparent) 0deg 8deg, transparent 8deg 22deg);
+  mask-image: radial-gradient(circle, rgba(0, 0, 0, 1) 10%, rgba(0, 0, 0, 0) 62%);
+  -webkit-mask-image: radial-gradient(circle, rgba(0, 0, 0, 1) 10%, rgba(0, 0, 0, 0) 62%);
+  animation: bf-spin 14s linear infinite;
+}
+.bf-win-plaque { position: relative; padding: 8px 18px; border-radius: 6px; font-size: 18px; font-weight: 800; color: var(--brass-ink); animation: bf-pop 520ms var(--rl-out-back) both; }
+@keyframes bf-spin { to { rotate: 360deg; } }
+@keyframes bf-pop { from { opacity: 0; scale: 0.4; } to { opacity: 1; scale: 1; } }
+
+@media (min-width: 700px) {
+  .bf { gap: 10px; }
+  .bf-turn { font-size: 15px; }
+  .bf-opp-name { font-size: 14px; }
+}
+
+/* Landscape phones: slim status and seats; the buttons move onto the felt. */
+@media (max-height: 460px) {
+  .bf { gap: 4px; }
+  .bf-status { min-height: 28px; }
+  .bf-turn { padding: 3px 10px; font-size: 13px; }
+  .bf-opps { min-height: 38px; }
+  .bf-opp { min-height: 38px; padding: 2px 6px 2px 4px; column-gap: 5px; }
+  .bf-avatar { width: 24px; height: 24px; font-size: 12px; }
+  .bf-mini { display: none; }
+  .bf-opp-name { font-size: 12px; }
+  .bf-table { min-height: 122px; --rl-frame: 6px; }
+  .bf-felt { padding: 4px 8px; --bf-pile: clamp(36px, min(18cqw, calc((100cqh - 46px) / 1.4)), 80px); }
+  .bf-claim-row { min-height: 24px; }
+  .bf-claim { min-height: 22px; padding: 1px 8px; }
+  .bf-claim-big { font-size: 14px; }
+  .bf-btn { min-width: 0; width: 100%; padding: 0 10px; font-size: 13px; }
+  .bf-btn.is-main { min-width: 0; }
+  .bf-felt .bf-acts { width: min(100%, 170px); }
+  .bf-hand { padding-top: 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bf-group, .bf-rcard, .bf-stamp, .bf-claim, .bf-sheet, .bf-win-plaque, .bf-rays, .bf-timer span { animation: none; }
+  .bf-card { transition: none; }
+}
+html.lite .bf-group, html.lite .bf-rcard, html.lite .bf-stamp, html.lite .bf-claim, html.lite .bf-sheet,
+html.lite .bf-win-plaque, html.lite .bf-rays, html.lite .bf-timer span { animation: none; }
+html.lite .bf-card { transition: none; }

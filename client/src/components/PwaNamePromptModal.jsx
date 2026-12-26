@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
+import useModalA11y from '../hooks/useModalA11y';
 import { 
   isStandaloneApp, 
   getPersistentPlayerName, 
@@ -9,6 +10,7 @@ import {
 import { useLocation } from 'react-router-dom';
 import { useGame } from '../context/GameContext';
 import { useT } from '../i18n';
+import useBackClosable from '../hooks/useBackClosable';
 import './PwaNamePromptModal.css';
 
 export default function PwaNamePromptModal() {
@@ -21,6 +23,8 @@ export default function PwaNamePromptModal() {
   const { pathname } = useLocation();
   // Only ask on the home page or in the lobby; never interrupt setup or a round.
   const onQuietPage = pathname === '/' || pathname === '/lobby';
+  // Back closes the prompt for now; it asks again on a later launch.
+  useBackClosable(isOpen && onQuietPage, () => setIsOpen(false));
 
   useEffect(() => {
     let isMounted = true;
@@ -98,6 +102,9 @@ export default function PwaNamePromptModal() {
     setIsOpen(false);
   };
 
+  const cardRef = useRef(null);
+  useModalA11y(cardRef, handleDecline, isOpen && onQuietPage);
+
   if (!isOpen || !onQuietPage) return null;
 
   return (
@@ -107,7 +114,7 @@ export default function PwaNamePromptModal() {
       aria-modal="true"
       aria-labelledby="pwa-name-title"
     >
-      <div className="pwa-name-card" onClick={(e) => e.stopPropagation()}>
+      <div className="pwa-name-card" ref={cardRef} onClick={(e) => e.stopPropagation()}>
         <button 
           className="pwa-name-close-btn" 
           onClick={handleDecline}
@@ -121,7 +128,7 @@ export default function PwaNamePromptModal() {
 
         <div className="pwa-name-icon-wrap">
           <div className="pwa-name-avatar-glow">
-            <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
               <circle cx="12" cy="7" r="4" />
             </svg>

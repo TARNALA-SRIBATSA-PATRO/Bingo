@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router-dom';
+import BrandLogo from '../components/BrandLogo';
 import LegalContent from '../components/LegalContent';
 import TopActions from '../components/TopActions';
 import { ArrowLeftIcon } from '../components/Icons';
@@ -20,11 +21,7 @@ export default function LegalPage() {
 
       <main className="legal-page-container">
         <header className="legal-page-header">
-          <div className="brand" aria-label="Bingo">
-            {'BINGO'.split('').map((letter) => (
-              <span key={letter} className="brand-tile">{letter}</span>
-            ))}
-          </div>
+          <BrandLogo size={40} />
           <h1 className="legal-page-h1">{t('legalChrome.pageTitle')}</h1>
           <p className="legal-page-tagline">{t('legalChrome.tagline')}</p>
         </header>

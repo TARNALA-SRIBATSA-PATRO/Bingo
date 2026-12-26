@@ -2,6 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
 import webpush from 'web-push';
+import { sendPush } from './pushSender.js';
 import { fileURLToPath } from 'url';
 import {
   initDatabase,
@@ -11,6 +12,8 @@ import {
   saveKeyToDatabase,
   saveMultipleKeysToDatabase
 } from './db.js';
+import { keysFromState, KEY_TO_FIELD } from './backupStore.js';
+import { erasePerson, expireRecords, retentionFromEnv } from './privacy.js';
 import {
   generateSmartNotificationCampaign,
   getContextualMatrix,
@@ -26,6 +29,7 @@ import {
   nextAllowedSendTime
 } from './aiNotificationEngine.js';
 import { logEvent } from './adminEvents.js';
+import { safeEqual, resolveVapidKeys, resolveAdminPassword } from './security.js';
 export { generateSmartNotificationCampaign, getContextualMatrix, formatTimeIST, formatDateIST };
 
 const __filename = fileURLToPath(import.meta.url);
@@ -35,11 +39,9 @@ const __dirname = path.dirname(__filename);
 const DATA_DIR = process.env.BINGO_DATA_DIR ? path.resolve(process.env.BINGO_DATA_DIR) : path.join(__dirname, 'data');
 const DATA_FILE = path.join(DATA_DIR, 'analytics.json');
 
-// Permanent stable VAPID keys (can be overridden via environment variables)
-const DEFAULT_VAPID_KEYS = {
-  publicKey: process.env.VAPID_PUBLIC_KEY || 'BFj-guGTD6_nMN0vKXE-AA0-AAJjqmbfGR-URs6sX_oH1E_kaj9fEuTe59JgKVi6xmLdpG3UztFrlU3BlHluPyE',
-  privateKey: process.env.VAPID_PRIVATE_KEY || 'r-YnmWDQor4RUJQ-U4KQNsjV5ESQvYS67ZD_zPMrRpM'
-};
+// VAPID keys come only from the environment (security.js resolveVapidKeys); they are kept in
+// memory, never in the data file or the database.
+let vapidKeys = null;
 
 // Default initial state
 const defaultState = {
@@ -62,7 +64,7 @@ const defaultState = {
     totalPlayerSlots: 0,
     roomsSampledForSize: 0
   },
-  pushSubscriptions: {}, // { [endpoint]: { subscription, userId, createdAt } }
+  pushSubscriptions: {}, // { [endpoint]: { subscription, userId, createdAt, lang: 'en'|'hi', playedOther?: number } }
   notificationsHistory: [], // [ { id, title, message, url, sentAt, deliveredCount, failedCount, clicksCount, conversionsCount } ]
   scheduledNotifications: [], // [ { id, title, message, url, scheduledAt, createdAt, status } ]
   aiAutoPilot: {
@@ -81,8 +83,7 @@ const defaultState = {
   },
   adminSecurity: {
     passwordHash: null,
-    passwordSalt: null,
-    vapidKeys: DEFAULT_VAPID_KEYS
+    passwordSalt: null
   },
   adminEvents: [], // last 200 admin log events (see adminEvents.js)
   funnelDaily: {}, // { 'YYYY-MM-DD' (IST): { roomsCreated, roomsJoined, cardsSubmitted, roundsStarted, roundsFinished, replays, botGamesStarted, lobbyOpens } }
@@ -98,13 +99,25 @@ const EXTRA_DB_KEYS = {
   announcement: 'announcement', // announcements.js: the current admin banner
   client_errors: 'clientErrors', // clientErrors.js: grouped browser errors for the admin dashboard
   leaderboard_data: 'leaderboardData', // leaderboard.js: weekly wins (this and last week), invite rewards
-  seasonal_events: 'seasonalEvents' // seasonalEvents.js: festival event plans, on/off switch, Gemini call count
+  seasonal_events: 'seasonalEvents', // seasonalEvents.js: festival event plans, on/off switch, Gemini call count
+  progress_data: 'progressData', // progress.js: XP, levels, daily goals and challenge per device
+  game_stats: 'gameStats', // gameRooms.js: per-day, per-game counters for the admin Games section
+  soft_launch: 'softLaunch', // softLaunch.js: intro push campaign switch, rollout and per-subscriber sends
+  push_alerts: 'pushAlerts', // friends.js: game alert pushes per day, game and kind
+  game_rooms: 'gameRooms', // gameRooms.js: snapshot of open game rooms, restored after a restart
+  runnerBoard: 'runnerBoard', // games/runner/leaderboard.js: weekly distance board
+  trust_data: 'trustData', // trust.js: recovery codes, blocks, reports
+  site_settings: 'siteSettings', // siteSettings.js: contact email set from the admin panel
+  ranked_data: 'rankedData', // ranked.js: per-game ranked ratings, season history, daily pair counts
+  social_data: 'socialData' // social.js: recent players and head-to-head records
 };
 
 let memoryStore = { ...defaultState };
 let isDirty = false;
 let flushTimer = null;
+let lastFlushMs = 0; // how long the last disk write took (scheduleFlush spaces writes by it)
 const dirtyDbKeys = new Set();
+let allDbDirty = false; // a change with no key (visits, hourly activity) must still reach the database
 
 // Health of persistence, read by the admin health endpoint
 let lastFlushAt = null;
@@ -152,19 +165,18 @@ async function loadStore() {
     memoryStore = { ...defaultState };
   }
 
-  // 2. Ensure stable VAPID keys exist
-  if (!memoryStore.adminSecurity.vapidKeys) {
-    memoryStore.adminSecurity.vapidKeys = DEFAULT_VAPID_KEYS;
-    flushToDisk();
-  }
+  // 2. VAPID keys from the environment (dev: throwaway keys for this run). Copies stored by older
+  // versions are dropped so they are never written again.
+  delete memoryStore.adminSecurity.vapidKeys;
+  vapidKeys = resolveVapidKeys({ generate: () => webpush.generateVAPIDKeys() }).keys;
 
   // 3. Configure web-push
-  if (memoryStore.adminSecurity.vapidKeys) {
+  if (vapidKeys) {
     try {
       webpush.setVapidDetails(
         'mailto:admin@bingo-online.app',
-        memoryStore.adminSecurity.vapidKeys.publicKey,
-        memoryStore.adminSecurity.vapidKeys.privateKey
+        vapidKeys.publicKey,
+        vapidKeys.privateKey
       );
     } catch (err) {
       console.warn('[AnalyticsStore] Web push setup warning:', err.message);
@@ -172,8 +184,10 @@ async function loadStore() {
   }
 
   // 4. Ensure default admin password hash exists initially if absent
-  if (!memoryStore.adminSecurity.passwordHash) {
-    setPassword(process.env.ADMIN_PASSWORD || 'BingoAdmin2026!');
+  // No default password in source: ADMIN_PASSWORD, a stored hash, or (dev) a throwaway one.
+  {
+    const admin = resolveAdminPassword({ hasStoredHash: Boolean(memoryStore.adminSecurity.passwordHash) });
+    if (admin.password && !memoryStore.adminSecurity.passwordHash) setPassword(admin.password);
   }
 
   // 5. Connect and synchronize with PostgreSQL Cloud Database if DATABASE_URL is set
@@ -202,6 +216,7 @@ async function loadStore() {
         }
         if (dbRows.admin_security && dbRows.admin_security.passwordHash) {
           memoryStore.adminSecurity = { ...defaultState.adminSecurity, ...dbRows.admin_security };
+          delete memoryStore.adminSecurity.vapidKeys;
         }
 
         recomputeAggregatedBotStats();
@@ -233,10 +248,12 @@ async function loadStore() {
 
 // Atomic save to disk
 function flushToDisk() {
+  const startedAt = performance.now();
   try {
     const tmpFile = `${DATA_FILE}.tmp`;
     fs.writeFileSync(tmpFile, JSON.stringify(memoryStore, null, 2), 'utf8');
     fs.renameSync(tmpFile, DATA_FILE);
+    lastFlushMs = performance.now() - startedAt;
     isDirty = false;
     diskWritable = true;
     lastFlushAt = Date.now();
@@ -254,10 +271,11 @@ async function flushStore() {
   flushToDisk();
   if (isDbConnected()) {
     try {
-      const keys = dirtyDbKeys.size > 0
+      const keys = dirtyDbKeys.size > 0 && !allDbDirty
         ? Array.from(dirtyDbKeys)
         : ['users', 'hourly_activity', 'daily_unique_users', 'bot_stats', 'multiplayer_stats', 'push_subscriptions', 'notifications_history', 'scheduled_notifications', 'push_funnel', 'ai_auto_pilot', 'scheduling_notices', 'admin_security', 'admin_events', 'funnel_daily', 'round_stats'];
       dirtyDbKeys.clear();
+      allDbDirty = false;
 
       let allOk = true;
       for (const k of keys) {
@@ -296,12 +314,17 @@ function scheduleFlush(dbKey) {
   isDirty = true;
   if (dbKey) {
     dirtyDbKeys.add(dbKey);
+  } else {
+    allDbDirty = true;
   }
   if (!flushTimer) {
+    // The write is synchronous and grows with the store (about 0.5 s at 50,000 users), so the
+    // next one waits at least 20 times as long as the last took: writing never takes more than
+    // about 5% of the event loop. 3 s while the store is small. docs/SCALING.md.
     flushTimer = setTimeout(() => {
       flushTimer = null;
       flushStore();
-    }, 3000);
+    }, Math.min(5 * 60 * 1000, Math.max(3000, Math.round(lastFlushMs * 20))));
   }
 }
 
@@ -327,7 +350,7 @@ export function verifyPassword(plainPassword) {
   if (!plainPassword || typeof plainPassword !== 'string') return false;
 
   // 1. If ADMIN_PASSWORD is set in Render environment, it has highest authority and survives all rebuilds
-  if (process.env.ADMIN_PASSWORD && plainPassword === process.env.ADMIN_PASSWORD) {
+  if (process.env.ADMIN_PASSWORD && safeEqual(plainPassword, process.env.ADMIN_PASSWORD)) {
     return true;
   }
 
@@ -345,7 +368,7 @@ export function verifyPassword(plainPassword) {
 }
 
 export function getVapidPublicKey() {
-  return memoryStore.adminSecurity.vapidKeys?.publicKey || '';
+  return vapidKeys?.publicKey || '';
 }
 
 // Get YYYY-MM-DD in UTC
@@ -603,15 +626,51 @@ export function recordMultiplayerGameCompleted({ durationMs, playerCount } = {})
 }
 
 // Push Subscriptions
-export function savePushSubscription({ userId, subscription }) {
-  if (!subscription || !subscription.endpoint) return false;
+// lang: the app language the device uses ('en' | 'hi'); every push to it is written in it.
+// A repeat subscribe of the same endpoint keeps when it was first seen and what is known about it.
+export function savePushSubscription({ userId, subscription, lang, playedOther }) {
+  if (!subscription || typeof subscription.endpoint !== 'string' || !subscription.endpoint) return false;
+  const prev = memoryStore.pushSubscriptions[subscription.endpoint];
   memoryStore.pushSubscriptions[subscription.endpoint] = {
+    ...(prev || {}),
     subscription,
-    userId: userId || null,
-    createdAt: Date.now()
+    userId: userId || prev?.userId || null,
+    createdAt: prev?.createdAt || Date.now(),
+    lastSeenAt: Date.now(),
+    lang: lang === 'hi' || lang === 'en' ? lang : (prev?.lang || 'en'),
+    ...(playedOther === true && !prev?.playedOther ? { playedOther: Date.now() } : {})
   };
   scheduleFlush('push_subscriptions');
   return true;
+}
+
+// Language switch or a first game other than Bingo, for a subscription the server already has.
+// Only known endpoints change; returns whether one did.
+export function updatePushSubscription({ endpoint, lang, playedOther }) {
+  if (typeof endpoint !== 'string' || !endpoint) return false;
+  const item = memoryStore.pushSubscriptions[endpoint];
+  if (!item) return false;
+  let changed = false;
+  if (Date.now() - (item.lastSeenAt || 0) > 24 * 60 * 60 * 1000) { item.lastSeenAt = Date.now(); scheduleFlush('push_subscriptions'); }
+  if ((lang === 'en' || lang === 'hi') && item.lang !== lang) { item.lang = lang; changed = true; }
+  if (playedOther === true && !item.playedOther) { item.playedOther = Date.now(); changed = true; }
+  if (changed) scheduleFlush('push_subscriptions');
+  return changed;
+}
+
+export function getPushSubscription(endpoint) {
+  return typeof endpoint === 'string' ? memoryStore.pushSubscriptions[endpoint] || null : null;
+}
+
+// Subscribers per language, for the admin Notifications section.
+export function pushLanguageCounts() {
+  const out = { en: 0, hi: 0, playedOther: 0, total: 0 };
+  for (const item of Object.values(memoryStore.pushSubscriptions || {})) {
+    out.total += 1;
+    if (item?.lang === 'hi') out.hi += 1; else out.en += 1;
+    if (item?.playedOther) out.playedOther += 1;
+  }
+  return out;
 }
 
 export function removePushSubscription(endpoint) {
@@ -673,11 +732,13 @@ export function recordPushConvert({ pushId, userId }) {
 }
 
 // Record Sent Notification
-export function recordSentNotification({ id, title, message, url, deliveredCount, failedCount }) {
+export function recordSentNotification({ id, title, message, url, deliveredCount, failedCount, hi = null, byLang = null }) {
   const record = {
     id: id || `notif_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
     title,
     message,
+    ...(hi ? { hi } : {}),
+    ...(byLang ? { byLang } : {}),
     url: url || '/',
     sentAt: Date.now(),
     deliveredCount: deliveredCount || 0,
@@ -720,13 +781,16 @@ export function getTodayKeyIST(date = new Date()) {
 }
 
 // Get the 0-23 hour in Indian Standard Time (IST / Asia/Kolkata)
+// One formatter for the process: building an Intl.DateTimeFormat costs milliseconds, and this runs
+// on every heartbeat.
+const IST_HOUR_FORMAT = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Asia/Kolkata',
+  hour: '2-digit',
+  hour12: false,
+  hourCycle: 'h23'
+});
 export function getHourIST(date = new Date()) {
-  const formatted = new Intl.DateTimeFormat('en-GB', {
-    timeZone: 'Asia/Kolkata',
-    hour: '2-digit',
-    hour12: false,
-    hourCycle: 'h23'
-  }).format(date);
+  const formatted = IST_HOUR_FORMAT.format(date);
   const hour = parseInt(formatted, 10);
   // Some engines return "24" for midnight even with h23; normalise to 0
   if (!Number.isFinite(hour) || hour >= 24 || hour < 0) return 0;
@@ -895,7 +959,8 @@ export async function schedulePushNotification({
   message,
   url,
   scheduledAt,
-  source = 'manual'
+  source = 'manual',
+  hi = null
 }) {
   if (!title || !message) {
     throw new Error('Title and message are required.');
@@ -924,6 +989,8 @@ export async function schedulePushNotification({
     title: title.trim(),
     message: message.trim(),
     url: (url && url.trim()) || '/lobby',
+    ...(hi && typeof hi.title === 'string' && typeof hi.message === 'string' && hi.title.trim() && hi.message.trim()
+      ? { hi: { title: hi.title.trim().slice(0, 120), message: hi.message.trim().slice(0, 300) } } : {}),
     scheduledAt: time,
     createdAt: Date.now(),
     source, // 'manual' | 'ai_studio' | 'ai_autopilot'
@@ -1061,7 +1128,7 @@ export function cancelScheduledNotification(id) {
   return false;
 }
 
-export function updateScheduledNotification(id, { title, message, url, scheduledAt }) {
+export function updateScheduledNotification(id, { title, message, url, scheduledAt, hi }) {
   if (!id || !memoryStore.scheduledNotifications) return null;
   const item = memoryStore.scheduledNotifications.find(n => n.id === id);
   if (!item || item.status !== 'pending') return null;
@@ -1077,6 +1144,11 @@ export function updateScheduledNotification(id, { title, message, url, scheduled
   }
   if (url !== undefined && typeof url === 'string') {
     item.url = url.trim() || '/lobby';
+  }
+  if (hi !== undefined) {
+    const ok = hi && typeof hi.title === 'string' && typeof hi.message === 'string' && hi.title.trim() && hi.message.trim();
+    if (ok) item.hi = { title: hi.title.trim().slice(0, 120), message: hi.message.trim().slice(0, 300) };
+    else delete item.hi;
   }
   if (textChanged) {
     // Text typed by the admin is theirs; engine text pasted back in is still engine text
@@ -1203,7 +1275,8 @@ export async function processDueScheduledNotifications() {
         const result = await sendBroadcastPushNotification({
           title: item.title,
           message: item.message,
-          url: item.url
+          url: item.url,
+          hi: item.hi || null
         });
         item.status = 'sent';
         item.sentAt = Date.now();
@@ -1415,11 +1488,12 @@ export function getAdminDashboardStats({ startDate, endDate } = {}) {
   };
 }
 
-// Broadcast Web Push to all subscribed users
-export async function sendBroadcastPushNotification({ title, message, url }) {
+// Broadcast Web Push to all subscribed users. `hi` ({ title, message }) is the Hindi text: Hindi
+// subscribers get it when both fields are set, everyone else (and Hindi without it) the English.
+export async function sendBroadcastPushNotification({ title, message, url, hi = null }) {
   const subscriptions = getPushSubscriptionsList();
   if (subscriptions.length === 0) {
-    logEvent('warn', 'push-skipped', `Push "${title || 'Bingo Alert!'}" not sent: no subscribers`, { reason: 'no-subscribers', title: title || null });
+    logEvent('warn', 'push-skipped', `Push "${title || 'Khel Mandi'}" not sent: no subscribers`, { reason: 'no-subscribers', title: title || null });
     return {
       success: true,
       deliveredCount: 0,
@@ -1429,24 +1503,32 @@ export async function sendBroadcastPushNotification({ title, message, url }) {
   }
 
   const pushId = `push_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
-  const payload = JSON.stringify({
+  const hiTitle = hi && typeof hi.title === 'string' ? hi.title.trim() : '';
+  const hiMessage = hi && typeof hi.message === 'string' ? hi.message.trim() : '';
+  const hasHindi = Boolean(hiTitle && hiMessage);
+  const payloadFor = (lang) => JSON.stringify({
     id: pushId,
     pushId,
-    title: title || 'Bingo Alert!',
-    body: message || 'Check out what is new in Bingo!',
-    icon: '/icons/icon-192-v2.png',
-    badge: '/favicon-v2.svg',
+    title: lang === 'hi' ? hiTitle : (title || 'Khel Mandi'),
+    body: lang === 'hi' ? hiMessage : (message || 'See what is new in Khel Mandi.'),
+    icon: '/icons/icon-v5-192.png',
+    badge: '/icons/icon-v5-monochrome-512.png',
     url: url || '/',
+    lang,
     timestamp: Date.now()
   });
+  const payloads = { en: payloadFor('en'), hi: hasHindi ? payloadFor('hi') : null };
 
   let deliveredCount = 0;
   let failedCount = 0;
+  const byLang = { en: 0, hi: 0 };
 
   const pushPromises = subscriptions.map(async (item) => {
+    const lang = item.lang === 'hi' && payloads.hi ? 'hi' : 'en';
     try {
-      await webpush.sendNotification(item.subscription, payload, { timeout: 10000 });
+      await sendPush(item.subscription, payloads[lang], { timeout: 10000 });
       deliveredCount++;
+      byLang[lang]++;
     } catch (err) {
       failedCount++;
       // If subscription expired or unsubscribed (404/410), prune from store
@@ -1464,14 +1546,17 @@ export async function sendBroadcastPushNotification({ title, message, url }) {
     message,
     url,
     deliveredCount,
-    failedCount
+    failedCount,
+    hi: hasHindi ? { title: hiTitle, message: hiMessage } : null,
+    byLang
   });
-  logEvent(failedCount && !deliveredCount ? 'warn' : 'info', 'push-sent', `Push "${title || 'Bingo Alert!'}" sent: ${deliveredCount} delivered, ${failedCount} failed`, { pushId, title: title || null, delivered: deliveredCount, failed: failedCount });
+  logEvent(failedCount && !deliveredCount ? 'warn' : 'info', 'push-sent', `Push "${title || 'Khel Mandi'}" sent: ${deliveredCount} delivered, ${failedCount} failed`, { pushId, title: title || null, delivered: deliveredCount, failed: failedCount });
 
   return {
     success: true,
     deliveredCount,
     failedCount,
+    byLang,
     totalSubscribers: subscriptions.length,
     historyRecord
   };
@@ -1857,6 +1942,42 @@ export function flushStoreNow() {
   flushToDisk();
 }
 
+// Every store key with its current value, for the admin backup download.
+export function getStoreKeys() {
+  return keysFromState(memoryStore);
+}
+
+// Apply a privacy.js change to the live store and write the changed keys now.
+async function mutateStore(change) {
+  await storeReady;
+  const keys = keysFromState(memoryStore);
+  const result = change(keys);
+  if (!result.changed.length) return result;
+  for (const k of result.changed) memoryStore[KEY_TO_FIELD[k]] = keys[k];
+  flushToDisk();
+  if (isDbConnected()) {
+    for (const k of result.changed) {
+      if (!(await saveKeyToDatabase(k, keys[k]))) {
+        scheduleFlush(k); // try again with the next flush
+        result.pending = true;
+      }
+    }
+  }
+  return result;
+}
+
+// Delete one person's records (privacy.js). dryRun works on a copy and writes nothing.
+export async function eraseStorePerson(id, { dryRun = false } = {}) {
+  if (!dryRun) return mutateStore((keys) => erasePerson(keys, id));
+  await storeReady;
+  return erasePerson(structuredClone(keysFromState(memoryStore)), id);
+}
+
+// Expiry of old records: once at start, then daily. Limits come from the environment (privacy.js).
+export function pruneExpiredRecords(now = Date.now()) {
+  return mutateStore((keys) => expireRecords(keys, retentionFromEnv(), now));
+}
+
 // Resolves once the local cache and, when configured, the database have been read.
 export const storeReady = loadStore();
 
@@ -1869,3 +1990,9 @@ setInterval(() => {
     console.error('[AiAutoPilot] Background ticker error:', err);
   });
 }, 20000);
+
+const prune = () => pruneExpiredRecords()
+  .then((r) => { if (r.changed.length) console.log('[Retention] Removed expired records:', JSON.stringify(r.removed)); })
+  .catch((err) => console.warn('[Retention] Prune failed:', err.message));
+storeReady.then(prune);
+setInterval(prune, 24 * 60 * 60 * 1000).unref?.();

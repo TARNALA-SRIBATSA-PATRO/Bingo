@@ -9,7 +9,7 @@
   padding: 16px;
   padding-top: calc(16px + var(--safe-top));
   padding-bottom: calc(16px + var(--safe-bottom));
-  background: rgba(6, 10, 8, 0.78);
+  background: color-mix(in srgb, var(--edge) 78%, transparent);
   animation: fade-in var(--t) var(--ease);
 }
 

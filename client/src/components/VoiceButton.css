@@ -119,7 +119,7 @@
   -webkit-tap-highlight-color: transparent;
   transition: background-color var(--t-fast) var(--ease), transform var(--t-fast) var(--ease);
 }
-.voice-talk-btn:hover { background: rgba(95, 197, 133, 0.24); }
+.voice-talk-btn:hover { background: color-mix(in srgb, var(--ok) 24%, transparent); }
 .voice-talk-btn.is-talking {
   background: var(--ok);
   color: var(--bg);

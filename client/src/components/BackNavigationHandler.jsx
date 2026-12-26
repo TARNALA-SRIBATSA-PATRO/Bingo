@@ -4,6 +4,7 @@ import { useGame } from '../context/GameContext';
 import { isInstalledApp } from '../utils/phoneLayout';
 import { openOverlayCount } from '../hooks/useBackClosable';
 import ConfirmModal from './ConfirmModal';
+import { t } from '../i18n';
 
 // Overlays (the app menu and anything opened from it) listen for this
 // cancelable event; calling preventDefault() means "I closed myself".
@@ -22,6 +23,17 @@ export function isAppExiting() {
 }
 
 const isGuardState = (state) => Boolean(state && state.bingoGuard);
+
+// Chrome on Android sends the system Back gesture to an open CloseWatcher
+// before it touches history. History guards are unreliable there: an entry
+// pushed without a fresh tap (on launch, or right after a Back) is marked
+// skippable by Chrome's history-manipulation intervention, so Back jumps
+// over it and closes the app or lands on an older page. A CloseWatcher needs
+// no history entry and no tap, and keeps history.length at 1 on a fresh
+// launch so Exit can really close the app with window.close().
+const USE_CLOSE_WATCHER = typeof window !== 'undefined'
+  && typeof window.CloseWatcher === 'function'
+  && /Android/i.test((typeof navigator !== 'undefined' && navigator.userAgent) || '');
 
 // The home page in a browser tab is an ordinary web page: Back goes back.
 // Everywhere else (and on the home page of the installed app) Back is caught.
@@ -58,10 +70,43 @@ export default function BackNavigationHandler() {
   const overlayGuard = useRef(false);
   // Our own history.back() over such a guard; the next popstate is ignored.
   const ignorePop = useRef(false);
+  // CloseWatcher mode: the armed watcher, the Back handler it calls, and the
+  // time of the last Escape key (Escape also fires a CloseWatcher, but
+  // overlays already close themselves on Escape).
+  const watcher = useRef(null);
+  const onWatcherBack = useRef(null);
+  const lastEscape = useRef(0);
+  // Admin portal: its sections live in the URL hash (#games, #support). A hash
+  // typed or followed by a link moves within the page, not Back to home.
+  // The URL before this popstate: kept by the popstate listener itself and by
+  // an effect after each route change (never during render, which can run first).
+  const adminUrl = useRef(typeof window !== 'undefined' ? window.location.pathname + window.location.hash : '');
+  useEffect(() => { adminUrl.current = window.location.pathname + window.location.hash; }, [location.key]);
+
+  const disarmWatcher = useCallback(() => {
+    const w = watcher.current;
+    watcher.current = null;
+    try { w?.destroy(); } catch {}
+  }, []);
 
   const ensureGuard = useCallback((force = false) => {
     if (exiting.current) return;
     if (!force && !routeWantsGuard(window.location.pathname)) return;
+    if (USE_CLOSE_WATCHER) {
+      if (watcher.current) return;
+      try {
+        const w = new window.CloseWatcher();
+        w.onclose = () => {
+          if (watcher.current !== w) return;
+          watcher.current = null;
+          if (exiting.current) return;
+          if (Date.now() - lastEscape.current < 500) { ensureGuard(); return; }
+          onWatcherBack.current?.();
+        };
+        watcher.current = w;
+      } catch {}
+      return;
+    }
     if (isGuardState(window.history.state)) { onGuard.current = true; return; }
     pushGuard();
     onGuard.current = true;
@@ -83,8 +128,11 @@ export default function BackNavigationHandler() {
       window.__BINGO_EXITING__ = false;
     }
     overlayGuard.current = false;
+    // A page that lets Back through (home page in a browser tab) drops a
+    // watcher left over from the previous page.
+    if (USE_CLOSE_WATCHER && !routeWantsGuard(location.pathname) && openOverlayCount() === 0) disarmWatcher();
     ensureGuard();
-  }, [location.pathname, location.key, ensureGuard]);
+  }, [location.pathname, location.key, ensureGuard, disarmWatcher]);
 
   const leaveApp = useCallback(() => {
     exiting.current = { at: Date.now(), landed: false };
@@ -93,8 +141,12 @@ export default function BackNavigationHandler() {
     window.__BINGO_EXITING__ = true;
     const wasOnGuard = onGuard.current;
     onGuard.current = false;
+    disarmWatcher();
     try {
-      if (window.history.length >= 50) {
+      if (window.history.length <= 1) {
+        // Only one entry (a fresh launch in CloseWatcher mode): window.close()
+        // below is allowed to close the app.
+      } else if (window.history.length >= 50) {
         // Browsers cap history.length at 50, so the first entry can no longer
         // be located: stay here with the guards off and let Back do the rest.
         exiting.current.landed = true;
@@ -112,21 +164,13 @@ export default function BackNavigationHandler() {
     clearTimeout(exitTimer.current);
     exitTimer.current = setTimeout(() => {
       if (document.visibilityState === 'hidden') return;
-      latest.current.showNotif?.('Press back again to close.', 'info', 4000);
+      latest.current.showNotif?.(t('back.again'), 'info', 4000);
     }, 400);
-  }, []);
+  }, [disarmWatcher]);
 
   useEffect(() => {
-    const onPopState = () => {
-      const fromGuard = onGuard.current;
-      onGuard.current = isGuardState(window.history.state);
-
-      // Our own step back over a guard left by an overlay closed with X.
-      if (ignorePop.current) { ignorePop.current = false; return; }
-      if (exiting.current) return;
-      // A normal history move (e.g. Back from the home page in a browser tab
-      // into an earlier page of the app): let the router handle it.
-      if (!fromGuard) return;
+    // One Back press that reached a guard (history entry or CloseWatcher).
+    const handleBack = () => {
       overlayGuard.current = false;
 
       const rearm = () => ensureGuard();
@@ -160,10 +204,10 @@ export default function BackNavigationHandler() {
         const lobbyEvent = new CustomEvent('bingo:lobby-back', { cancelable: true });
         if (!window.dispatchEvent(lobbyEvent)) return;
         setModalConfig({
-          title: 'Leave the lobby?',
-          message: 'You will go back to the home page.',
-          confirmText: 'Leave',
-          cancelText: 'Stay',
+          title: t('back.lobbyTitle'),
+          message: t('back.lobbyText'),
+          confirmText: t('back.leave'),
+          cancelText: t('back.stay'),
           confirmVariant: 'danger',
           onConfirm: () => {
             setModalConfig(null);
@@ -173,16 +217,16 @@ export default function BackNavigationHandler() {
         return;
       }
 
-      if (pathname === '/how-to-play' || pathname === '/legal') { nav('/'); return; }
+      if (pathname === '/how-to-play' || pathname === '/legal' || pathname === '/help') { nav('/'); return; }
 
       // Home page of the installed app: ask before closing.
       if (pathname === '/' && isInstalledApp()) {
         rearm();
         setModalConfig({
-          title: 'Leave the app?',
-          message: 'You can come back any time.',
-          confirmText: 'Exit',
-          cancelText: 'Stay',
+          title: t('back.appTitle'),
+          message: t('back.appText'),
+          confirmText: t('back.exit'),
+          cancelText: t('back.stay'),
           confirmVariant: 'danger',
           onConfirm: () => {
             setModalConfig(null);
@@ -196,6 +240,28 @@ export default function BackNavigationHandler() {
       // dismissed by other means): the guard was consumed, nothing to do.
       rearm();
     };
+    onWatcherBack.current = handleBack;
+
+    const onPopState = () => {
+      const fromGuard = onGuard.current;
+      onGuard.current = isGuardState(window.history.state);
+
+      const { pathname, hash } = window.location;
+      const prevAdmin = adminUrl.current;
+      adminUrl.current = pathname + hash;
+      if (pathname.startsWith('/sys-admin') && prevAdmin.startsWith(pathname) && prevAdmin !== pathname + hash) {
+        if (fromGuard) ensureGuard();
+        return;
+      }
+
+      // Our own step back over a guard left by an overlay closed with X.
+      if (ignorePop.current) { ignorePop.current = false; return; }
+      if (exiting.current) return;
+      // A normal history move (e.g. Back from the home page in a browser tab
+      // into an earlier page of the app): let the router handle it.
+      if (!fromGuard) return;
+      handleBack();
+    };
 
     // An overlay asked for a guard on a page that does not normally keep one.
     const onOverlayOpen = () => ensureGuard(true);
@@ -203,6 +269,13 @@ export default function BackNavigationHandler() {
     // An overlay closed by X, scrim or Escape on such a page: its guard is
     // still the current entry, so step back over it (and ignore that pop).
     const onOverlayClose = () => {
+      if (USE_CLOSE_WATCHER) {
+        setTimeout(() => {
+          if (openOverlayCount() > 0 || routeWantsGuard(window.location.pathname)) return;
+          disarmWatcher();
+        }, 0);
+        return;
+      }
       setTimeout(() => {
         if (openOverlayCount() > 0 || !overlayGuard.current || exiting.current) return;
         if (routeWantsGuard(window.location.pathname)) return;
@@ -213,16 +286,24 @@ export default function BackNavigationHandler() {
       }, 0);
     };
 
+    const onKeyDown = (e) => { if (e.key === 'Escape') lastEscape.current = Date.now(); };
+
     window.addEventListener('popstate', onPopState);
     window.addEventListener(OVERLAY_OPEN_EVENT, onOverlayOpen);
     window.addEventListener(OVERLAY_CLOSE_EVENT, onOverlayClose);
+    if (USE_CLOSE_WATCHER) window.addEventListener('keydown', onKeyDown, true);
     return () => {
       window.removeEventListener('popstate', onPopState);
       window.removeEventListener(OVERLAY_OPEN_EVENT, onOverlayOpen);
       window.removeEventListener(OVERLAY_CLOSE_EVENT, onOverlayClose);
+      window.removeEventListener('keydown', onKeyDown, true);
+      onWatcherBack.current = null;
       clearTimeout(exitTimer.current);
     };
-  }, [ensureGuard, leaveApp]);
+  }, [ensureGuard, leaveApp, disarmWatcher]);
+
+  // Drop the watcher when the handler unmounts.
+  useEffect(() => disarmWatcher, [disarmWatcher]);
 
   return (
     <ConfirmModal

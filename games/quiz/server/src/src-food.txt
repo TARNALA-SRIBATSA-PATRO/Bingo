@@ -1,0 +1,47 @@
+food|1|Which sweet is made by soaking fried milk balls in sugar syrup?|Gulab jamun;Jalebi;Ladoo;Barfi|कौन सी मिठाई तले हुए दूध के गोलों को चाशनी में डुबोकर बनती है?|गुलाब जामुन;जलेबी;लड्डू;बर्फी
+food|1|Which sweet is orange, spiral shaped and dipped in syrup?|Jalebi;Rasgulla;Peda;Halwa|कौन सी मिठाई नारंगी, सर्पिल आकार की और चाशनी में डूबी होती है?|जलेबी;रसगुल्ला;पेड़ा;हलवा
+food|1|Which food is made by fermenting milk into curd?|Yogurt (dahi);Paneer;Butter;Ghee|दूध को जमाने से कौन सा खाद्य बनता है?|दही;पनीर;मक्खन;घी
+food|1|Which South Indian dish is a crispy thin crepe made from rice and lentil batter?|Dosa;Idli;Vada;Uttapam|चावल और दाल के घोल से बनी कुरकुरी पतली चीज़ कौन सी दक्षिण भारतीय डिश है?|डोसा;इडली;वड़ा;उत्तपम
+food|1|Which South Indian dish is a soft steamed rice cake?|Idli;Dosa;Poha;Upma|नरम भाप में पकी चावल की टिकिया कौन सी दक्षिण भारतीय डिश है?|इडली;डोसा;पोहा;उपमा
+food|1|Which dish is made of flattened rice and is popular in Maharashtra and Madhya Pradesh?|Poha;Upma;Khichdi;Idli|चपटे चावल से बनी, महाराष्ट्र और मध्य प्रदेश में लोकप्रिय डिश कौन सी है?|पोहा;उपमा;खिचड़ी;इडली
+food|1|Which Indian flatbread is deep fried and puffy?|Puri;Roti;Naan;Paratha|कौन सी भारतीय रोटी तली हुई और फूली होती है?|पूरी;रोटी;नान;पराठा
+food|1|Which bread is traditionally baked in a tandoor?|Naan;Puri;Chapati;Dosa|कौन सी रोटी परंपरागत रूप से तंदूर में पकती है?|नान;पूरी;चपाती;डोसा
+food|1|Which dish is rice cooked with lentils?|Khichdi;Biryani;Pulao;Poha|चावल और दाल से बनने वाली डिश कौन सी है?|खिचड़ी;बिरयानी;पुलाव;पोहा
+food|1|Which cheese is common in Indian cooking, like in palak paneer?|Paneer;Mozzarella;Cheddar;Parmesan|पालक पनीर जैसी भारतीय डिश में कौन सा चीज़ आम है?|पनीर;मोज़ेरेला;चेडर;पार्मेज़ान
+food|1|Which spice gives curries a yellow colour?|Turmeric;Cumin;Chilli;Cardamom|कौन सा मसाला करी को पीला रंग देता है?|हल्दी;जीरा;मिर्च;इलायची
+food|1|Which spice is known as the king of spices in India?|Black pepper;Turmeric;Clove;Cumin|भारत में किस मसाले को मसालों का राजा कहा जाता है?|काली मिर्च;हल्दी;लौंग;जीरा
+food|1|Which fruit is known as the king of fruits in India?|Mango;Banana;Apple;Papaya|भारत में किस फल को फलों का राजा कहा जाता है?|आम;केला;सेब;पपीता
+food|1|Which drink is made from tea leaves, milk, sugar and spices in India?|Masala chai;Lassi;Coffee;Buttermilk|भारत में चाय की पत्ती, दूध, चीनी और मसालों से कौन सा पेय बनता है?|मसाला चाय;लस्सी;कॉफ़ी;छाछ
+food|1|Which drink is a sweet or salty blend of curd and water or fruit?|Lassi;Chai;Nimbu pani;Sharbat|दही और पानी या फल से बना मीठा या नमकीन पेय कौन सा है?|लस्सी;चाय;नींबू पानी;शरबत
+food|1|Which fruit is yellow, curved and grows in bunches?|Banana;Mango;Guava;Orange|कौन सा फल पीला, मुड़ा हुआ और गुच्छों में उगता है?|केला;आम;अमरूद;संतरा
+food|1|Which vegetable is the base of most Indian gravies and makes you cry when cut?|Onion;Potato;Tomato;Carrot|कटते समय रुलाने वाली और ज़्यादातर भारतीय ग्रेवी का आधार कौन सी सब्ज़ी है?|प्याज़;आलू;टमाटर;गाजर
+food|1|Which vegetable is used to make french fries?|Potato;Carrot;Radish;Beetroot|फ्रेंच फ्राइज़ किस सब्ज़ी से बनती है?|आलू;गाजर;मूली;चुकंदर
+food|1|Which sweet is made from gram flour and is often round, offered in temples?|Besan ladoo;Rasgulla;Kheer;Kulfi|बेसन से बनी गोल मिठाई, जो अक्सर मंदिरों में चढ़ती है, कौन सी है?|बेसन लड्डू;रसगुल्ला;खीर;कुल्फ़ी
+food|1|Which sweet pudding is made with rice, milk and sugar?|Kheer;Halwa;Barfi;Jalebi|चावल, दूध और चीनी से बनी मीठी डिश कौन सी है?|खीर;हलवा;बर्फी;जलेबी
+food|1|Which frozen Indian dessert is made from thickened milk?|Kulfi;Rasmalai;Gajar halwa;Peda|गाढ़े दूध से बनी जमी हुई भारतीय मिठाई कौन सी है?|कुल्फ़ी;रसमलाई;गाजर का हलवा;पेड़ा
+food|2|Which Bengali sweet is a spongy white ball in light syrup?|Rasgulla;Gulab jamun;Jalebi;Ladoo|कौन सी बंगाली मिठाई हल्की चाशनी में स्पंजी सफेद गोला होती है?|रसगुल्ला;गुलाब जामुन;जलेबी;लड्डू
+food|2|Which state is famous for the dish dhokla?|Gujarat;Punjab;Kerala;Assam|ढोकला किस राज्य की प्रसिद्ध डिश है?|गुजरात;पंजाब;केरल;असम
+food|2|Which state is famous for sarson da saag and makki di roti?|Punjab;Kerala;Tamil Nadu;Odisha|सरसों का साग और मक्की की रोटी किस राज्य की प्रसिद्ध है?|पंजाब;केरल;तमिलनाडु;ओडिशा
+food|2|Which city is famous for its biryani among the options?|Hyderabad;Shimla;Gangtok;Shillong|इनमें से कौन सा शहर अपनी बिरयानी के लिए प्रसिद्ध है?|हैदराबाद;शिमला;गंगटोक;शिलांग
+food|2|Which state is famous for litti chokha?|Bihar;Goa;Kerala;Punjab|लिट्टी चोखा किस राज्य की प्रसिद्ध डिश है?|बिहार;गोवा;केरल;पंजाब
+food|2|Which state is famous for appam and stew?|Kerala;Rajasthan;Punjab;Haryana|अप्पम और स्टू किस राज्य की प्रसिद्ध डिश है?|केरल;राजस्थान;पंजाब;हरियाणा
+food|2|Which Rajasthani dish combines dal, baati and churma?|Dal baati churma;Pav bhaji;Sambar rice;Rajma chawal|कौन सी राजस्थानी डिश में दाल, बाटी और चूरमा होता है?|दाल बाटी चूरमा;पाव भाजी;सांभर चावल;राजमा चावल
+food|2|Which dish is a mashed vegetable curry served with buttered bread buns, from Mumbai?|Pav bhaji;Chole bhature;Idli sambar;Litti chokha|मुंबई की कौन सी डिश मसली सब्ज़ी की भाजी और मक्खन लगे पाव के साथ परोसी जाती है?|पाव भाजी;छोले भटूरे;इडली सांभर;लिट्टी चोखा
+food|2|Which lentil soup is usually eaten with idli and dosa?|Sambar;Kadhi;Dal makhani;Rajma|इडली और डोसा के साथ आमतौर पर कौन सा दाल का शोरबा खाया जाता है?|सांभर;कढ़ी;दाल मखनी;राजमा
+food|2|Which ingredient gives chilli its heat?|Capsaicin;Caffeine;Citric acid;Sucrose|मिर्च में तीखापन किस तत्व से आता है?|कैप्साइसिन;कैफ़ीन;साइट्रिक एसिड;सुक्रोज़
+food|2|Which is the world's most expensive spice by weight?|Saffron;Cardamom;Vanilla;Pepper|वज़न के हिसाब से दुनिया का सबसे महँगा मसाला कौन सा है?|केसर;इलायची;वनीला;काली मिर्च
+food|2|Which Italian dish is a flat baked base with cheese and toppings?|Pizza;Pasta;Risotto;Lasagna|इटली की कौन सी डिश चीज़ और टॉपिंग वाला चपटा बेक किया आधार है?|पिज़्ज़ा;पास्ता;रिसोटो;लज़ानिया
+food|2|Which Japanese food is made of vinegared rice with fish or vegetables?|Sushi;Ramen;Tempura;Miso|जापान का कौन सा भोजन सिरके वाले चावल के साथ मछली या सब्ज़ियों से बनता है?|सुशी;रामेन;टेम्पुरा;मिसो
+food|2|Which country is famous for tacos?|Mexico;Spain;Greece;Peru|टैको के लिए कौन सा देश प्रसिद्ध है?|मेक्सिको;स्पेन;यूनान;पेरू
+food|2|The croissant is a famous symbol of which country's bakeries?|France;Germany;Spain;Poland|क्रोसाँ किस देश की बेकरियों का प्रसिद्ध प्रतीक है?|फ्रांस;जर्मनी;स्पेन;पोलैंड
+food|2|Which nut is used to make marzipan?|Almond;Peanut;Cashew;Walnut|मार्ज़िपैन किस मेवे से बनता है?|बादाम;मूँगफली;काजू;अखरोट
+food|2|Which dry fruit is a grape that has been dried?|Raisin;Date;Fig;Apricot|कौन सा सूखा मेवा सूखे अंगूर से बनता है?|किशमिश;खजूर;अंजीर;खुबानी
+food|3|Which grain is used to make semolina, known as suji or rava?|Wheat;Rice;Maize;Millet|सूजी या रवा किस अनाज से बनता है?|गेहूँ;चावल;मक्का;बाजरा
+food|3|Which flour is used to make pakoras?|Gram flour;Rice flour;Maize flour;Oat flour|पकौड़े किस आटे से बनते हैं?|बेसन;चावल का आटा;मक्के का आटा;ओट्स का आटा
+food|3|Which is the main ingredient of tofu?|Soybean;Wheat;Rice;Maize|टोफू का मुख्य घटक क्या है?|सोयाबीन;गेहूँ;चावल;मक्का
+food|3|Which is the main ingredient in guacamole?|Avocado;Tomato;Pea;Cucumber|ग्वाकामोले का मुख्य घटक क्या है?|एवोकैडो;टमाटर;मटर;खीरा
+food|3|Which fruit has its seeds on the outside?|Strawberry;Apple;Grape;Mango|किस फल के बीज बाहर की तरफ होते हैं?|स्ट्रॉबेरी;सेब;अंगूर;आम
+food|2|Which Indian state is the biggest producer of tea, with its famous estates?|Assam;Punjab;Rajasthan;Gujarat|चाय के प्रसिद्ध बागानों वाला कौन सा राज्य भारत में सबसे ज़्यादा चाय उगाता है?|असम;पंजाब;राजस्थान;गुजरात
+food|2|Which fish is eaten widely in Bengal and called the king of fish there?|Hilsa (ilish);Tuna;Salmon;Cod|बंगाल में जिसे मछलियों का राजा कहते हैं, वह कौन सी मछली है?|हिल्सा (इलिश);टूना;सैल्मन;कॉड
+food|1|Which fruit has a hard brown shell and sweet white flesh and water inside?|Coconut;Papaya;Watermelon;Pear|किस फल का खोल कड़ा भूरा होता है और अंदर मीठा सफेद गूदा और पानी होता है?|नारियल;पपीता;तरबूज़;नाशपाती
+food|1|Which fruit is green outside and has black seeds in red flesh, great in summer?|Watermelon;Papaya;Mango;Grapes|कौन सा फल बाहर से हरा, अंदर से लाल और काले बीजों वाला होता है, गर्मियों में अच्छा लगता है?|तरबूज़;पपीता;आम;अंगूर

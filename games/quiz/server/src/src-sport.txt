@@ -1,0 +1,41 @@
+sports|1|How many players are in a cricket team on the field?|11;9;10;12|क्रिकेट में मैदान पर एक टीम के कितने खिलाड़ी होते हैं?|=;=;=;=
+sports|1|How many players are in a football (soccer) team on the field?|11;9;10;12|फुटबॉल में मैदान पर एक टीम के कितने खिलाड़ी होते हैं?|=;=;=;=
+sports|1|How many balls are bowled in one over in cricket?|6;5;8;10|क्रिकेट के एक ओवर में कितनी गेंदें फेंकी जाती हैं?|=;=;=;=
+sports|1|How many rings are in the Olympic symbol?|5;4;6;7|ओलंपिक चिह्न में कितने छल्ले होते हैं?|=;=;=;=
+sports|1|Which sport is played at Wimbledon?|Tennis;Cricket;Golf;Hockey|विंबलडन में कौन सा खेल खेला जाता है?|टेनिस;क्रिकेट;गोल्फ़;हॉकी
+sports|1|Which sport uses a shuttlecock?|Badminton;Tennis;Squash;Table tennis|कौन से खेल में शटलकॉक का उपयोग होता है?|बैडमिंटन;टेनिस;स्क्वैश;टेबल टेनिस
+sports|1|In which sport do you score a goal using a stick and a puck on ice?|Ice hockey;Cricket;Golf;Polo|किस खेल में बर्फ़ पर छड़ी और पक से गोल किया जाता है?|आइस हॉकी;क्रिकेट;गोल्फ़;पोलो
+sports|1|In which sport do players slam dunk?|Basketball;Volleyball;Football;Rugby|किस खेल में स्लैम डंक होता है?|बास्केटबॉल;वॉलीबॉल;फुटबॉल;रग्बी
+sports|1|In which sport would you use a bat, ball and three stumps?|Cricket;Baseball;Hockey;Golf|बल्ले, गेंद और तीन स्टंप का उपयोग किस खेल में होता है?|क्रिकेट;बेसबॉल;हॉकी;गोल्फ़
+sports|1|How many players are in a kabaddi team on the mat at one time?|7;11;9;5|कबड्डी में एक समय में चटाई पर एक टीम के कितने खिलाड़ी होते हैं?|=;=;=;=
+sports|2|In which year did India win its first Cricket World Cup?|1983;1975;1987;1992|भारत ने अपना पहला क्रिकेट विश्व कप किस वर्ष जीता?|=;=;=;=
+sports|2|Who captained India to the 1983 Cricket World Cup win?|Kapil Dev;Sunil Gavaskar;Sourav Ganguly;Mahendra Singh Dhoni|1983 विश्व कप जीत में भारत के कप्तान कौन थे?|कपिल देव;सुनील गावस्कर;सौरव गांगुली;महेंद्र सिंह धोनी
+sports|2|Who is known as the Master Blaster of Indian cricket?|Sachin Tendulkar;Virat Kohli;Rahul Dravid;Sourav Ganguly|भारतीय क्रिकेट में मास्टर ब्लास्टर किसे कहा जाता है?|सचिन तेंदुलकर;विराट कोहली;राहुल द्रविड़;सौरव गांगुली
+sports|2|Which Indian cricketer is nicknamed The Wall?|Rahul Dravid;Sachin Tendulkar;VVS Laxman;Anil Kumble|किस भारतीय क्रिकेटर को द वॉल कहा जाता है?|राहुल द्रविड़;सचिन तेंदुलकर;वीवीएस लक्ष्मण;अनिल कुंबले
+sports|2|Which Indian won the first individual Olympic gold medal in 2008?|Abhinav Bindra;Neeraj Chopra;Sushil Kumar;Mary Kom|2008 में भारत के पहले व्यक्तिगत ओलंपिक स्वर्ण पदक विजेता कौन थे?|अभिनव बिंद्रा;नीरज चोपड़ा;सुशील कुमार;मैरी कॉम
+sports|2|In which sport does Neeraj Chopra compete?|Javelin throw;Shot put;Long jump;High jump|नीरज चोपड़ा किस खेल में भाग लेते हैं?|भाला फेंक;गोला फेंक;लंबी कूद;ऊँची कूद
+sports|2|Which sport is Mary Kom famous for?|Boxing;Wrestling;Archery;Badminton|मैरी कॉम किस खेल के लिए प्रसिद्ध हैं?|मुक्केबाज़ी;कुश्ती;तीरंदाज़ी;बैडमिंटन
+sports|2|Which sport is P. V. Sindhu famous for?|Badminton;Tennis;Squash;Table tennis|पी. वी. सिंधु किस खेल के लिए प्रसिद्ध हैं?|बैडमिंटन;टेनिस;स्क्वैश;टेबल टेनिस
+sports|2|Which sport is Sania Mirza famous for?|Tennis;Badminton;Golf;Chess|सानिया मिर्ज़ा किस खेल के लिए प्रसिद्ध हैं?|टेनिस;बैडमिंटन;गोल्फ़;शतरंज
+sports|2|Which board game is Viswanathan Anand famous for?|Chess;Ludo;Carrom;Checkers|विश्वनाथन आनंद किस खेल के लिए प्रसिद्ध हैं?|शतरंज;लूडो;कैरम;चेकर्स
+sports|2|How often are the Summer Olympic Games held?|Every 4 years;Every 2 years;Every year;Every 5 years|ग्रीष्मकालीन ओलंपिक कितने वर्षों में होता है?|हर 4 साल में;हर 2 साल में;हर साल;हर 5 साल में
+sports|2|Which country hosted the 2008 Summer Olympics?|China;Greece;Brazil;United Kingdom|2008 के ग्रीष्मकालीन ओलंपिक की मेज़बानी किस देश ने की?|चीन;यूनान;ब्राज़ील;यूनाइटेड किंगडम
+sports|2|Where were the first modern Olympic Games held in 1896?|Athens;Paris;London;Rome|1896 में पहला आधुनिक ओलंपिक कहाँ हुआ?|एथेंस;पेरिस;लंदन;रोम
+sports|2|How long is each half of a standard football (soccer) match?|45 minutes;30 minutes;40 minutes;60 minutes|एक मानक फुटबॉल मैच का हर हाफ़ कितने मिनट का होता है?|45 मिनट;30 मिनट;40 मिनट;60 मिनट
+sports|2|What colour card does a referee show to send a player off in football?|Red;Yellow;Blue;Green|फुटबॉल में खिलाड़ी को बाहर भेजने के लिए रेफ़री कौन सा कार्ड दिखाता है?|लाल;पीला;नीला;हरा
+sports|2|How long is a standard marathon, roughly?|42 km;21 km;10 km;100 km|एक मानक मैराथन लगभग कितने किलोमीटर की होती है?|42 किमी;21 किमी;10 किमी;100 किमी
+sports|2|How many players are on a basketball team on court at once?|5;6;7;11|बास्केटबॉल में एक समय में कोर्ट पर एक टीम के कितने खिलाड़ी होते हैं?|=;=;=;=
+sports|2|How many players are on a volleyball team on court at once?|6;5;7;11|वॉलीबॉल में एक समय में कोर्ट पर एक टीम के कितने खिलाड़ी होते हैं?|=;=;=;=
+sports|2|How many players are in a hockey team on the field?|11;9;7;15|हॉकी में मैदान पर एक टीम के कितने खिलाड़ी होते हैं?|=;=;=;=
+sports|2|In chess, which piece can only move diagonally?|Bishop;Rook;Knight;Pawn|शतरंज में कौन सा मोहरा केवल तिरछा चलता है?|ऊँट;हाथी;घोड़ा;प्यादा
+sports|2|How many squares are on a chessboard?|64;32;81;100|शतरंज के बोर्ड पर कितने खाने होते हैं?|=;=;=;=
+sports|3|In tennis, what is a score of zero called?|Love;Nil;Duck;Zero point|टेनिस में शून्य अंक को क्या कहते हैं?|लव;निल;डक;ज़ीरो पॉइंट
+sports|3|In cricket, what is a score of zero by a batter called?|Duck;Love;Nil;Blank|क्रिकेट में बल्लेबाज़ के शून्य रन पर आउट होने को क्या कहते हैं?|डक;लव;निल;ब्लैंक
+sports|3|Which sport is known as the gentleman's game?|Cricket;Football;Boxing;Wrestling|किस खेल को जेंटलमैन का खेल कहा जाता है?|क्रिकेट;फुटबॉल;मुक्केबाज़ी;कुश्ती
+sports|3|How many points is a try worth in rugby union?|5;3;6;4|रग्बी यूनियन में एक ट्राई के कितने अंक होते हैं?|=;=;=;=
+sports|3|Which swimming stroke is done on your back?|Backstroke;Butterfly;Freestyle;Breaststroke|कौन सी तैराकी शैली पीठ के बल की जाती है?|बैकस्ट्रोक;बटरफ्लाई;फ्रीस्टाइल;ब्रेस्टस्ट्रोक
+sports|1|Which colour is the centre of an archery target?|Gold;Red;Blue;Black|तीरंदाज़ी के निशाने के बीच का रंग कौन सा होता है?|सुनहरा;लाल;नीला;काला
+sports|1|Which sport is played on a court with a net and a small yellow ball and racquets?|Tennis;Football;Basketball;Hockey|जाल वाले कोर्ट पर रैकेट और छोटी पीली गेंद से कौन सा खेल खेला जाता है?|टेनिस;फुटबॉल;बास्केटबॉल;हॉकी
+sports|2|Which sport is played at Eden Gardens in Kolkata?|Cricket;Football;Hockey;Tennis|कोलकाता के ईडन गार्डन्स में कौन सा खेल खेला जाता है?|क्रिकेट;फुटबॉल;हॉकी;टेनिस
+sports|2|How many stumps are used at each end of a cricket pitch?|3;2;4;5|क्रिकेट पिच के हर छोर पर कितने स्टंप होते हैं?|=;=;=;=
+sports|3|Which Indian hockey player was nicknamed the Wizard?|Dhyan Chand;Balbir Singh;Dhanraj Pillay;Sardar Singh|किस भारतीय हॉकी खिलाड़ी को जादूगर कहा जाता था?|ध्यानचंद;बलबीर सिंह;धनराज पिल्लै;सरदार सिंह

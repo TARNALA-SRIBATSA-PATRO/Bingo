@@ -1,0 +1,5 @@
+/* Share button under a finished game (ShareCard.jsx). */
+.share-card { width: 100%; min-width: 0; }
+.share-card-btn { width: 100%; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.share-card-more { display: flex; flex-wrap: wrap; gap: 8px; }
+.share-card-more > * { flex: 1 1 130px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; text-align: center; text-decoration: none; }

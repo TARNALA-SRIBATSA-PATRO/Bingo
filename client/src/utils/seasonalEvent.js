@@ -3,12 +3,16 @@
 // kept current by the socket event 'event:update' (components/EventBanner.jsx). It is cached on
 // the device so the festival card theme and the goal survive a reload or a lost connection.
 //
-// Goal progress is counted from this device's finished rounds (utils/stats.js) between the
-// event's start and end. Meeting the goal keeps the festival card theme for good.
-import { useEffect, useState } from 'react';
+// Goal progress is counted from this device's finished games between the event's start and end:
+// wins and games played in every game (Bingo rounds, utils/stats.js, and the other games,
+// play/gameStats.js), lines and fast wins in Bingo (utils/eventCount.js). Meeting the goal keeps
+// the festival card theme for good.
+import { useEffect, useRef, useState } from 'react';
 import { getRoundsBetween, STATS_EVENT } from './stats';
+import { getGameResultsBetween, GAME_STATS_EVENT } from '../play/gameStats';
+import { countGoal } from './eventCount';
 import { settingsFor, modeLabel } from './gameModes';
-import { t, tOr, getLang } from '../i18n/index.js';
+import { t, tOr, getLang, useLang } from '../i18n/index.js';
 
 const EVENT_KEY = 'bingo_event_v1'; // { event, fetchedAt }
 const REWARDS_KEY = 'bingo_event_rewards_v1'; // { themes: [themeId], events: [eventId] }
@@ -54,9 +58,10 @@ function sane(ev) {
   if (!THEME_IDS.has(ev.themeId) || !ev.mode || !MODES.has(ev.mode.mode)) return null;
   const g = ev.goal || {};
   if (!GOALS[g.type] || !Number.isInteger(g.target) || g.target < 1) return null;
+  const hi = getLang() === 'hi' && ev.hi && typeof ev.hi === 'object' ? ev.hi : null;
   return {
     id: ev.id,
-    name: String(ev.name || ''),
+    name: String((hi && hi.name) || ev.name || ''),
     festivalName: String(ev.festivalName || ''),
     startsAt: ev.startsAt,
     endsAt: ev.endsAt,
@@ -65,7 +70,7 @@ function sane(ev) {
     mode: { mode: ev.mode.mode, pattern: ev.mode.pattern || null },
     goal: { type: g.type, target: g.target, maxCalls: Number.isInteger(g.maxCalls) ? g.maxCalls : null },
     reward: { themeId: THEME_IDS.has(ev.reward?.themeId) ? ev.reward.themeId : ev.themeId },
-    copy: { banner: String(ev.copy?.banner || ''), goalText: String(ev.copy?.goalText || '') }
+    copy: { banner: String((hi && hi.banner) || ev.copy?.banner || ''), goalText: String((hi && hi.goalText) || ev.copy?.goalText || '') }
   };
 }
 
@@ -111,11 +116,8 @@ export function eventProgress(ev) {
   if (!ev) return null;
   const rounds = getRoundsBetween(ev.startsAt, ev.endsAt);
   const g = ev.goal;
-  let count = 0;
-  if (g.type === 'wins') count = rounds.filter(r => r.result === 'win').length;
-  else if (g.type === 'rounds') count = rounds.filter(r => r.result !== 'left').length;
-  else if (g.type === 'lines') count = rounds.reduce((n, r) => n + (Number.isFinite(r.lines) ? r.lines : 0), 0);
-  else count = rounds.filter(r => r.result === 'win' && Number.isFinite(r.calls) && r.calls <= (g.maxCalls || 25)).length;
+  const others = g.type === 'wins' || g.type === 'rounds' ? getGameResultsBetween(ev.startsAt, ev.endsAt) : [];
+  const count = countGoal(g, rounds, others);
   const earned = rewards().events.includes(ev.id);
   const shown = Math.min(count, g.target);
   return {
@@ -212,14 +214,24 @@ export function useSeasonalEvent() {
     return { event, progress: eventProgress(event) };
   };
   const [state, setState] = useState(read);
+  // The progress label is text: build it again when the language changes.
+  const lang = useLang();
+  const firstLang = useRef(lang);
+  useEffect(() => {
+    if (firstLang.current === lang) return;
+    firstLang.current = lang;
+    setState(read());
+  }, [lang]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     const sync = () => setState(read());
     window.addEventListener(EVENT_CHANGE, sync);
     window.addEventListener(STATS_EVENT, sync);
+    window.addEventListener(GAME_STATS_EVENT, sync);
     window.addEventListener('storage', sync);
     return () => {
       window.removeEventListener(EVENT_CHANGE, sync);
       window.removeEventListener(STATS_EVENT, sync);
+      window.removeEventListener(GAME_STATS_EVENT, sync);
       window.removeEventListener('storage', sync);
     };
   }, []);
@@ -236,4 +248,5 @@ export function useSeasonalEvent() {
 
 if (typeof window !== 'undefined') {
   window.addEventListener(STATS_EVENT, grantIfDone);
+  window.addEventListener(GAME_STATS_EVENT, grantIfDone);
 }

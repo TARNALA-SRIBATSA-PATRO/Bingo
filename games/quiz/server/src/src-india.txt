@@ -1,0 +1,73 @@
+india|1|What is the capital of India?|New Delhi;Mumbai;Kolkata;Chennai|भारत की राजधानी क्या है?|नई दिल्ली;मुंबई;कोलकाता;चेन्नई
+india|1|Which animal is the national animal of India?|Tiger;Lion;Elephant;Leopard|भारत का राष्ट्रीय पशु कौन सा है?|बाघ;शेर;हाथी;तेंदुआ
+india|1|Which bird is the national bird of India?|Peacock;Sparrow;Parrot;Crow|भारत का राष्ट्रीय पक्षी कौन सा है?|मोर;गौरैया;तोता;कौआ
+india|1|Which flower is the national flower of India?|Lotus;Rose;Marigold;Jasmine|भारत का राष्ट्रीय फूल कौन सा है?|कमल;गुलाब;गेंदा;चमेली
+india|1|Which colour is at the top of the Indian flag?|Saffron;White;Green;Blue|भारतीय तिरंगे में सबसे ऊपर कौन सा रंग होता है?|केसरिया;सफेद;हरा;नीला
+india|1|Which river is considered the most sacred in India?|Ganga;Yamuna;Godavari;Narmada|भारत में सबसे पवित्र नदी किसे माना जाता है?|गंगा;यमुना;गोदावरी;नर्मदा
+india|1|In which city is the Taj Mahal?|Agra;Delhi;Jaipur;Lucknow|ताजमहल किस शहर में है?|आगरा;दिल्ली;जयपुर;लखनऊ
+india|1|Who is known as the Father of the Nation in India?|Mahatma Gandhi;Jawaharlal Nehru;Subhas Chandra Bose;Sardar Patel|भारत में राष्ट्रपिता किसे कहा जाता है?|महात्मा गांधी;जवाहरलाल नेहरू;सुभाष चंद्र बोस;सरदार पटेल
+india|1|On which date is Independence Day celebrated in India?|15 August;26 January;2 October;14 November|भारत में स्वतंत्रता दिवस किस तारीख को मनाया जाता है?|15 अगस्त;26 जनवरी;2 अक्टूबर;14 नवंबर
+india|1|On which date is Republic Day celebrated in India?|26 January;15 August;2 October;1 May|भारत में गणतंत्र दिवस किस तारीख को मनाया जाता है?|26 जनवरी;15 अगस्त;2 अक्टूबर;1 मई
+india|1|Gandhi Jayanti is celebrated on which date?|2 October;15 August;26 January;14 November|गांधी जयंती किस तारीख को मनाई जाती है?|2 अक्टूबर;15 अगस्त;26 जनवरी;14 नवंबर
+india|2|Which is the largest Indian state by area?|Rajasthan;Madhya Pradesh;Maharashtra;Uttar Pradesh|क्षेत्रफल के हिसाब से भारत का सबसे बड़ा राज्य कौन सा है?|राजस्थान;मध्य प्रदेश;महाराष्ट्र;उत्तर प्रदेश
+india|2|Which is the smallest Indian state by area?|Goa;Sikkim;Tripura;Kerala|क्षेत्रफल के हिसाब से भारत का सबसे छोटा राज्य कौन सा है?|गोवा;सिक्किम;त्रिपुरा;केरल
+india|1|What is the currency of India?|Rupee;Dollar;Taka;Rupiah|भारत की मुद्रा क्या है?|रुपया;डॉलर;टका;रुपिया
+india|1|The Gateway of India is in which city?|Mumbai;Delhi;Kolkata;Chennai|गेटवे ऑफ इंडिया किस शहर में है?|मुंबई;दिल्ली;कोलकाता;चेन्नई
+india|1|Which festival is called the festival of lights?|Diwali;Holi;Eid;Baisakhi|रोशनी का त्योहार किसे कहा जाता है?|दिवाली;होली;ईद;बैसाखी
+india|1|Which festival is known for throwing colours?|Holi;Diwali;Onam;Pongal|रंग फेंकने के लिए कौन सा त्योहार जाना जाता है?|होली;दिवाली;ओणम;पोंगल
+india|1|Onam is the harvest festival of which state?|Kerala;Punjab;Assam;Gujarat|ओणम किस राज्य का फसल त्योहार है?|केरल;पंजाब;असम;गुजरात
+india|2|Bihu is a festival of which state?|Assam;Punjab;Kerala;Gujarat|बिहू किस राज्य का त्योहार है?|असम;पंजाब;केरल;गुजरात
+india|2|Lohri is mainly celebrated in which state?|Punjab;Kerala;Odisha;Assam|लोहड़ी मुख्य रूप से किस राज्य में मनाई जाती है?|पंजाब;केरल;ओडिशा;असम
+india|1|Which of these is an Indian classical dance?|Bharatanatyam;Salsa;Ballet;Tango|इनमें से कौन सा भारतीय शास्त्रीय नृत्य है?|भरतनाट्यम;साल्सा;बैले;टैंगो
+india|2|Kuchipudi dance comes from which state?|Andhra Pradesh;Punjab;Gujarat;Assam|कुचिपुड़ी नृत्य किस राज्य से आता है?|आंध्र प्रदेश;पंजाब;गुजरात;असम
+india|2|Which instrument is Pandit Ravi Shankar famous for?|Sitar;Flute;Tabla;Violin|पंडित रविशंकर किस वाद्य यंत्र के लिए प्रसिद्ध हैं?|सितार;बाँसुरी;तबला;वायलिन
+india|1|Which of these is a percussion instrument?|Tabla;Sitar;Flute;Harmonium|इनमें से कौन सा ताल वाद्य है?|तबला;सितार;बाँसुरी;हारमोनियम
+india|2|How many spokes does the Ashoka Chakra on the Indian flag have?|24;12;20;32|भारतीय तिरंगे के अशोक चक्र में कितनी तीलियाँ होती हैं?|=;=;=;=
+india|1|In which city is the Red Fort that hosts the Independence Day speech?|Delhi;Agra;Jaipur;Lucknow|स्वतंत्रता दिवस का भाषण जिस लाल किले से होता है, वह किस शहर में है?|दिल्ली;आगरा;जयपुर;लखनऊ
+india|2|Who wrote the national anthem Jana Gana Mana?|Rabindranath Tagore;Bankim Chandra Chatterjee;Mahatma Gandhi;Sarojini Naidu|राष्ट्रगान जन गण मन किसने लिखा?|रवींद्रनाथ टैगोर;बंकिमचंद्र चटर्जी;महात्मा गांधी;सरोजिनी नायडू
+india|2|Who wrote the song Vande Mataram?|Bankim Chandra Chatterjee;Rabindranath Tagore;Premchand;Subramania Bharati|वंदे मातरम किसने लिखा?|बंकिमचंद्र चटर्जी;रवींद्रनाथ टैगोर;प्रेमचंद;सुब्रमण्यम भारती
+india|2|Which river has the longest course within India's borders?|Ganga;Brahmaputra;Godavari;Indus|भारत की सीमा के भीतर किस नदी का प्रवाह सबसे लंबा है?|गंगा;ब्रह्मपुत्र;गोदावरी;सिंधु
+india|2|Which is the highest mountain peak in India?|Kangchenjunga;Mount Everest;Nanda Devi;Anamudi|भारत की सबसे ऊँची पर्वत चोटी कौन सी है?|कंचनजंगा;माउंट एवरेस्ट;नंदा देवी;अनामुडी
+india|1|The Thar Desert is mostly in which state?|Rajasthan;Kerala;Assam;Odisha|थार रेगिस्तान मुख्य रूप से किस राज्य में है?|राजस्थान;केरल;असम;ओडिशा
+india|1|The Sundarbans are famous for which big cat?|Royal Bengal tiger;Snow leopard;Lion;Cheetah|सुंदरबन किस बड़ी बिल्ली के लिए प्रसिद्ध है?|रॉयल बंगाल टाइगर;हिम तेंदुआ;शेर;चीता
+india|2|Gir National Park is famous for which animal?|Asiatic lion;Rhino;Elephant;Snow leopard|गिर राष्ट्रीय उद्यान किस जानवर के लिए प्रसिद्ध है?|एशियाई शेर;गैंडा;हाथी;हिम तेंदुआ
+india|2|Kaziranga National Park, known for one-horned rhinos, is in which state?|Assam;Kerala;Bihar;Gujarat|एक सींग वाले गैंडे के लिए प्रसिद्ध काजीरंगा किस राज्य में है?|असम;केरल;बिहार;गुजरात
+india|1|The Golden Temple is in which city?|Amritsar;Ludhiana;Patiala;Jalandhar|स्वर्ण मंदिर किस शहर में है?|अमृतसर;लुधियाना;पटियाला;जालंधर
+india|1|Charminar is in which city?|Hyderabad;Chennai;Bengaluru;Pune|चारमीनार किस शहर में है?|हैदराबाद;चेन्नई;बेंगलुरु;पुणे
+india|1|The Qutub Minar is in which city?|Delhi;Agra;Bhopal;Jaipur|कुतुब मीनार किस शहर में है?|दिल्ली;आगरा;भोपाल;जयपुर
+india|1|Hawa Mahal is in which city?|Jaipur;Jodhpur;Udaipur;Bikaner|हवा महल किस शहर में है?|जयपुर;जोधपुर;उदयपुर;बीकानेर
+india|1|Which city is called the Pink City?|Jaipur;Jodhpur;Udaipur;Agra|किस शहर को गुलाबी नगरी कहा जाता है?|जयपुर;जोधपुर;उदयपुर;आगरा
+india|2|Which city is known as the City of Lakes?|Udaipur;Jaipur;Jodhpur;Kota|किस शहर को झीलों का शहर कहा जाता है?|उदयपुर;जयपुर;जोधपुर;कोटा
+india|1|Which city is often called the Silicon Valley of India?|Bengaluru;Jaipur;Lucknow;Patna|किस शहर को अक्सर भारत की सिलिकॉन वैली कहा जाता है?|बेंगलुरु;जयपुर;लखनऊ;पटना
+india|1|Which fruit is the national fruit of India?|Mango;Apple;Banana;Orange|भारत का राष्ट्रीय फल कौन सा है?|आम;सेब;केला;संतरा
+india|2|Which tree is the national tree of India?|Banyan;Neem;Peepal;Mango|भारत का राष्ट्रीय वृक्ष कौन सा है?|बरगद;नीम;पीपल;आम
+india|2|In which year did the Constitution of India come into effect?|1950;1947;1949;1952|भारत का संविधान किस वर्ष लागू हुआ?|=;=;=;=
+india|1|Which language is spoken by the most people in India?|Hindi;Tamil;Bengali;Telugu|भारत में सबसे ज़्यादा लोग कौन सी भाषा बोलते हैं?|हिंदी;तमिल;बंगाली;तेलुगू
+india|1|Which sea lies on the west coast of India?|Arabian Sea;Bay of Bengal;Red Sea;Caspian Sea|भारत के पश्चिमी तट पर कौन सा सागर है?|अरब सागर;बंगाल की खाड़ी;लाल सागर;कैस्पियन सागर
+india|1|Which ocean is named after India?|Indian Ocean;Pacific Ocean;Atlantic Ocean;Arctic Ocean|कौन सा महासागर भारत के नाम पर है?|हिंद महासागर;प्रशांत महासागर;अटलांटिक महासागर;आर्कटिक महासागर
+india|2|Which place is the southern tip of mainland India?|Kanyakumari;Chennai;Goa;Kochi|भारत की मुख्य भूमि का दक्षिणी छोर कौन सा है?|कन्याकुमारी;चेन्नई;गोवा;कोच्चि
+india|3|The Ajanta caves are in which state?|Maharashtra;Madhya Pradesh;Rajasthan;Karnataka|अजंता की गुफाएँ किस राज्य में हैं?|महाराष्ट्र;मध्य प्रदेश;राजस्थान;कर्नाटक
+india|2|The Konark Sun Temple is in which state?|Odisha;Gujarat;Tamil Nadu;Bihar|कोणार्क सूर्य मंदिर किस राज्य में है?|ओडिशा;गुजरात;तमिलनाडु;बिहार
+india|1|Dal Lake is in which city?|Srinagar;Shimla;Nainital;Manali|डल झील किस शहर में है?|श्रीनगर;शिमला;नैनीताल;मनाली
+india|1|Who was the first Prime Minister of India?|Jawaharlal Nehru;Indira Gandhi;Lal Bahadur Shastri;Sardar Patel|भारत के पहले प्रधानमंत्री कौन थे?|जवाहरलाल नेहरू;इंदिरा गांधी;लाल बहादुर शास्त्री;सरदार पटेल
+india|2|Who is traditionally credited with composing the Mahabharata?|Ved Vyas;Valmiki;Tulsidas;Kalidasa|महाभारत की रचना का श्रेय परंपरा से किसे दिया जाता है?|वेद व्यास;वाल्मीकि;तुलसीदास;कालिदास
+india|1|Who is traditionally credited with composing the Ramayana?|Valmiki;Ved Vyas;Kabir;Kalidasa|रामायण की रचना का श्रेय परंपरा से किसे दिया जाता है?|वाल्मीकि;वेद व्यास;कबीर;कालिदास
+india|2|Who wrote the Ramcharitmanas?|Tulsidas;Kabir;Surdas;Mirabai|रामचरितमानस किसने लिखा?|तुलसीदास;कबीर;सूरदास;मीराबाई
+india|1|Which city is known as the City of Joy?|Kolkata;Mumbai;Delhi;Chennai|किस शहर को आनंद का शहर कहा जाता है?|कोलकाता;मुंबई;दिल्ली;चेन्नई
+india|2|Which Indian state is known as the land of five rivers?|Punjab;Haryana;Bihar;Assam|किस भारतीय राज्य को पाँच नदियों की भूमि कहा जाता है?|पंजाब;हरियाणा;बिहार;असम
+india|2|Which Indian city is the capital of Gujarat?|Gandhinagar;Ahmedabad;Surat;Vadodara|गुजरात की राजधानी कौन सा शहर है?|गांधीनगर;अहमदाबाद;सूरत;वडोदरा
+india|2|What is the capital of Maharashtra?|Mumbai;Pune;Kolhapur;Nashik|महाराष्ट्र की राजधानी क्या है?|मुंबई;पुणे;कोल्हापुर;नासिक
+india|2|What is the capital of Tamil Nadu?|Chennai;Madurai;Coimbatore;Salem|तमिलनाडु की राजधानी क्या है?|चेन्नई;मदुरै;कोयंबटूर;सेलम
+india|2|What is the capital of West Bengal?|Kolkata;Howrah;Siliguri;Durgapur|पश्चिम बंगाल की राजधानी क्या है?|कोलकाता;हावड़ा;सिलीगुड़ी;दुर्गापुर
+india|2|What is the capital of Karnataka?|Bengaluru;Mysuru;Mangaluru;Hubballi|कर्नाटक की राजधानी क्या है?|बेंगलुरु;मैसूरु;मंगलुरु;हुबली
+india|2|What is the capital of Kerala?|Thiruvananthapuram;Kochi;Kozhikode;Thrissur|केरल की राजधानी क्या है?|तिरुवनंतपुरम;कोच्चि;कोझिकोड;त्रिशूर
+india|2|What is the capital of Rajasthan?|Jaipur;Jodhpur;Udaipur;Kota|राजस्थान की राजधानी क्या है?|जयपुर;जोधपुर;उदयपुर;कोटा
+india|2|What is the capital of Uttar Pradesh?|Lucknow;Kanpur;Varanasi;Prayagraj|उत्तर प्रदेश की राजधानी क्या है?|लखनऊ;कानपुर;वाराणसी;प्रयागराज
+india|3|What is the capital of Odisha?|Bhubaneswar;Cuttack;Puri;Rourkela|ओडिशा की राजधानी क्या है?|भुवनेश्वर;कटक;पुरी;राउरकेला
+india|3|What is the capital of Assam?|Dispur;Dibrugarh;Silchar;Jorhat|असम की राजधानी क्या है?|दिसपुर;डिब्रूगढ़;सिलचर;जोरहाट
+india|3|What is the capital of Bihar?|Patna;Gaya;Muzaffarpur;Bhagalpur|बिहार की राजधानी क्या है?|पटना;गया;मुज़फ़्फ़रपुर;भागलपुर
+india|2|The Ganga flows into which water body?|Bay of Bengal;Arabian Sea;Indian Ocean directly;Caspian Sea|गंगा नदी किसमें जाकर मिलती है?|बंगाल की खाड़ी;अरब सागर;सीधे हिंद महासागर;कैस्पियन सागर
+india|3|Which mountain range lies along the northern border of India?|Himalayas;Western Ghats;Aravalli;Satpura|भारत की उत्तरी सीमा पर कौन सी पर्वत शृंखला है?|हिमालय;पश्चिमी घाट;अरावली;सतपुड़ा
+india|3|Which range runs along the west coast of India?|Western Ghats;Eastern Ghats;Vindhya;Aravalli|भारत के पश्चिमी तट के साथ कौन सी पर्वत शृंखला है?|पश्चिमी घाट;पूर्वी घाट;विंध्य;अरावली
+india|2|In which Indian city is the Meenakshi Temple?|Madurai;Chennai;Mysuru;Kochi|मीनाक्षी मंदिर किस भारतीय शहर में है?|मदुरै;चेन्नई;मैसूरु;कोच्चि
+india|2|Which city is famous for the Ganga aarti at its ghats and is also called Kashi?|Varanasi;Mathura;Ujjain;Nashik|गंगा आरती और घाटों के लिए प्रसिद्ध, काशी कहे जाने वाला शहर कौन सा है?|वाराणसी;मथुरा;उज्जैन;नासिक

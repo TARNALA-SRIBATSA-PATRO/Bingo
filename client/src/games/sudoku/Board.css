@@ -1,0 +1,291 @@
+/* Sudoku Duel board. Tokens from App.css only; player colours arrive as --pc. */
+.sd-board {
+  --sd-acc: color-mix(in srgb, var(--info) 55%, var(--bad));
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  max-width: 600px;
+  height: 100%;
+  min-height: 0;
+  margin: 0 auto;
+  padding: 6px 10px 8px;
+  box-sizing: border-box;
+  font-family: var(--font);
+  color: var(--ink);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.sd-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex: none; font-size: 13px; color: var(--ink-2); }
+.sd-level { padding: 2px 10px; border-radius: 999px; background: var(--info-soft); color: var(--info); font-weight: 600; font-size: 12px; }
+.sd-timer { display: inline-flex; align-items: center; gap: 5px; font-variant-numeric: tabular-nums; }
+.sd-timer svg { width: 16px; height: 16px; }
+.sd-timer b { font-size: 16px; color: var(--ink); font-weight: 600; }
+.sd-miss { display: inline-flex; gap: 5px; padding: 2px 4px; }
+.sd-miss i { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--line-strong); box-sizing: border-box; }
+.sd-miss i.on { background: var(--bad); border-color: var(--bad); }
+
+/* opponents */
+.sd-racers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 8px; flex: none; }
+.sd-racer { min-width: 0; padding: 4px 8px 5px; border-radius: var(--radius-sm); background: var(--surface); border: 1px solid var(--line); }
+.sd-racer.me { border-color: var(--line-strong); }
+.sd-racer.st-out, .sd-racer.st-left { opacity: 0.6; }
+.sd-rname { display: flex; align-items: center; gap: 6px; font-size: 12px; min-width: 0; }
+.sd-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--pc, var(--brass)); flex: none; }
+.sd-rn { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.sd-rp { font-variant-numeric: tabular-nums; color: var(--ink-2); flex: none; }
+.sd-bar { height: 6px; margin-top: 3px; border-radius: 3px; background: var(--surface-3); overflow: hidden; }
+.sd-bar span { display: block; height: 100%; background: var(--pc, var(--brass)); transition: width var(--t) var(--ease); }
+.sd-rm { margin-top: 2px; font-size: 12px; color: var(--ink-3); }
+
+/* grid */
+.sd-gridwrap { position: relative; flex: 1 1 0; min-height: 0; container-type: size; display: flex; align-items: center; justify-content: center; }
+.sd-grid {
+  --gs: min(100cqw, 100cqh);
+  width: var(--gs);
+  height: var(--gs);
+  display: grid;
+  box-sizing: border-box;
+  border: 2px solid var(--ink-2);
+  border-radius: var(--radius-sm);
+  background: var(--bg-raised);
+  overflow: hidden;
+  container-type: size;
+}
+.sd-cell {
+  position: relative;
+  appearance: none;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  font-family: inherit;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+.sd-cell.bx-r { border-right: 2px solid var(--ink-3); }
+.sd-cell.bx-b { border-bottom: 2px solid var(--ink-3); }
+.sd-cell.last-c { border-right: 0; }
+.sd-cell.last-r { border-bottom: 0; }
+.sd-digit { font-size: calc(100cqw / var(--n) * 0.56); font-weight: 500; line-height: 1; }
+.sd-cell.is-given { background: var(--surface); }
+.sd-cell.is-given .sd-digit { font-weight: 700; color: var(--ink); }
+.sd-cell.is-mine .sd-digit { color: var(--info); }
+.sd-cell.is-peer { background: color-mix(in srgb, var(--info) 7%, transparent); }
+.sd-cell.is-given.is-peer { background: var(--surface-2); }
+.sd-cell.is-same { background: var(--brass-soft); }
+.sd-cell.is-sel { background: color-mix(in srgb, var(--sd-acc) 28%, transparent); box-shadow: inset 0 0 0 2px var(--sd-acc); z-index: 1; }
+.sd-cell.is-wrong { background: var(--bad-soft); }
+.sd-cell.is-wrong .sd-digit { color: var(--bad); animation: sd-shake 260ms var(--ease); }
+.sd-cell:focus-visible { outline: 2px solid var(--brass); outline-offset: -2px; z-index: 2; }
+.sd-notes { display: grid; grid-template-columns: repeat(3, 1fr); width: 92%; height: 92%; align-items: center; justify-items: center; }
+.sd-notes i { font-style: normal; font-size: calc(100cqw / var(--n) * 0.22); line-height: 1; color: var(--ink-3); }
+
+.sd-banner {
+  flex: none;
+  padding: 6px 12px;
+  border-radius: var(--radius);
+  background: var(--surface-3);
+  border: 1px solid var(--line-strong);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+}
+
+/* controls */
+.sd-tools { display: flex; gap: 8px; flex: none; }
+.sd-tool {
+  flex: 1;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 10px;
+  border-radius: var(--radius);
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+.sd-tool svg { width: 20px; height: 20px; flex: none; }
+.sd-tool.on { background: var(--brass-soft); border-color: var(--brass); color: var(--brass); }
+.sd-tool:disabled { opacity: 0.45; cursor: default; }
+.sd-pad { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; flex: none; }
+.sd-pad.n6 { grid-template-columns: repeat(6, 1fr); }
+.sd-key {
+  min-height: 46px;
+  border-radius: var(--radius);
+  border: 1px solid var(--line-strong);
+  background: var(--surface-2);
+  color: var(--ink);
+  font: inherit;
+  font-size: 22px;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.sd-key:active:not(:disabled) { background: var(--surface-3); border-color: var(--sd-acc); }
+.sd-key:disabled { opacity: 0.4; cursor: default; }
+.sd-key.is-spent { color: var(--ink-3); background: var(--surface); }
+.sd-key:focus-visible, .sd-tool:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+
+@keyframes sd-shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+@media (prefers-reduced-motion: reduce) {
+  .sd-cell.is-wrong .sd-digit { animation: none; }
+  .sd-bar span { transition: none; }
+}
+html.lite .sd-cell.is-wrong .sd-digit { animation: none; }
+html.lite .sd-bar span { transition: none; }
+
+@media (min-width: 900px) and (min-height: 700px) {
+  .sd-key { min-height: 52px; }
+  .sd-racers { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-height: 600px) {
+  .sd-rm { display: none; }
+  .sd-key { min-height: 44px; }
+}
+
+/* Clean grid: alternating boxes, strong box lines, tactile pad with remaining counts */
+.sd-grid {
+  border: 2.5px solid var(--ink-2);
+  box-shadow: 0 3px 0 var(--edge), inset 0 0 14px color-mix(in srgb, var(--edge) 40%, transparent);
+}
+.sd-cell.bx-alt { background: color-mix(in srgb, var(--ink) 4.5%, transparent); }
+.sd-cell.bx-r { border-right: 2px solid var(--ink-2); }
+.sd-cell.bx-b { border-bottom: 2px solid var(--ink-2); }
+.sd-cell.is-given { background: color-mix(in srgb, var(--ink) 9%, transparent); }
+.sd-cell.is-peer, .sd-cell.is-given.is-peer { background: color-mix(in srgb, var(--info) 13%, transparent); }
+.sd-cell.is-same, .sd-cell.is-given.is-same { background: color-mix(in srgb, var(--brass) 24%, transparent); }
+.sd-cell.is-sel { background: color-mix(in srgb, var(--sd-acc) 34%, transparent); box-shadow: inset 0 0 0 2.5px var(--sd-acc), 0 0 10px color-mix(in srgb, var(--sd-acc) 60%, transparent); }
+.sd-cell.is-mine .sd-digit { color: var(--info); font-weight: 600; animation: sd-place 180ms var(--ease); }
+@keyframes sd-place { 0% { transform: scale(1.6); opacity: 0; } 100% { transform: none; opacity: 1; } }
+.sd-notes i { color: var(--ink-2); }
+.sd-key {
+  position: relative;
+  background: linear-gradient(180deg, var(--surface-3), var(--surface-2));
+  box-shadow: 0 3px 0 var(--edge), inset 0 1px 0 color-mix(in srgb, var(--ink) 9%, transparent);
+}
+.sd-key:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 var(--edge); }
+.sd-key small { position: absolute; top: 3px; right: 6px; font-size: 12px; font-weight: 600; line-height: 1; color: var(--ink-3); }
+.sd-key.is-spent { opacity: 0.4; }
+.sd-miss i { border-radius: 3px; transform: rotate(45deg) scale(0.85); }
+.sd-bar { height: 7px; border-radius: 4px; }
+.sd-bar span { border-radius: 4px; box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ink) 30%, transparent); }
+.sd-tool { box-shadow: 0 2px 0 var(--edge); }
+@media (prefers-reduced-motion: reduce) { .sd-cell.is-mine .sd-digit { animation: none; } }
+html.lite .sd-cell.is-mine .sd-digit { animation: none; }
+
+/* ---- Realism pass: a printed puzzle sheet on the table, and key-cap number pad ----------------
+   The grid is card stock with printed ink lines (thick box lines, thin cell lines); given digits are
+   printed ink, yours are blue pen; the selection is a highlighter wash. Keys sink when pressed. */
+.sd-grid {
+  border: 2.5px solid color-mix(in srgb, var(--edge) 85%, transparent);
+  border-radius: 3px;
+  background-color: var(--rl-c-paper, var(--ink));
+  background-image: linear-gradient(150deg, color-mix(in srgb, var(--ink) 18%, transparent) 0%, color-mix(in srgb, var(--ink) 0%, transparent) 40%, color-mix(in srgb, var(--edge) 8%, transparent) 100%), linear-gradient(color-mix(in srgb, var(--ink) 45%, transparent), color-mix(in srgb, var(--ink) 45%, transparent)), var(--rl-tex-paper, none);
+  background-size: 100% 100%, 100% 100%, 128px 128px;
+  color: var(--edge);
+  box-shadow: 0.5px 1px 1px color-mix(in srgb, var(--edge) 50%, transparent), 2px 8px 16px color-mix(in srgb, var(--edge) 45%, transparent), 0 0 0 5px var(--rl-c-paper, var(--ink));
+  transform: rotate(-0.4deg);
+}
+.sd-cell { border-right-color: color-mix(in srgb, var(--edge) 22%, transparent); border-bottom-color: color-mix(in srgb, var(--edge) 22%, transparent); color: var(--edge); }
+.sd-cell.bx-r { border-right: 2px solid color-mix(in srgb, var(--edge) 80%, transparent); }
+.sd-cell.bx-b { border-bottom: 2px solid color-mix(in srgb, var(--edge) 80%, transparent); }
+.sd-cell.bx-alt { background: color-mix(in srgb, var(--brass) 7%, transparent); }
+.sd-cell.is-given, .sd-cell.is-given.bx-alt { background: transparent; }
+.sd-cell.is-given .sd-digit { color: var(--edge); font-weight: 700; }
+.sd-cell.is-mine .sd-digit { color: color-mix(in srgb, var(--info) 55%, var(--edge)); font-weight: 500; font-style: italic; }
+.sd-cell.is-peer, .sd-cell.is-given.is-peer { background: color-mix(in srgb, var(--info) 12%, transparent); }
+.sd-cell.is-same, .sd-cell.is-given.is-same { background: color-mix(in srgb, var(--brass) 30%, transparent); }
+.sd-cell.is-sel { background: color-mix(in srgb, color-mix(in srgb, var(--brass) 70%, var(--ink)) 55%, transparent); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--brass-deep) 80%, transparent); }
+.sd-cell.is-wrong { background: transparent; }
+.sd-cell.is-wrong .sd-digit { color: color-mix(in srgb, var(--bad) 80%, var(--edge)); }
+.sd-cell.is-wrong::after { content: ''; position: absolute; inset: 12%; border: 2px solid color-mix(in srgb, var(--bad) 85%, var(--edge)); border-radius: 50% 46% 52% 44%; transform: rotate(-8deg); pointer-events: none; }
+.sd-notes i { color: color-mix(in srgb, var(--edge) 60%, transparent); }
+
+.sd-key, .sd-tool {
+  --k: var(--surface-3);
+  border: 0;
+  background-color: var(--k);
+  background-image: linear-gradient(180deg, color-mix(in srgb, var(--ink) 14%, transparent) 0%, color-mix(in srgb, var(--ink) 2%, transparent) 50%, color-mix(in srgb, var(--edge) 12%, transparent) 100%);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ink) 20%, transparent), inset 0 -1px 0 color-mix(in srgb, var(--edge) 20%, transparent), 0 4px 0 color-mix(in srgb, var(--k) 50%, var(--edge)), 0 6px 6px color-mix(in srgb, var(--edge) 40%, transparent);
+  margin-bottom: 4px;
+  transition: transform 80ms var(--ease), box-shadow 80ms var(--ease);
+}
+.sd-key { text-shadow: -1px -1px 0 color-mix(in srgb, var(--edge) 40%, transparent), 0 1px 0 color-mix(in srgb, var(--ink) 12%, transparent); }
+.sd-key:active:not(:disabled), .sd-tool:active:not(:disabled) { transform: translateY(3px); box-shadow: inset 0 2px 4px color-mix(in srgb, var(--edge) 30%, transparent), 0 1px 0 color-mix(in srgb, var(--k) 50%, var(--edge)), 0 2px 2px color-mix(in srgb, var(--edge) 35%, transparent); }
+.sd-key small { color: color-mix(in srgb, var(--ink) 55%, transparent); text-shadow: 0 -1px 0 color-mix(in srgb, var(--edge) 50%, transparent); }
+.sd-tool.on { --k: var(--brass); color: var(--brass-ink); transform: translateY(3px); box-shadow: inset 0 2px 4px color-mix(in srgb, var(--edge) 30%, transparent), 0 1px 0 var(--brass-deep); }
+.sd-racer { border: 0; background: color-mix(in srgb, var(--rl-c-wood-dark, var(--surface)) 75%, var(--surface)); box-shadow: inset 1px 1px 0 color-mix(in srgb, var(--ink) 12%, transparent), 0.5px 2px 2px color-mix(in srgb, var(--edge) 50%, transparent); }
+.sd-bar { background: color-mix(in srgb, var(--edge) 70%, var(--surface)); box-shadow: inset 1px 1px 2px color-mix(in srgb, var(--edge) 60%, transparent); }
+.sd-level { background: var(--brass); color: var(--brass-ink); border-radius: 4px; box-shadow: inset 1px 1px 0 color-mix(in srgb, var(--ink) 50%, transparent), 0.5px 1.5px 1px color-mix(in srgb, var(--edge) 50%, transparent); }
+html.lite .sd-grid { background-image: none; transform: none; }
+html.lite .sd-key, html.lite .sd-tool { background-image: none; box-shadow: 0 3px 0 color-mix(in srgb, var(--edge) 40%, transparent); transition: none; }
+/* Progress: a pencil line drawn along a little wooden ruler. */
+.sd-bar.sd-bar {
+  height: 9px;
+  border-radius: 2px;
+  overflow: hidden;
+  background-color: var(--rl-c-wood-light, var(--ink));
+  background-image: repeating-linear-gradient(90deg, color-mix(in srgb, var(--edge) 55%, transparent) 0 1px, transparent 1px 10%), repeating-linear-gradient(90deg, color-mix(in srgb, var(--edge) 35%, transparent) 0 1px, transparent 1px 2.5%), linear-gradient(180deg, color-mix(in srgb, var(--ink) 30%, transparent), color-mix(in srgb, var(--edge) 15%, transparent));
+  background-size: 100% 4px, 100% 2px, 100% 100%;
+  background-repeat: no-repeat;
+  box-shadow: 0.5px 1.5px 1px color-mix(in srgb, var(--edge) 50%, transparent);
+}
+.sd-bar.sd-bar span { height: 2.5px; margin-top: 5px; border-radius: 2px; background: color-mix(in srgb, var(--edge) 80%, var(--ink-3)); box-shadow: none; }
+.sd-cell.is-wrong::after { animation: sd-ink-circle 280ms ease-out both; }
+@keyframes sd-ink-circle { from { transform: rotate(-80deg) scale(0.6); opacity: 0; clip-path: inset(0 100% 0 0); } to { transform: rotate(-8deg); opacity: 1; clip-path: inset(0 0 0 0); } }
+@media (prefers-reduced-motion: reduce) { .sd-cell.is-wrong::after { animation: none; } }
+html.lite .sd-cell.is-wrong::after { animation: none; }
+.sd-tool.on { background-color: var(--k); border: 0; }
+
+/* The accepted digit a wrong entry clashes with (same row, column or box) */
+.sd-cell.is-conflict, .sd-cell.is-given.is-conflict { background: color-mix(in srgb, var(--bad) 22%, transparent); }
+.sd-cell.is-conflict .sd-digit { color: color-mix(in srgb, var(--bad) 75%, var(--edge)); }
+/* A digit filled by a hint: correct, marked so the player knows it was given */
+.sd-cell.is-hinted .sd-digit { color: color-mix(in srgb, var(--ok) 60%, var(--edge)); font-style: normal; }
+/* Three tools in a row on narrow phones: tighter padding, label may shrink */
+.sd-tool { min-width: 0; }
+.sd-tool span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 380px) { .sd-tool { gap: 4px; padding: 0 6px; font-size: 13px; } }
+
+/* Landscape phones (640x360, 915x412): the grid takes the left side at full height and the
+   status, tools and digit pad stack on the right, so the grid stays big enough to read. */
+@media (orientation: landscape) and (max-height: 600px) {
+  .sd-board {
+    display: grid;
+    max-width: 960px;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    grid-template-rows: auto auto auto 1fr;
+    grid-template-areas: 'grid top' 'grid racers' 'grid tools' 'grid pad';
+    column-gap: 12px;
+    row-gap: 6px;
+    align-content: start;
+  }
+  .sd-top { grid-area: top; }
+  .sd-racers { grid-area: racers; }
+  .sd-gridwrap { grid-area: grid; height: 100%; min-height: 0; }
+  .sd-tools { grid-area: tools; }
+  .sd-pad { grid-area: pad; align-self: start; }
+}
+/* Narrow landscape: three tools share ~200 px, so drop the icons and keep the full labels. */
+@media (orientation: landscape) and (max-height: 600px) and (max-width: 760px) {
+  .sd-tool { padding: 0 4px; gap: 0; font-size: 13px; }
+  .sd-tool svg { display: none; }
+}
+
+/* The status message floats over the top of the grid so the grid never resizes during play. */
+.sd-gridwrap > .sd-banner { position: absolute; top: 6px; left: 50%; transform: translateX(-50%); z-index: 3; max-width: calc(100% - 16px); box-shadow: 0 4px 12px color-mix(in srgb, var(--edge) 45%, transparent); }

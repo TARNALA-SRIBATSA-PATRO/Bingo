@@ -1,0 +1,76 @@
+/* Racquet boards (Badminton, Table Tennis): score strip, canvas court, one status line. */
+.rq-root {
+  position: relative; display: flex; flex-direction: column; width: 100%; height: 100%;
+  min-height: min(420px, 72dvh); min-width: 0; box-sizing: border-box; overflow: hidden;
+  color: var(--ink); font-family: var(--font); user-select: none; -webkit-user-select: none;
+}
+.rq-board-head {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 8px;
+  padding: 4px calc(8px + var(--safe-right, 0px)) 6px 8px; min-height: 48px; box-sizing: border-box;
+}
+.rq-side {
+  display: flex; align-items: center; gap: 6px; min-width: 0; padding: 4px 10px; border-radius: var(--radius-sm);
+  background: var(--surface-2); border: 1px solid var(--line); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+.rq-side:not(.is-top) { flex-direction: row-reverse; }
+.rq-side.is-serving { border-color: var(--brass-line); }
+.rq-dot { width: 10px; height: 10px; flex: 0 0 auto; border-radius: 50%; background: var(--pc); box-shadow: 0 0 0 2px var(--surface-2); }
+.rq-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; color: var(--ink-2); }
+.rq-side:not(.is-top) .rq-name { text-align: right; }
+.rq-side.is-serving .rq-name { color: var(--brass); }
+.rq-games {
+  flex: 0 0 auto; min-width: 22px; height: 22px; padding: 0 4px; box-sizing: border-box; border-radius: 6px; display: grid; place-items: center;
+  font-size: 12px; font-variant-numeric: tabular-nums; background: var(--surface-3); color: var(--ink);
+}
+.rq-pts { flex: 0 0 auto; font-size: 24px; line-height: 1; font-variant-numeric: tabular-nums; color: var(--ink); min-width: 1.4em; text-align: center; }
+.rq-mid { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; }
+.rq-mid small { font-size: 12px; color: var(--ink-3); white-space: nowrap; }
+.rq-mid .rq-tag { color: var(--brass); }
+
+.rq-stage {
+  position: relative; flex: 1 1 auto; min-height: 0; width: 100%; overflow: hidden; touch-action: none; cursor: pointer;
+  border-radius: var(--radius); outline: none;
+}
+.rq-stage:focus-visible { box-shadow: inset 0 0 0 2px var(--brass); }
+.rq-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.rq-shot, .rq-flash {
+  position: absolute; left: 50%; transform: translateX(-50%); pointer-events: none; white-space: nowrap;
+  padding: 3px 10px; border-radius: 999px; font-size: 13px; background: var(--scrim); color: var(--ink);
+}
+.rq-shot { top: 8px; animation: rq-fade 1.4s var(--ease, ease) both; }
+.rq-flash { bottom: 10px; color: var(--brass); animation: rq-fade 0.9s var(--ease, ease) both; }
+@keyframes rq-fade { 0% { opacity: 0; } 12% { opacity: 1; } 75% { opacity: 1; } 100% { opacity: 0; } }
+.rq-over {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(86%, 340px); box-sizing: border-box;
+  display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 16px 18px; text-align: center;
+  border-radius: var(--radius-lg); background: var(--panel-fill, var(--surface)); border: 1px solid var(--brass-line);
+  box-shadow: var(--shadow-float); overflow-wrap: anywhere;
+}
+.rq-over b { font-size: 20px; color: var(--brass); }
+.rq-over span { font-size: 15px; color: var(--ink); }
+.rq-over .rq-final { font-size: 14px; color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: pre-wrap; }
+.rq-status {
+  margin: 0; min-height: 44px; padding: 4px 12px calc(6px + var(--safe-bottom, 0px)); box-sizing: border-box;
+  display: flex; align-items: center; justify-content: center; text-align: center; font-size: 14px; line-height: 1.3;
+  color: var(--ink-2); overflow-wrap: anywhere;
+}
+.rq-status.is-go { color: var(--brass); }
+
+@media (orientation: landscape) and (max-height: 520px) {
+  .rq-root { min-height: 0; }
+  .rq-board-head { min-height: 40px; padding-top: 2px; padding-bottom: 2px; }
+  .rq-pts { font-size: 20px; }
+  .rq-status { min-height: 32px; font-size: 13px; }
+}
+html.lite .rq-shot, html.lite .rq-flash { animation: none; }
+@media (prefers-reduced-motion: reduce) { .rq-shot, .rq-flash { animation: none; } }
+
+/* small phones: names need the room more than the game number (the games chips show it) */
+@media (max-width: 380px) {
+  .rq-board-head { gap: 4px; padding-left: 4px; }
+  .rq-side { gap: 3px; padding: 4px 5px; }
+  .rq-dot { width: 8px; height: 8px; }
+  .rq-pts { font-size: 20px; min-width: 1.2em; }
+  .rq-games { min-width: 18px; padding: 0 2px; }
+  .rq-mid small:not(.rq-tag) { display: none; }
+}

@@ -1,0 +1,16 @@
+/* Screen entrances between the hub, a game's page and its room: a short fade and rise when each
+   screen mounts. CSS only; App.css turns it off for reduced motion and lite mode (animations are
+   cut to 0.01ms there, and the end state is the normal state). Fill mode is backwards only: with
+   'both' the last frame stays applied as translateY(0), which still makes the screen a containing
+   block, and the hub's fixed header (TopActions) then scrolled away with the page. */
+.landing-page.hub,
+.play-page,
+.room-page { animation: fx-screen-in 240ms var(--ease) backwards; }
+@keyframes fx-screen-in {
+  0% { opacity: 0; transform: translateY(8px); }
+  100% { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .landing-page.hub, .play-page, .room-page { animation: none; }
+}
+html.lite .landing-page.hub, html.lite .play-page, html.lite .room-page { animation: none; }

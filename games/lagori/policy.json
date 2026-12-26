@@ -1,0 +1,1 @@
+{"v":1,"theta":{"knockW":0.6,"arrive":5.5,"hide":[3,0.5,-0.5]},"fan":[-6,-3,0,3,6],"levels":{"easy":{"samples":2,"spots":4,"bank":false,"offsets":[0],"noise":6.66},"medium":{"samples":4,"spots":10,"bank":false,"offsets":[-1,0,1],"noise":2.87},"hard":{"samples":5,"spots":20,"bank":true,"offsets":[-1,0,1],"noise":0.4}}}

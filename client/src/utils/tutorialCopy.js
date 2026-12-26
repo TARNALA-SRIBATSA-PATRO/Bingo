@@ -64,8 +64,8 @@ export const TUTORIAL_COPY = {
     cancel: 'Keep learning'
   },
   progress: 'Step {i} of {total}',
-  menuItem: 'Practice with guide',
-  howToPlayButton: 'Practice with guide',
+  menuItem: 'Bingo practice',
+  howToPlayButton: 'Bingo practice',
   playerName: 'You'
 };
 

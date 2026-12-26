@@ -1,0 +1,107 @@
+/* Pool table. Tokens from App.css only; player colours arrive as --pc. */
+.pl-board {
+  container-type: size;
+  box-sizing: border-box;
+  height: 100%;
+  min-height: 0;
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(3px, 1cqh, 8px);
+  padding: clamp(3px, 1cqh, 8px) clamp(6px, 2cqw, 14px);
+  font-family: var(--font);
+  color: var(--ink);
+  overflow: hidden;
+}
+.pl-board *, .pl-board *::before, .pl-board *::after { box-sizing: border-box; }
+.pl-top, .pl-bottom { flex: none; display: flex; justify-content: center; }
+.pl-chip {
+  display: flex; align-items: center; gap: 8px;
+  width: 100%; max-width: 640px; height: 40px; padding: 4px 10px;
+  border-left: 4px solid var(--pc); border-radius: var(--radius);
+}
+.pl-chip.is-turn { --rl-sh-rim: 0 0 0 1px var(--pc), 0 0 14px -2px var(--pc); }
+.pl-chip.is-win { --rl-sh-rim: 0 0 0 1px var(--brass), 0 0 16px -4px var(--brass); }
+.pl-chip-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--pc); flex: none; }
+.pl-chip-name { flex: 1 1 auto; min-width: 0; font-weight: 600; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pl-chip-group { flex: none; font-size: 13px; color: var(--ink-2); white-space: nowrap; }
+.pl-chip-balls { flex: none; height: 18px; width: auto; aspect-ratio: 7; }
+.pl-chip-hole { fill: color-mix(in srgb, var(--edge) 60%, #000); opacity: 0.6; }
+.pl-chip-frames { display: flex; gap: 4px; flex: none; }
+.pl-chip-frames i { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--brass); }
+.pl-chip-frames i.on { background: var(--brass); }
+@container (max-width: 420px) { .pl-chip-balls { display: none; } }
+
+.pl-stage { flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.pl-wrap { position: relative; flex: none; border-radius: 3%; box-shadow: 0.5px 2px 2px rgba(0, 0, 0, 0.5), 3px 12px 22px rgba(0, 0, 0, 0.45); }
+.pl-svg { display: block; user-select: none; -webkit-user-select: none; touch-action: none; }
+.pl-svg.can-aim { cursor: crosshair; }
+.pl-svg:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+
+.pl-cushion { fill: color-mix(in srgb, var(--rl-c-felt) 70%, #000); }
+.pl-cloth-edge { fill: none; stroke: rgba(0, 0, 0, 0.35); stroke-width: 0.012; }
+.pl-headstring { stroke: color-mix(in srgb, var(--ink) 40%, transparent); stroke-width: 0.004; stroke-dasharray: 0.02 0.02; }
+.pl-spot { fill: color-mix(in srgb, var(--ink) 55%, transparent); }
+.pl-sight { fill: color-mix(in srgb, var(--ink) 80%, var(--brass)); opacity: 0.8; }
+.pl-pocket-rim { fill: color-mix(in srgb, var(--rl-c-wood-dark) 50%, #000); }
+.pl-kitchen { fill: color-mix(in srgb, var(--ink) 8%, transparent); pointer-events: none; }
+.pl-num-bg { fill: color-mix(in srgb, var(--ink) 95%, var(--brass)); }
+.pl-num { fill: #000; text-anchor: middle; font-family: var(--font); font-weight: 700; pointer-events: none; }
+.pl-call { fill: color-mix(in srgb, var(--brass) 20%, transparent); stroke: var(--brass); stroke-width: 0.006; stroke-dasharray: 0.015 0.012; cursor: pointer; }
+.pl-call.is-on { fill: color-mix(in srgb, var(--brass) 45%, transparent); stroke-dasharray: none; stroke-width: 0.01; }
+
+.pl-guide-line { stroke: color-mix(in srgb, var(--ink) 85%, transparent); stroke-width: 0.005; stroke-linecap: round; }
+.pl-ghost { fill: none; stroke: color-mix(in srgb, var(--ink) 85%, transparent); stroke-width: 0.004; }
+.pl-guide-obj { stroke: var(--brass); stroke-width: 0.005; stroke-linecap: round; }
+.pl-guide-tan { stroke: color-mix(in srgb, var(--ink) 45%, transparent); stroke-width: 0.004; stroke-dasharray: 0.012 0.01; }
+.pl-stick-shadow { stroke: rgba(0, 0, 0, 0.35); stroke-width: 0.022; stroke-linecap: round; }
+.pl-stick-body { stroke: color-mix(in srgb, var(--rl-c-wood-light) 80%, var(--brass)); stroke-width: 0.018; stroke-linecap: round; }
+.pl-stick-tip { stroke: var(--info); stroke-width: 0.018; }
+.pl-hand-ring { fill: none; stroke: var(--brass); stroke-width: 0.005; animation: pl-halo 1.3s var(--ease) infinite; }
+.pl-cue.is-bad .pl-hand-ring { stroke: var(--bad); animation: none; }
+.pl-cue.is-lifted { filter: drop-shadow(0.01px 0.02px 0.01px rgba(0, 0, 0, 0.5)); }
+@keyframes pl-halo { 0%, 100% { opacity: 0.9; } 50% { opacity: 0.3; } }
+
+.pl-controls { flex: none; display: flex; gap: 10px; align-items: center; justify-content: center; height: 48px; }
+.pl-controls.is-off { opacity: 0.45; }
+.pl-spin {
+  --rl-color: color-mix(in srgb, var(--ink) 92%, var(--brass));
+  position: relative; flex: none; width: 44px; height: 44px; border-radius: 50%;
+  background: var(--rl-color); touch-action: none; cursor: pointer;
+}
+.pl-spin-dot { position: absolute; left: 50%; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: var(--bad); box-shadow: 0 0 0 2px color-mix(in srgb, var(--bad) 40%, transparent); }
+.pl-power {
+  position: relative; flex: 1 1 auto; max-width: 520px; height: 44px; border-radius: 22px; overflow: hidden;
+  touch-action: none; cursor: grab;
+}
+.pl-power:focus-visible, .pl-spin:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+.pl-power-fill { position: absolute; inset: 0; background: linear-gradient(90deg, var(--ok), var(--brass) 55%, var(--bad)); opacity: 0.55; transform-origin: right center; transform: scaleX(var(--p)); }
+.pl-power-cue {
+  position: absolute; bottom: 5px; right: 6px; width: 70%; height: 7px; border-radius: 4px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--rl-c-wood-dark) 80%, #000), var(--rl-c-wood-light) 70%, var(--info) 97%);
+  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.45);
+}
+.pl-power-text { position: absolute; inset: 0 8px 10px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; color: var(--ink); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7); pointer-events: none; }
+.pl-status { flex: none; min-height: 20px; font-size: 14px; line-height: 1.3; color: var(--ink-2); text-align: center; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow-wrap: anywhere; }
+
+.pl-toast, .pl-banner {
+  position: absolute; left: 50%; transform: translateX(-50%); max-width: 86%;
+  padding: 8px 14px; border-radius: var(--radius);
+  background: color-mix(in srgb, var(--bg) 88%, transparent); border: 1px solid var(--line-strong);
+  box-shadow: var(--shadow-float); font-size: 14px; font-weight: 600; text-align: center; pointer-events: none; z-index: 2;
+}
+.pl-toast { top: 10%; animation: pl-pop var(--t) var(--ease); }
+.pl-toast.is-bad { border-color: var(--bad); color: color-mix(in srgb, var(--bad) 40%, var(--ink)); }
+.pl-banner { top: 50%; transform: translate(-50%, -50%); font-size: 16px; border-color: var(--brass); color: var(--brass); padding: 12px 18px; }
+@keyframes pl-pop { from { opacity: 0; transform: translate(-50%, 6px); } to { opacity: 1; transform: translate(-50%, 0); } }
+
+/* Short landscape phones: chips side by side would not fit, keep them slim */
+@container (max-height: 420px) {
+  .pl-chip { height: 34px; }
+  .pl-status { display: none; }
+  .pl-controls { height: 44px; }
+}
+html.lite .pl-hand-ring { animation: none; }
+@media (prefers-reduced-motion: reduce) { .pl-hand-ring, .pl-toast { animation: none; } }

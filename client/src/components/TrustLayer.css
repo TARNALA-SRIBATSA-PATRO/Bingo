@@ -1,0 +1,62 @@
+/* Recovery code sheet (TrustLayer.jsx). Tokens only. */
+.trust-overlay { z-index: 1100; }
+.trust-panel {
+  width: min(440px, 100%);
+  max-height: calc(100dvh - 32px - var(--safe-top) - var(--safe-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.trust-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.trust-head h3 { font-size: 1.15rem; margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.trust-text { font-size: 0.875rem; line-height: 1.45; color: var(--ink-2); margin: 0; overflow-wrap: anywhere; }
+.trust-small { font-size: 0.78rem; line-height: 1.4; color: var(--ink-3); margin: 0; }
+.trust-strong { font-weight: 600; font-size: 0.9rem; margin: 0; color: var(--ink); }
+.trust-warn { font-size: 0.875rem; margin: 0; color: var(--bad); line-height: 1.4; }
+.trust-sub { font-size: 1rem; margin: 0; }
+.trust-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--bg-raised);
+}
+.trust-card > .btn { align-self: flex-start; max-width: 100%; white-space: normal; }
+.trust-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: clamp(1.05rem, 5vw, 1.4rem);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-align: center;
+  padding: 10px 6px;
+  border-radius: var(--radius-sm);
+  border: 1px dashed var(--brass);
+  background: var(--brass-soft);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+.trust-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.trust-row .btn { flex: 1 1 120px; }
+.trust-input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line-strong);
+  background: var(--bg);
+  color: var(--ink);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 1rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.trust-input:focus-visible { outline: none; border-color: var(--brass); }
+.trust-blocked { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.trust-blocked li { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
+.trust-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.9rem; }

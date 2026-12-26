@@ -85,7 +85,7 @@ function withName(text, node) {
 
 function vibrate(pattern) {
   try {
-    if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') navigator.vibrate(pattern);
+    if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function' && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(pattern);
   } catch {}
 }
 
@@ -98,7 +98,7 @@ export default function GamePage() {
   const {
     roomData, myPlayer, playerId, isMyTurn, sessionPending, isCreator,
     callNumber, leaveRoom, showNotif, setShareModalData,
-    gameOver, resultHidden, showResult, replayGame, setNextReady,
+    gameOver, resultHidden, showResult, resultPending, replayGame, setNextReady,
     chatMessages, actualLeaveRoom
   } = useGame();
   const [coach] = useSetting('coach');
@@ -123,7 +123,7 @@ export default function GamePage() {
   const [lineCoords, setLineCoords] = useState({});
   const [historyExpanded, setHistoryExpanded] = useState(false);
   const boardRef = useRef(null);
-  const prevLineCount = useRef(0);
+  const prevLineCount = useRef(null); // null until the first count, so a rejoin with lines stays quiet
   const prevMyTurn = useRef(false);
   const prevCalledCount = useRef(null);
   const MAX_HISTORY_ROWS = 3;
@@ -195,7 +195,7 @@ export default function GamePage() {
   }, [isMyTurn, roomData?.status]);
 
   useEffect(() => {
-    if (myLinesList.length > prevLineCount.current && prevLineCount.current > 0) { vibrate([40, 60, 40]); playSfx('line'); }
+    if (prevLineCount.current !== null && myLinesList.length > prevLineCount.current) { vibrate([40, 60, 40]); playSfx('line'); }
     prevLineCount.current = myLinesList.length;
   }, [myLinesList.length]);
 
@@ -401,7 +401,7 @@ export default function GamePage() {
   const turnLabel = isFinished
     ? t('game.roundOver')
     : isMyTurn
-    ? t('game.yourTurn')
+    ? t(myPlayer?.autoPlaying ? 'game.yourTurnAuto' : 'game.yourTurn')
     : botLabels
       ? t('game.botChoosing')
       : turnPlayerDisconnected
@@ -414,7 +414,7 @@ export default function GamePage() {
   const roundSummary = isFinished && roundResult
     ? describeRound(roundResult, { playerId, isBot: botLabels, round: roomData.currentGameIndex })
     : null;
-  const showRoundBar = isFinished && (resultHidden || !gameOver);
+  const showRoundBar = isFinished && !resultPending && (resultHidden || !gameOver);
   const iAmNextReady = Boolean(myPlayer.nextReady);
 
   function handleBarNextRound() {
@@ -596,6 +596,7 @@ export default function GamePage() {
             <div className="strip-chip is-me burst-anchor" data-voice-pid={playerId} style={{ borderColor: isMyTurn ? 'var(--brass)' : undefined }}>
               <span className="strip-name" style={{ color: playerColorMap[playerId]?.text }}>{t('game.you')}</span>
               <span className="strip-lines">{myProgress}/{target}</span>
+              {myPlayer?.autoPlaying && <span className="strip-auto">{t('game.autoTag')}</span>}
               {timerFor(playerId)}
               <ReactionBursts items={reactionBursts[playerId]} side="bottom" />
               {(!isBot || disguised) && <ReactionPicker />}
@@ -610,6 +611,7 @@ export default function GamePage() {
                   {botLabels && <BotIcon size={13} />}
                   <span className="strip-name" style={{ color: color?.text }}>{botLabels ? t('game.bot') : p.name}</span>
                   <span className="strip-lines">{p.connected === false ? t('game.away') : `${progressOf(p, settings)}/${target}`}</span>
+                  {p.connected !== false && p.autoPlaying && <span className="strip-auto">{t('game.autoTag')}</span>}
                   {timerFor(p.id)}
                   {!isBot && <ReportPlayerButton player={p} />}
                   <ReactionBursts items={reactionBursts[p.id]} side="bottom" />
@@ -636,6 +638,13 @@ export default function GamePage() {
             )}
           </div>
           )}
+          {/* Phones: the last few calls, newest first and largest, in the space above the card. */}
+          <ol className="recent-calls" aria-label={t('game.calledList')}>
+            {calledHistory.length === 0 && <li className="recent-empty">{t('game.nothingCalled')}</li>}
+            {calledHistory.slice(-6).reverse().map((h, i) => (
+              <li key={h.number} className={i === 0 ? 'is-new' : undefined} style={{ '--ball': playerColorMap[h.calledById]?.solid }}>{h.number}</li>
+            ))}
+          </ol>
 
           <div className="board-fit">
           {!hasCard && (
@@ -661,7 +670,7 @@ export default function GamePage() {
                     <button
                       key={`${r}-${c}`}
                       type="button"
-                      className={['game-cell', isMarked && 'marked', isSelected && 'selected', isCoachPick && 'coach-pick', patternCells.has(r * 5 + c) && 'in-pattern'].filter(Boolean).join(' ')}
+                      className={['game-cell', isMarked && 'marked', isSelected && 'selected', isCoachPick && 'coach-pick', val === lastCalled && 'is-last', patternCells.has(r * 5 + c) && 'in-pattern'].filter(Boolean).join(' ')}
                       style={caller ? { '--caller': caller.solid, '--caller-bg': caller.bg } : undefined}
                       disabled={!canPick}
                       aria-pressed={isSelected}

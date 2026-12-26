@@ -1,8 +1,8 @@
 {
   "id": "/sys-admin-panel-92f7",
-  "name": "Bingo Admin",
-  "short_name": "Bingo Admin",
-  "description": "Metrics and push notifications for the Bingo game.",
+  "name": "Khel Mandi Admin",
+  "short_name": "Khel Mandi Admin",
+  "description": "Metrics and push notifications for Khel Mandi.",
   "start_url": "/sys-admin-panel-92f7",
   "scope": "/",
   "display": "standalone",
@@ -10,7 +10,23 @@
   "background_color": "#0e1612",
   "theme_color": "#0e1612",
   "icons": [
-    { "src": "/icons/icon-192-v3.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
-    { "src": "/icons/icon-512-v3.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+    {
+      "src": "/icons/icon-v5-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-v5-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-v5-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }

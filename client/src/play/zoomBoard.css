@@ -1,0 +1,25 @@
+/* play/ZoomBoard.jsx: the outer box keeps its size; only the inner layer is transformed. */
+.zb { position: relative; }
+/* A board that can zoom keeps every finger: a browser pan would cancel a pinch half way. */
+.zb.is-on { touch-action: none; }
+.zb.is-zoomed { overflow: hidden; touch-action: none; border-radius: var(--radius-sm); }
+.zb-in { transform-origin: 0 0; }
+.zb-in.is-anim { transition: transform var(--t-fast, 160ms) var(--ease, ease-out); }
+.zb-reset {
+  position: absolute; z-index: 4; top: 6px; right: 6px;
+  width: 44px; height: 44px; display: grid; place-items: center; padding: 0;
+  border-radius: 50%; border: 1px solid var(--line-strong);
+  background: color-mix(in srgb, var(--surface) 88%, transparent); color: var(--ink);
+  box-shadow: var(--shadow-float); cursor: pointer;
+}
+.zb-reset svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.zb-reset:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+.zb-hint {
+  position: absolute; z-index: 4; left: 50%; bottom: 8px; transform: translateX(-50%);
+  max-width: calc(100% - 16px); padding: 6px 12px; border-radius: 999px;
+  background: color-mix(in srgb, var(--surface) 92%, transparent); color: var(--ink);
+  border: 1px solid var(--line); box-shadow: var(--shadow-float);
+  font-size: 0.8rem; line-height: 1.3; text-align: center; pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) { .zb-in.is-anim { transition: none; } }
+html.lite .zb-in.is-anim, html.reduce-motion .zb-in.is-anim { transition: none; }

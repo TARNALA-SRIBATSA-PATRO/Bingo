@@ -1,0 +1,330 @@
+/* Call Break board. Tokens from App.css only. Opponents sit left, top and right of a felt table,
+   the trick lands in the middle, and the hand fans across the bottom (two rows on narrow phones). */
+
+.cb-root {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 820px;
+  height: 100%;
+  min-height: 0;
+  margin: 0 auto;
+  padding: 6px 10px 8px;
+  gap: 4px;
+  font-family: var(--font);
+  color: var(--ink);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  overflow: hidden;
+}
+
+.cb-top { display: flex; align-items: center; gap: 8px; min-height: 26px; flex: none; }
+.cb-round { font-weight: 600; font-size: 14px; white-space: nowrap; }
+.cb-trump {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 12px; color: var(--ink-2);
+  padding: 2px 9px; border-radius: var(--radius-sm); white-space: nowrap;
+  background: color-mix(in srgb, var(--rl-c-wood-dark) 80%, var(--edge));
+  box-shadow: inset 1px 1px 3px rgba(0, 0, 0, 0.6), inset -1px -1px 0 color-mix(in srgb, var(--ink) 10%, transparent);
+}
+.cb-secs {
+  margin-left: auto; font-variant-numeric: tabular-nums; font-weight: 600; font-size: 14px;
+  padding: 2px 10px; border-radius: var(--radius-sm); color: var(--ink);
+  background: color-mix(in srgb, var(--rl-c-wood-dark) 80%, var(--edge));
+  box-shadow: inset 1px 1px 3px rgba(0, 0, 0, 0.6), inset -1px -1px 0 color-mix(in srgb, var(--ink) 10%, transparent);
+}
+.cb-secs.is-low { background: color-mix(in srgb, var(--bad) 40%, var(--edge)); color: var(--ink); }
+
+.cb-status {
+  margin: 0; flex: none; min-height: 20px; font-size: 14px; line-height: 20px; text-align: center;
+  color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.cb-tone-brass { color: var(--brass); font-weight: 600; }
+.cb-tone-ok { color: var(--ok); font-weight: 600; }
+
+/* Table */
+.cb-table { position: relative; flex: 1 1 auto; min-height: 150px; }
+/* Wooden rail round a cloth top. */
+.cb-felt { --rl-frame: 11px; position: absolute; inset: 0; border-radius: calc(var(--radius-lg) + 6px); box-sizing: border-box; }
+.cb-felt-in { position: relative; width: 100%; height: 100%; overflow: hidden; box-sizing: border-box; }
+.cb-felt-in::after { content: ''; position: absolute; inset: 7px; border-radius: var(--radius); border: 1px solid color-mix(in srgb, var(--ink) 10%, transparent); }
+/* Printed logo: tone on tone, with the cloth weave over it. */
+.cb-felt-mark { position: absolute; left: 50%; top: 50%; width: min(46%, 150px); aspect-ratio: 1; transform: translate(-50%, -50%); color: color-mix(in srgb, var(--ok) 55%, var(--ink)); opacity: 0.2; }
+.cb-felt-mark .cf-suit-icon { width: 100%; height: 100%; color: inherit; vertical-align: top; }
+
+/* Seats */
+.cb-seat {
+  position: absolute; z-index: 5;
+  display: flex; align-items: center; gap: 6px;
+  max-width: 46%;
+  padding: 5px 8px; border-radius: var(--radius);
+  --rl-sh-out: var(--rl-sh-contact), var(--rl-sh-drop);
+  transition: box-shadow var(--t) var(--ease);
+}
+.cb-seat.is-turn { --rl-sh-out: 0 0 0 2px var(--brass), 0 0 14px color-mix(in srgb, var(--brass) 55%, transparent), var(--rl-sh-drop); }
+.cb-seat.is-left { opacity: 0.6; }
+.cb-seat-top { top: 6px; left: 50%; transform: translateX(-50%); }
+.cb-seat-left { left: 6px; top: 50%; transform: translateY(-50%); flex-direction: column; align-items: flex-start; max-width: 30%; }
+.cb-seat-right { right: 6px; top: 50%; transform: translateY(-50%); flex-direction: column; align-items: flex-end; max-width: 30%; }
+.cb-seat-right .cb-seat-main { align-items: flex-end; }
+.cb-seat-main { display: flex; flex-direction: column; gap: 1px; min-width: 0; max-width: 100%; }
+.cb-seat-left .cb-seat-main, .cb-seat-right .cb-seat-main { width: 100%; }
+.cb-seat-left .cb-seat-name, .cb-seat-right .cb-seat-name { max-width: 100%; }
+.cb-seat-name { display: flex; align-items: center; gap: 5px; min-width: 0; font-size: 13px; font-weight: 600; }
+.cb-name-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.cb-dot { width: 8px; height: 8px; flex: none; border-radius: 50%; background: var(--seat); }
+.cb-avatar {
+  --rl-color: var(--seat);
+  --rl-depth: 2px;
+  flex: none; width: 34px; height: 34px;
+  display: grid; place-items: center; font-size: 15px; font-weight: 700; color: var(--ink);
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.55);
+}
+.cb-seat-left .cb-avatar, .cb-seat-right .cb-avatar { align-self: center; }
+.cb-bottom .cb-avatar { width: 30px; height: 30px; }
+.cb-seat-sub { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--ink-2); white-space: nowrap; }
+/* The call is a small poker chip: dashed edge inlay, the tricks won over the call. */
+.cb-bid {
+  padding: 0 7px; border-radius: 999px; font-variant-numeric: tabular-nums; font-weight: 700; color: var(--ink);
+  background: radial-gradient(circle at 35% 28%, color-mix(in srgb, var(--seat) 60%, var(--ink)), color-mix(in srgb, var(--seat) 80%, var(--edge)));
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--seat) 80%, var(--edge)), inset 0 0 0 3.5px color-mix(in srgb, var(--ink) 55%, transparent), 0.5px 1.5px 1px rgba(0, 0, 0, 0.5);
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.6);
+}
+.cb-bid.is-wait { color: var(--ink-3); background: transparent; padding: 0; box-shadow: none; text-shadow: none; font-weight: 400; }
+.cb-bid.is-made { background: radial-gradient(circle at 35% 28%, color-mix(in srgb, var(--ok) 60%, var(--ink)), color-mix(in srgb, var(--ok) 80%, var(--edge))); }
+.cb-pts { font-variant-numeric: tabular-nums; color: var(--ink); }
+.cb-left-tag { color: var(--bad); }
+.cb-dealer {
+  --rl-color: var(--brass);
+  --rl-depth: 2px;
+  position: absolute; top: -9px; right: -9px; z-index: 2;
+  width: 22px; height: 22px;
+  display: grid; place-items: center;
+  font-size: 12px; font-weight: 800; line-height: 1;
+  color: var(--brass-ink);
+}
+.cb-seat-timer { position: absolute; left: 6px; right: 6px; bottom: 2px; height: 3px; border-radius: 2px; background: var(--surface-3); overflow: hidden; }
+.cb-seat-timer-fill { display: block; height: 100%; background: var(--seat); transform-origin: left; animation: cb-drain linear forwards; }
+@keyframes cb-drain { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+
+/* A little packet of cards held face down: three backs, each a pixel off the one below. */
+.cb-backs { position: relative; display: inline-flex; align-items: center; height: 36px; width: 36px; flex: none; }
+.cb-back { position: absolute; }
+.cb-back.b1 { left: 0; top: 4px; transform: rotate(-2deg); }
+.cb-back.b2 { left: 2px; top: 2px; transform: rotate(1deg); }
+.cb-back.b3 { left: 4px; top: 0; transform: rotate(3deg); }
+.cb-count {
+  position: absolute; right: -4px; bottom: -3px; z-index: 2;
+  min-width: 18px; height: 17px; padding: 0 4px; border-radius: 3px;
+  display: grid; place-items: center;
+  font-size: 12px; font-weight: 800; line-height: 1;
+}
+.cb-seat-left .cb-backs, .cb-seat-right .cb-backs { order: 2; }
+
+/* Trick in the middle */
+.cb-trick {
+  --card-w: clamp(46px, min(13vw, 9.5vh), 76px);
+  position: absolute; left: 50%; top: 50%;
+  width: calc(var(--card-w) * 2.4); height: calc(var(--card-w) * 2.6);
+  transform: translate(-50%, -48%);
+  pointer-events: none;
+}
+.cb-played { position: absolute; left: 50%; top: 50%; }
+.cb-played .cf-card { --card-w: inherit; }
+.cb-at-bottom { transform: translate(-50%, -18%); }
+.cb-at-top { transform: translate(-50%, -82%); }
+.cb-at-left { transform: translate(-98%, -50%); }
+.cb-at-right { transform: translate(-2%, -50%); }
+.cb-played { rotate: var(--rz, 0deg); }
+.cb-played.is-win .cf-card.rl-card { box-shadow: 0 0 0 3px var(--brass), 1px 5px 10px rgba(0, 0, 0, 0.45); }
+/* The winner gathers the trick: the cards are pulled to their seat one after another, shrinking as they go. */
+.cb-trick[class*='to-'] .cb-played { animation: cb-out 460ms cubic-bezier(0.5, 0, 0.8, 0.5) calc(700ms + var(--k, 0) * 70ms) forwards; }
+.cb-trick.to-bottom { --tx: 0px; --ty: 150px; }
+.cb-trick.to-top { --tx: 0px; --ty: -150px; }
+.cb-trick.to-left { --tx: -170px; --ty: 0px; }
+.cb-trick.to-right { --tx: 170px; --ty: 0px; }
+@keyframes cb-out { 60% { opacity: 1; } to { opacity: 0; translate: var(--tx) var(--ty); scale: 0.7; } }
+
+/* Score sheets */
+.cb-sheet-wrap { position: absolute; inset: 0; z-index: 20; display: grid; place-items: center; padding: 8px; }
+.cb-sheet {
+  width: min(100%, 380px); max-height: 100%; overflow: auto;
+  padding: 12px; border-radius: var(--radius);
+  animation: cb-pop 200ms var(--ease) both;
+}
+@keyframes cb-pop { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: none; } }
+.cb-sheet-title { display: block; font-weight: 700; font-size: 15px; margin-bottom: 8px; color: var(--edge); }
+.cb-score-table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; table-layout: fixed; }
+.cb-score-table th { font-weight: 600; color: color-mix(in srgb, var(--edge) 65%, transparent); font-size: 12px; text-align: right; padding: 2px 4px; }
+.cb-score-table th:first-child { width: 36%; }
+.cb-score-table td { text-align: right; padding: 5px 4px; border-top: 1px solid color-mix(in srgb, var(--edge) 22%, transparent); }
+.cb-td-name { text-align: left !important; }
+.cb-td-inner { display: flex; align-items: center; gap: 5px; min-width: 0; }
+.cb-score-table .is-neg { color: color-mix(in srgb, var(--bad) 85%, var(--edge)); }
+.cb-score-table .is-pos { color: color-mix(in srgb, var(--ok) 55%, var(--edge)); }
+.cb-td-total { font-weight: 600; }
+.cb-standings { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.cb-standings li {
+  display: flex; align-items: center; gap: 8px; min-width: 0;
+  padding: 8px 10px; border-radius: var(--radius-sm); background: color-mix(in srgb, var(--edge) 6%, transparent); border: 1px solid color-mix(in srgb, var(--edge) 18%, transparent);
+}
+.cb-standings li.is-top { border-color: var(--brass-deep); background: color-mix(in srgb, var(--brass) 45%, transparent); font-weight: 700; }
+.cb-rank { width: 18px; color: color-mix(in srgb, var(--edge) 60%, transparent); font-variant-numeric: tabular-nums; }
+.cb-st-pts { margin-left: auto; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* Bottom: own seat, bids, hand */
+.cb-bottom { flex: none; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.cb-bottom .cb-seat { position: relative; max-width: 100%; padding: 4px 10px 6px; }
+.cb-bottom .cb-seat .cb-seat-main { flex-direction: row; align-items: center; gap: 10px; }
+.cb-bids { display: grid; grid-template-columns: repeat(8, minmax(44px, 1fr)); gap: 6px; width: 100%; max-width: 520px; }
+.cb-bid-btn {
+  --rl-depth: 4px;
+  min-height: 44px; border-radius: var(--radius);
+  font: inherit; font-size: 18px; font-weight: 800;
+  cursor: pointer; animation: cb-pop 180ms var(--ease) both;
+  margin-bottom: 4px;
+}
+.cb-bid-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+@media (max-width: 420px) { .cb-bids { grid-template-columns: repeat(4, 1fr); } }
+
+.cb-hand { width: 100%; display: flex; flex-direction: column; align-items: center; padding-top: 14px; }
+/* Hand fan: each card tilts a little and the middle sits higher, so the row bends like a held hand. */
+.cb-row { position: relative; height: calc(var(--card-w) * 1.4); flex: none; }
+.cb-hand.is-two .cb-row-1 { margin-top: calc(var(--card-w) * -0.56); }
+.cb-card {
+  position: absolute; top: 0; padding: 0; margin: 0; border: 0; background: none;
+  line-height: 0; border-radius: calc(var(--card-w) * 0.09); cursor: default;
+  transform: translateY(var(--dy, 0px)) rotate(var(--rot, 0deg));
+  transform-origin: 50% 85%;
+}
+.cb-card .cf-card { --card-w: inherit; }
+.cb-card:disabled { opacity: 1; }
+.cb-card.is-legal { cursor: pointer; transform: translateY(calc(var(--dy, 0px) - 6px)) rotate(var(--rot, 0deg)); }
+.cb-card .cf-card.is-dim { filter: saturate(0.6) brightness(0.8); }
+.cb-card.is-legal .cf-card.rl-card { box-shadow: 0 0 0 2px color-mix(in srgb, var(--brass) 55%, transparent), var(--cf-sh); }
+/* Dealt from the top of the table, one at a time, with weight. */
+.cb-card { animation: cb-deal 460ms var(--rl-heavy) both; animation-delay: calc(var(--i, 0) * 38ms); }
+@keyframes cb-deal { from { opacity: 0; translate: 0 -140px; scale: 0.75; rotate: -14deg; } 30% { opacity: 1; } to { opacity: 1; translate: 0 0; scale: 1; rotate: 0deg; } }
+.cb-hand .cb-card.is-up { transform: translateY(calc(var(--dy, 0px) - 17px)) rotate(0deg) scale(1.07); transition-timing-function: var(--rl-spring); }
+.cb-card.is-up .cf-card.rl-card { box-shadow: 0 0 0 3px var(--brass), 4px 12px 16px rgba(0, 0, 0, 0.45); }
+.cb-card:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+@media (min-width: 700px) {
+  .cb-seat-name { font-size: 14px; }
+  .cb-backs { width: 52px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cb-played, .cb-trick[class*='to-'] .cb-played, .cb-sheet, .cb-bid-btn, .cb-seat-timer-fill, .cb-card, .cb-seat.is-turn .cb-avatar { animation: none !important; }
+  .cb-card, .cb-seat { transition: none; }
+}
+html.lite .cb-card, html.lite .cb-card.is-up, html.lite .cb-seat.is-turn .cb-avatar, html.lite .cb-played, html.lite .cb-trick[class*='to-'] .cb-played, html.lite .cb-sheet, html.lite .cb-bid-btn { animation: none !important; }
+
+.cb-seat-left .cb-name-text, .cb-seat-right .cb-name-text {
+  white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  overflow: hidden; line-height: 1.15; font-size: 12px; overflow-wrap: anywhere;
+}
+
+/* Landscape phones: compact table, one overlapping row of cards. */
+@media (max-height: 460px) {
+  .cb-root { padding: 3px 8px 4px; gap: 2px; }
+  .cb-top { min-height: 22px; }
+  .cb-trump { display: none; }
+  .cb-status { min-height: 16px; font-size: 13px; line-height: 16px; }
+  .cb-table { min-height: 96px; }
+  .cb-seat { padding: 3px 6px; gap: 4px; }
+  .cb-avatar { width: 26px; height: 26px; font-size: 12px; }
+  .cb-backs { display: none; }
+  .cb-seat-top { top: 3px; }
+  .cb-dealer { width: 18px; height: 18px; top: -6px; right: -6px; font-size: 12px; }
+  .cb-seat-sub { font-size: 12px; gap: 4px; }
+  .cb-trick { --card-w: clamp(32px, 11vh, 46px); }
+  .cb-bottom { gap: 2px; }
+  .cb-bottom .cb-seat { padding: 2px 8px 3px; }
+  .cb-bottom .cb-avatar { width: 22px; height: 22px; font-size: 12px; }
+  .cb-bids { grid-template-columns: repeat(8, 1fr); gap: 4px; }
+  .cb-bid-btn { min-height: 44px; }
+  .cb-hand { padding-top: 12px; }
+  /* Score sheets: tight rows so all four players fit above the hand. */
+  .cb-sheet-wrap { padding: 4px; }
+  .cb-sheet { padding: 6px 12px 8px; }
+  .cb-sheet-title { margin-bottom: 2px; font-size: 14px; }
+  .cb-score-table { font-size: 12px; }
+  .cb-score-table th { padding: 0 4px; }
+  .cb-score-table td { padding: 2px 4px; }
+  .cb-standings { gap: 3px; }
+  .cb-standings li { padding: 4px 10px; font-size: 13px; }
+}
+
+/* Narrow portrait: drop the side seats a little so they clear the top seat. */
+@media (max-width: 420px) and (min-height: 461px) {
+  .cb-seat-left, .cb-seat-right { top: auto; bottom: 8px; transform: none; }
+  .cb-seat-top .cb-backs { display: none; }
+}
+
+/* Deal: each card arrives face down and turns over where it lands. Pure CSS on the compositor (no React
+   timers, no remount when the deal ends). Matches the old FlipIn timing: 38 ms apart, starting at 320 ms. */
+.cb-turn { position: relative; display: block; line-height: 0; transform-style: preserve-3d; }
+.cb-turn > .cf-card { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.cb-turn-back { position: absolute; inset: 0; line-height: 0; transform: rotateY(180deg); backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.cb-turn-back .cf-card { --card-w: inherit; }
+.cb-hand.is-dealing .cb-turn { animation: cb-turn 520ms cubic-bezier(0.3, 0.6, 0.3, 1) both; animation-delay: calc(var(--i, 0) * 38ms + 320ms); }
+@keyframes cb-turn { from { transform: perspective(700px) rotateY(180deg); } to { transform: perspective(700px) rotateY(0deg); } }
+@media (prefers-reduced-motion: reduce) { .cb-hand.is-dealing .cb-turn { animation: none; } .cb-turn-back { display: none; } }
+html.lite .cb-hand.is-dealing .cb-turn { animation: none; }
+html.lite .cb-turn-back { display: none; }
+
+.cb-tone-bad { color: var(--bad); font-weight: 600; }
+
+/* Last trick: a small key in the top bar (hit area 44 px) and the four cards shown where they were played. */
+.cb-last-btn {
+  position: relative; margin-left: auto; min-height: 28px; padding: 0 10px;
+  border-radius: var(--radius-sm); font: inherit; font-size: 12px; font-weight: 700; white-space: nowrap; cursor: pointer;
+}
+.cb-last-btn::after { content: ''; position: absolute; inset: -8px -2px; }
+.cb-last-btn + .cb-secs { margin-left: 0; }
+.cb-last-btn.is-on { outline: 2px solid var(--brass); outline-offset: 1px; }
+.cb-last-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.cb-lastview {
+  --card-w: clamp(42px, min(12vw, 8.6vh), 68px);
+  position: absolute; inset: 0; z-index: 12; padding: 0; margin: 0; border: 0; cursor: pointer;
+  border-radius: calc(var(--radius-lg) + 6px);
+  background: color-mix(in srgb, var(--bg) 62%, transparent);
+  font: inherit; color: var(--ink);
+}
+.cb-lastview-title { position: absolute; left: 0; right: 0; top: 50%; margin-top: calc(var(--card-w) * -1.95); text-align: center; font-size: 13px; font-weight: 700; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6); }
+.cb-lastview .cb-played { position: absolute; left: 50%; top: 52%; }
+.cb-lastview .cb-played .cf-card { --card-w: inherit; }
+.cb-lastview .cb-played.is-win .cf-card.rl-card { box-shadow: 0 0 0 3px var(--brass), 1px 5px 10px rgba(0, 0, 0, 0.45); }
+
+/* Thirteen calls: two rows of seven on phones, one row when there is room. */
+.cb-bids.is-wide { grid-template-columns: repeat(7, minmax(44px, 1fr)); gap: 5px; max-width: 560px; }
+@media (max-width: 400px) { .cb-bids.is-wide { grid-template-columns: repeat(5, minmax(44px, 1fr)); max-width: 260px; } }
+@media (min-width: 700px) { .cb-bids.is-wide { grid-template-columns: repeat(13, minmax(36px, 1fr)); max-width: 760px; } }
+@media (max-height: 460px) {
+  .cb-bids.is-wide { grid-template-columns: repeat(auto-fit, minmax(44px, 1fr)); gap: 3px; max-width: none; }
+  .cb-last-btn { min-height: 24px; font-size: 12px; }
+  .cb-lastview-title { margin-top: calc(var(--card-w) * -1.75); font-size: 12px; }
+}
+/* Top bar never wraps: the clock keeps its width, and on narrow phones the trump note shrinks to its icon
+   while the Last trick key is shown. */
+.cb-round, .cb-secs, .cb-last-btn { flex: none; white-space: nowrap; }
+.cb-trump { min-width: 0; overflow: hidden; }
+.cb-trump-text { overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 420px) { .cb-top.has-last .cb-trump-text { display: none; } }
+
+/* Small phones: the side seats drop their initial so they clear the top seat. */
+@media (max-height: 620px) and (min-height: 461px) { .cb-seat-left .cb-avatar, .cb-seat-right .cb-avatar { display: none; } }
+
+/* The call keys lie on the table, so the table and hand never move when they appear. */
+.cb-table > .cb-bids { position: absolute; left: 50%; bottom: 6px; transform: translateX(-50%); z-index: 15; width: calc(100% - 16px); justify-content: center; margin: 0; }
+@media (max-width: 420px) and (min-height: 461px) {
+  .cb-phase-bid .cb-seat-left, .cb-phase-bid .cb-seat-right { top: 6px; bottom: auto; max-width: 27%; }
+  .cb-phase-bid .cb-seat-left .cb-backs, .cb-phase-bid .cb-seat-right .cb-backs { display: none; }
+  /* All three seats share the top edge while calling: the top seat drops its initial (its colour dot
+     stays by the name) so its call and points keep clear of the side seats. */
+  .cb-phase-bid .cb-seat-top { max-width: 32%; }
+  .cb-phase-bid .cb-seat-top .cb-avatar { display: none; }
+  .cb-phase-bid .cb-seat-top .cb-seat-sub { gap: 4px; }
+}
+.cb-top { min-height: 28px; }

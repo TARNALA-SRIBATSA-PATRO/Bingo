@@ -1,16 +1,20 @@
-const CACHE_NAME = 'bingo-pwa-v2.8.0';
+const CACHE_NAME = 'khelo-pwa-v3.0.0';
+
+// Notification kinds from server/friends.js (see the push and notificationclick handlers).
+const FRIEND_KINDS = ['invite', 'turn', 'friend', 'rematch', 'match', 'waiting'];
+// Bingo's room screens: a Bingo alert only focuses a window already on one of them.
+const BINGO_ROOM_PATHS = ['/game', '/board-setup'];
 
 const PRECACHE_ASSETS = [
   '/',
   '/index.html',
-  '/manifest.json',
-  '/manifest-v3.json',
-  '/admin-manifest-v3.json',
-  '/admin-manifest.json',
+  '/manifest-v5.json',
+  '/admin-manifest-v5.json',
   '/version.json',
-  '/favicon-v3.svg',
-  '/icons/icon-192-v3.png',
-  '/icons/icon-512-v3.png',
+  '/favicon-v5.svg',
+  '/icons/icon-v5-192.png',
+  '/icons/icon-v5-512.png',
+  '/icons/icon-v5-maskable-512.png',
   '/sounds/bgm-game.mp3',
   '/sounds/bgm-lobby%20and%20home.mp3'
 ];
@@ -145,15 +149,15 @@ self.addEventListener('push', (event) => {
   try {
     data = event.data ? event.data.json() : {};
   } catch {
-    data = { title: 'Bingo Online', body: event.data ? event.data.text() : 'New update in Bingo.' };
+    data = { title: 'Khel Mandi', body: event.data ? event.data.text() : 'Something new in Khel Mandi.' };
   }
 
   // Support inbox notifications for the admin (sent by server/support.js)
   if (data.kind === 'support') {
     event.waitUntil(self.registration.showNotification(data.title || 'New support message', {
       body: data.body || 'A player sent a support message.',
-      icon: data.icon || '/icons/icon-192-v3.png',
-      badge: '/favicon-v3.svg',
+      icon: data.icon || '/icons/icon-v5-192.png',
+      badge: '/icons/icon-v5-monochrome-512.png',
       data: { url: data.url || '/sys-admin-panel-92f7', kind: 'support' },
       tag: `bingo-support-${data.supportId || Date.now()}`,
       renotify: true,
@@ -162,28 +166,29 @@ self.addEventListener('push', (event) => {
     return;
   }
 
-  // Friends notifications (sent by server/friends.js): room invites, "your turn", friend requests.
-  if (data.kind === 'invite' || data.kind === 'turn' || data.kind === 'friend') {
+  // Friends and game notifications (sent by server/friends.js): room invites, "your turn",
+  // friend requests, rematch requests, quick match found, a room waiting for you. Every game.
+  if (FRIEND_KINDS.includes(data.kind)) {
     const url = typeof data.url === 'string' && data.url.startsWith('/') ? data.url : '/';
-    event.waitUntil(self.registration.showNotification(data.title || 'Bingo', {
+    event.waitUntil(self.registration.showNotification(data.title || 'Khel Mandi', {
       body: data.body || '',
-      icon: data.icon || '/icons/icon-192-v3.png',
-      badge: '/favicon-v3.svg',
+      icon: data.icon || '/icons/icon-v5-192.png',
+      badge: '/icons/icon-v5-monochrome-512.png',
       data: { url, kind: data.kind, roomId: data.roomId || null },
       tag: data.tag || `bingo-${data.kind}-${Date.now()}`,
       renotify: true,
-      requireInteraction: data.kind === 'invite',
+      requireInteraction: data.kind === 'invite' || data.kind === 'match',
       vibrate: data.kind === 'turn' ? [120, 60, 120] : [200, 100, 200]
     }));
     return;
   }
 
-  const title = data.title || 'Bingo Online';
+  const title = data.title || 'Khel Mandi';
   const pushId = data.pushId || data.id || null;
   const options = {
-    body: data.body || 'Open Bingo to play.',
-    icon: data.icon || '/icons/icon-192-v3.png',
-    badge: '/favicon-v3.svg',
+    body: data.body || 'Open Khel Mandi to play.',
+    icon: data.icon || '/icons/icon-v5-192.png',
+    badge: '/icons/icon-v5-monochrome-512.png',
     data: {
       url: data.url || '/',
       pushId: pushId
@@ -222,7 +227,7 @@ self.addEventListener('notificationclick', (event) => {
   // Friends notifications: focus an open game window and move it to the room (an invite) or the
   // game (your turn; a window already on /game is only focused). Open a window when none is open.
   const friendKind = event.notification.data?.kind;
-  if (friendKind === 'invite' || friendKind === 'turn' || friendKind === 'friend') {
+  if (FRIEND_KINDS.includes(friendKind)) {
     const url = event.notification.data.url || '/';
     const targetPath = url.split('?')[0];
     event.waitUntil(
@@ -232,8 +237,15 @@ self.addEventListener('notificationclick', (event) => {
         });
         const client = appWindows.find(c => c.focused) || appWindows[0];
         if (client && 'focus' in client) {
+          // Already on that room (or, for Bingo, on its card setup or game screen): only focus, so
+          // the page keeps its seat and state. A quick match has already moved the open window.
           let samePage = false;
-          try { samePage = friendKind === 'turn' && new URL(client.url).pathname === targetPath; } catch {}
+          try {
+            const path = new URL(client.url).pathname;
+            samePage = friendKind === 'match' ||
+              ((friendKind === 'turn' || friendKind === 'rematch' || friendKind === 'waiting') &&
+                (path === targetPath || (BINGO_ROOM_PATHS.includes(targetPath) && BINGO_ROOM_PATHS.includes(path))));
+          } catch {}
           if (!samePage && 'navigate' in client) {
             client.navigate(url).catch(() => client.postMessage({ type: 'BINGO_NAVIGATE', url }));
           }

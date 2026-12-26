@@ -1,0 +1,426 @@
+/* Realism kit (src/play/real). Materials, one key light, physical pieces and weighted motion.
+   Every colour comes from App.css tokens (color-mix only). Textures are small neutral tiles made once
+   by textures.js and published as --rl-tex-* (they stay `none` until then and under html.lite).
+   The light comes from the TOP-LEFT: highlights sit top-left, shade and shadows fall down-right.
+   Under html.lite the materials go flat and the 3D bits lie still; reduced motion keeps the looks
+   but App.css already stills every animation and transition. Nothing here changes layout. */
+
+:root {
+  /* texture tiles (set by ensureTextures) */
+  --rl-tex-grain: none;
+  --rl-tex-fibre: none;
+  --rl-tex-paper: none;
+  --rl-tex-brush: none;
+  --rl-tex-stone: none;
+  --rl-tex-water: none;
+  --rl-tex-speck: none;
+
+  /* material base colours, all from tokens */
+  --rl-c-wood: color-mix(in srgb, var(--brass) 52%, color-mix(in srgb, var(--bad) 30%, var(--edge)));
+  --rl-c-wood-light: color-mix(in srgb, var(--brass) 38%, var(--ink));
+  --rl-c-wood-dark: color-mix(in srgb, var(--brass-deep) 34%, color-mix(in srgb, var(--bad) 22%, var(--edge)));
+  --rl-c-felt: color-mix(in srgb, var(--ok) 26%, var(--surface-2));
+  --rl-c-felt-blue: color-mix(in srgb, var(--info) 34%, var(--edge));
+  --rl-c-paper: color-mix(in srgb, var(--ink) 92%, var(--brass));
+  --rl-c-brass: var(--brass);
+  --rl-c-metal: color-mix(in srgb, var(--ink-2) 70%, var(--ink-3));
+  --rl-c-stone: color-mix(in srgb, var(--ink-3) 60%, var(--surface-2));
+  --rl-c-water: color-mix(in srgb, var(--info) 46%, var(--edge));
+
+  /* the key light: one direction for everything */
+  --rl-light: linear-gradient(150deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0) 38%, rgba(0, 0, 0, 0) 58%, rgba(0, 0, 0, 0.24) 100%);
+  --rl-light-soft: linear-gradient(150deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0) 45%, rgba(0, 0, 0, 0.12) 100%);
+  --rl-vignette: radial-gradient(120% 90% at 38% 30%, rgba(0, 0, 0, 0) 45%, rgba(0, 0, 0, 0.38) 100%);
+
+  /* shadow building blocks (x, y follow the light: down and a little right) */
+  --rl-sh-contact: 0.5px 1px 1px rgba(0, 0, 0, 0.5);
+  --rl-sh-drop: 1px 3px 5px rgba(0, 0, 0, 0.34);
+  --rl-sh-float: 4px 14px 22px rgba(0, 0, 0, 0.38), 1px 4px 6px rgba(0, 0, 0, 0.26);
+
+  /* motion curves */
+  --rl-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --rl-out-back: cubic-bezier(0.3, 1.35, 0.5, 1);
+  --rl-heavy: cubic-bezier(0.22, 0.9, 0.24, 1);
+  --rl-drop-ease: cubic-bezier(0.55, 0, 0.85, 0.35);
+}
+
+/* ---- materials -------------------------------------------------------------------------------
+   <div class="rl-mat rl-wood"> ... the light, the texture and the base stack in one background. */
+.rl-mat {
+  --rl-base: var(--surface-2);
+  --rl-tex: none;
+  --rl-tex-size: 128px 128px;
+  --rl-extra: linear-gradient(transparent, transparent);
+  background-color: var(--rl-base);
+  background-image: var(--rl-light), var(--rl-extra), var(--rl-tex);
+  background-size: 100% 100%, 100% 100%, var(--rl-tex-size);
+  background-repeat: no-repeat, no-repeat, repeat;
+}
+.rl-wood { --rl-base: var(--rl-c-wood); --rl-tex: var(--rl-tex-grain); --rl-tex-size: 256px 256px; }
+.rl-wood-light { --rl-base: var(--rl-c-wood-light); --rl-tex: var(--rl-tex-grain); --rl-tex-size: 256px 256px; }
+.rl-wood-dark { --rl-base: var(--rl-c-wood-dark); --rl-tex: var(--rl-tex-grain); --rl-tex-size: 256px 256px; }
+.rl-wood-v { --rl-tex-size: 256px 256px; }
+.rl-felt {
+  --rl-base: var(--rl-c-felt);
+  --rl-tex: var(--rl-tex-fibre);
+  --rl-extra: var(--rl-vignette);
+}
+.rl-felt-blue {
+  --rl-base: var(--rl-c-felt-blue);
+  --rl-tex: var(--rl-tex-fibre);
+  --rl-extra: var(--rl-vignette);
+}
+.rl-paper {
+  --rl-base: var(--rl-c-paper);
+  --rl-tex: var(--rl-tex-paper);
+  --rl-light: var(--rl-light-soft);
+  color: var(--edge);
+}
+.rl-brass {
+  --rl-base: var(--rl-c-brass);
+  --rl-tex: var(--rl-tex-brush);
+  --rl-extra: linear-gradient(172deg,
+    rgba(255, 255, 255, 0.32) 0%, rgba(255, 255, 255, 0.05) 24%,
+    rgba(0, 0, 0, 0.18) 46%, rgba(255, 255, 255, 0.22) 62%, rgba(0, 0, 0, 0.22) 100%);
+  color: var(--brass-ink);
+}
+.rl-metal {
+  --rl-base: var(--rl-c-metal);
+  --rl-tex: var(--rl-tex-brush);
+  --rl-extra: linear-gradient(172deg,
+    rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.04) 26%,
+    rgba(0, 0, 0, 0.16) 48%, rgba(255, 255, 255, 0.2) 64%, rgba(0, 0, 0, 0.24) 100%);
+  color: var(--edge);
+}
+.rl-plastic {
+  --rl-base: var(--rl-color, var(--info));
+  --rl-tex: var(--rl-tex-speck);
+  --rl-tex-size: 96px 96px;
+  --rl-extra: linear-gradient(180deg, rgba(255, 255, 255, 0.3) 0%, rgba(255, 255, 255, 0.08) 44%, rgba(0, 0, 0, 0) 50%, rgba(0, 0, 0, 0.14) 100%);
+}
+.rl-glass {
+  --rl-base: color-mix(in srgb, var(--rl-color, var(--info)) 38%, transparent);
+  --rl-extra:
+    radial-gradient(60% 50% at 70% 78%, color-mix(in srgb, var(--rl-color, var(--info)) 60%, #fff 40%) 0%, transparent 70%),
+    linear-gradient(150deg, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0) 30%);
+  border: 1px solid color-mix(in srgb, var(--rl-color, var(--info)) 50%, rgba(255, 255, 255, 0.35));
+  -webkit-backdrop-filter: none;
+}
+.rl-stone {
+  --rl-base: var(--rl-c-stone);
+  --rl-tex: var(--rl-tex-stone);
+}
+.rl-water {
+  --rl-base: var(--rl-c-water);
+  --rl-tex: var(--rl-tex-water);
+  --rl-extra: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(0, 0, 0, 0.3));
+  --rl-light: var(--rl-light-soft);
+}
+/* Larger or smaller grain/fibre: set --rl-tex-size on the element, e.g. style="--rl-tex-size:180px 180px". */
+
+/* A thin texture + light overlay for things already painted (SVG art, card faces): put it on a
+   positioned element; it draws above the content, ignores the pointer and follows the radius. */
+.rl-overlay { isolation: isolate; }
+.rl-overlay::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background-image: var(--rl-light), var(--rl-ov-tex, var(--rl-tex-paper));
+  background-size: 100% 100%, var(--rl-tex-size, 128px 128px);
+  mix-blend-mode: normal;
+}
+
+/* ---- light and shadow ------------------------------------------------------------------------
+   Combine freely: each class fills one slot of a shared box-shadow list (outer, rim, inner). */
+.rl-bevel, .rl-bevel-lg, .rl-recess, .rl-rim, .rl-drop, .rl-float, .rl-contact, .rl-edge {
+  box-shadow:
+    var(--rl-sh-out, 0 0 #0000),
+    var(--rl-sh-edge, 0 0 #0000),
+    var(--rl-sh-rim, 0 0 #0000),
+    var(--rl-sh-in, 0 0 #0000);
+}
+.rl-bevel { --rl-sh-in: inset 1px 1px 0 rgba(255, 255, 255, 0.24), inset -1px -1px 0 rgba(0, 0, 0, 0.32); }
+.rl-bevel-lg { --rl-sh-in: inset 2px 2px 1px rgba(255, 255, 255, 0.22), inset -2px -3px 4px rgba(0, 0, 0, 0.36), inset 0 0 0 1px rgba(0, 0, 0, 0.18); }
+.rl-recess { --rl-sh-in: inset 2px 3px 6px rgba(0, 0, 0, 0.6), inset 0 1px 2px rgba(0, 0, 0, 0.5), inset -1px -1px 0 rgba(255, 255, 255, 0.1); }
+.rl-rim { --rl-sh-rim: inset 0 1px 0 rgba(255, 255, 255, 0.28); }
+.rl-contact { --rl-sh-out: var(--rl-sh-contact); }
+.rl-drop { --rl-sh-out: var(--rl-sh-contact), var(--rl-sh-drop); }
+.rl-float { --rl-sh-out: var(--rl-sh-float); }
+/* Thickness: a solid lower edge in a darker shade of --rl-edge-c (defaults to black), --rl-depth deep. */
+.rl-edge {
+  --rl-depth: 4px;
+  --rl-sh-edge: 0 var(--rl-depth) 0 color-mix(in srgb, var(--rl-edge-c, var(--rl-base, var(--surface-3))) 55%, #000);
+}
+.rl-edge.rl-drop { --rl-sh-out: 0.5px calc(var(--rl-depth) + 1px) 1px rgba(0, 0, 0, 0.5), 1px calc(var(--rl-depth) + 3px) 6px rgba(0, 0, 0, 0.3); }
+
+/* Ground shadow for a piece: a soft ellipse element under it (no filter blur). */
+.rl-ground {
+  position: absolute;
+  left: 8%;
+  right: -2%;
+  bottom: -9%;
+  height: 26%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.22) 60%, transparent);
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* Engraved and embossed text: plaques, scores, labels cut into wood or metal. */
+.rl-engrave { text-shadow: 0 1px 0 rgba(255, 255, 255, 0.28), 0 -1px 0 rgba(0, 0, 0, 0.45); }
+.rl-emboss { text-shadow: -1px -1px 0 rgba(255, 255, 255, 0.22), 1px 1.5px 1px rgba(0, 0, 0, 0.55); }
+
+/* ---- physical objects (HTML) ----------------------------------------------------------------- */
+/* Board frame: thick wooden rim around a playing surface. The child is the surface. */
+.rl-frame {
+  --rl-frame: 10px;
+  padding: var(--rl-frame);
+  border-radius: calc(var(--radius-lg) + 2px);
+  box-shadow:
+    inset 1.5px 1.5px 0 rgba(255, 255, 255, 0.26),
+    inset -2px -2px 2px rgba(0, 0, 0, 0.4),
+    0.5px 2px 2px rgba(0, 0, 0, 0.5),
+    3px 12px 24px rgba(0, 0, 0, 0.45);
+}
+.rl-frame > .rl-surface {
+  border-radius: var(--radius-sm);
+  box-shadow: inset 2px 3px 8px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(0, 0, 0, 0.35), 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+/* Glossy plastic disc (checkers, coins, counters): set --rl-color and a size. */
+.rl-disc {
+  --rl-color: var(--bad);
+  --rl-depth: 3px;
+  position: relative;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 50% 50%, transparent 52%, color-mix(in srgb, var(--rl-color) 70%, #000) 54%, color-mix(in srgb, var(--rl-color) 85%, #fff) 58%, transparent 61%),
+    radial-gradient(circle at 34% 28%, color-mix(in srgb, var(--rl-color) 50%, #fff) 0%, var(--rl-color) 42%, color-mix(in srgb, var(--rl-color) 72%, #000) 100%);
+  box-shadow:
+    inset 1px 1px 1px rgba(255, 255, 255, 0.35),
+    inset -1px -2px 2px rgba(0, 0, 0, 0.3),
+    0 var(--rl-depth) 0 color-mix(in srgb, var(--rl-color) 50%, #000),
+    0.5px calc(var(--rl-depth) + 1px) 1px rgba(0, 0, 0, 0.55),
+    1px calc(var(--rl-depth) + 4px) 6px rgba(0, 0, 0, 0.3);
+}
+/* Sphere / ball (mancala seeds, pawns' heads, stones seen from above). */
+.rl-ball {
+  --rl-color: var(--info);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 33% 28%, rgba(255, 255, 255, 0.85) 0, rgba(255, 255, 255, 0) 22%),
+    radial-gradient(circle at 40% 36%, color-mix(in srgb, var(--rl-color) 70%, #fff) 0%, var(--rl-color) 46%, color-mix(in srgb, var(--rl-color) 45%, #000) 100%);
+  box-shadow: 0.5px 1.5px 1px rgba(0, 0, 0, 0.5), 1px 3px 5px rgba(0, 0, 0, 0.3);
+}
+/* Glass marble: see-through body, light pooling on the far side, sharp highlight. */
+.rl-marble {
+  --rl-color: var(--ok);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 32% 26%, rgba(255, 255, 255, 0.95) 0, rgba(255, 255, 255, 0) 16%),
+    radial-gradient(circle at 66% 74%, color-mix(in srgb, var(--rl-color) 40%, #fff) 0, transparent 46%),
+    radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--rl-color) 75%, transparent) 0%, color-mix(in srgb, var(--rl-color) 55%, #000) 100%);
+  box-shadow:
+    inset -1px -2px 3px color-mix(in srgb, var(--rl-color) 40%, #000),
+    1px 2px 1px rgba(0, 0, 0, 0.45),
+    2px 4px 6px color-mix(in srgb, var(--rl-color) 30%, transparent);
+}
+/* A hole or cup cut into the surface (mancala pits, peg holes, connect-four sockets). */
+.rl-pit {
+  border-radius: 50%;
+  background:
+    linear-gradient(150deg, rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0.12) 55%, rgba(255, 255, 255, 0.07) 100%),
+    var(--rl-pit-c, color-mix(in srgb, var(--rl-c-wood-dark) 80%, #000));
+  box-shadow:
+    inset 3px 5px 9px rgba(0, 0, 0, 0.75),
+    inset 1px 1px 2px rgba(0, 0, 0, 0.6),
+    inset -1px -1px 0 rgba(255, 255, 255, 0.12),
+    -0.5px -0.5px 0 rgba(0, 0, 0, 0.35),
+    0.5px 1px 0 rgba(255, 255, 255, 0.16);
+}
+/* A thick tile (number tiles, letter tiles, rummy tiles): lit top face, darker lower edge. */
+.rl-tile {
+  --rl-color: var(--rl-c-paper);
+  --rl-depth: 4px;
+  position: relative;
+  border-radius: var(--radius-sm);
+  background-color: var(--rl-color);
+  background-image: linear-gradient(160deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0) 40%, rgba(0, 0, 0, 0.1) 100%), var(--rl-tex-paper);
+  background-size: 100% 100%, 128px 128px;
+  box-shadow:
+    inset 1px 1px 0 rgba(255, 255, 255, 0.4),
+    inset -1px -1px 0 rgba(0, 0, 0, 0.12),
+    0 var(--rl-depth) 0 color-mix(in srgb, var(--rl-color) 58%, #000),
+    0.5px calc(var(--rl-depth) + 1px) 1px rgba(0, 0, 0, 0.5),
+    1px calc(var(--rl-depth) + 4px) 7px rgba(0, 0, 0, 0.3);
+}
+/* Key cap / physical push button. Pressing sinks it onto its edge. Works on <button>. */
+.rl-key {
+  --rl-color: var(--surface-3);
+  --rl-depth: 4px;
+  position: relative;
+  border: 0;
+  border-radius: var(--radius);
+  color: var(--ink);
+  background-color: var(--rl-color);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.13) 0%, rgba(255, 255, 255, 0.02) 48%, rgba(0, 0, 0, 0.1) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.2),
+    0 var(--rl-depth) 0 color-mix(in srgb, var(--rl-color) 55%, #000),
+    0 calc(var(--rl-depth) + 2px) 5px rgba(0, 0, 0, 0.35);
+  transform: translateY(0);
+  transition: transform 90ms var(--ease), box-shadow 90ms var(--ease);
+}
+.rl-key:active:not(:disabled), .rl-key.is-down {
+  transform: translateY(calc(var(--rl-depth) - 1px));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    inset 0 2px 4px rgba(0, 0, 0, 0.25),
+    0 1px 0 color-mix(in srgb, var(--rl-color) 55%, #000),
+    0 2px 2px rgba(0, 0, 0, 0.35);
+}
+.rl-key:disabled { filter: saturate(0.4) brightness(0.8); }
+.rl-key-brass { --rl-color: var(--brass); color: var(--brass-ink); }
+/* Engraved brass name plate. */
+.rl-plaque {
+  border-radius: var(--radius-sm);
+  padding: 3px 10px;
+  color: var(--brass-ink);
+  font-weight: 800;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35);
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.45), inset -1px -1px 0 rgba(0, 0, 0, 0.3), 0.5px 1.5px 1px rgba(0, 0, 0, 0.5), 1px 3px 5px rgba(0, 0, 0, 0.3);
+}
+/* Card stock: printed paper with a hairline edge and a real drop shadow. */
+.rl-card {
+  border-radius: 7px;
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.14),
+    inset 1px 1px 0 rgba(255, 255, 255, 0.6),
+    0.5px 1px 1px rgba(0, 0, 0, 0.45),
+    1px 4px 7px rgba(0, 0, 0, 0.3);
+}
+
+/* ---- motion ------------------------------------------------------------------------------------ */
+/* Lift on select / hover, settle back with a spring. Toggle .is-lifted from JS. */
+.rl-liftable {
+  transition: transform 260ms var(--rl-spring), box-shadow 260ms var(--rl-heavy), filter 260ms var(--rl-heavy);
+}
+.rl-liftable.is-lifted {
+  transform: translate(-1px, -7px) scale(1.06);
+  --rl-sh-out: var(--rl-sh-float);
+}
+/* SVG pieces: lift by filter-free transform only; pair with an .rl-shadow-grow ground shadow. */
+svg .rl-liftable, svg.rl-liftable { transform-box: fill-box; transform-origin: center; }
+
+/* Landing with weight: plays once when the class is added (re-add with a new key to replay). */
+.rl-land { animation: rl-land 360ms var(--rl-heavy) both; transform-origin: 50% 90%; }
+svg .rl-land { transform-box: fill-box; }
+@keyframes rl-land {
+  0% { transform: translateY(-10px) scale(1.04); }
+  45% { transform: translateY(0) scale(1.07, 0.9); }
+  72% { transform: translateY(0) scale(0.98, 1.03); }
+  100% { transform: none; }
+}
+/* Dropped in from above (connect-four disc, stone onto the board, card onto the table). */
+.rl-drop-in { animation: rl-drop-in 520ms both; transform-origin: 50% 100%; }
+svg .rl-drop-in { transform-box: fill-box; }
+@keyframes rl-drop-in {
+  0% { transform: translateY(var(--rl-from, -60px)); opacity: 0; animation-timing-function: var(--rl-drop-ease); }
+  10% { opacity: 1; }
+  62% { transform: translateY(0) scale(1.06, 0.9); animation-timing-function: ease-out; }
+  78% { transform: translateY(-4%) scale(0.98, 1.03); animation-timing-function: ease-in; }
+  90% { transform: translateY(0) scale(1.01, 0.99); }
+  100% { transform: none; }
+}
+/* Pop into existence (new tile, new chip): overshoots then settles. */
+.rl-pop { animation: rl-pop 340ms var(--rl-out-back) both; }
+svg .rl-pop { transform-box: fill-box; transform-origin: center; }
+@keyframes rl-pop { from { transform: scale(0.4); opacity: 0; } 60% { opacity: 1; } to { transform: none; } }
+/* Heavy slide (tiles, cards across the table): use with a changing transform. */
+.rl-slide { transition: transform 280ms var(--rl-heavy); }
+/* Soft thud: whole board nudges when something heavy lands. */
+.rl-thud { animation: rl-thud 220ms ease-out; }
+@keyframes rl-thud { 30% { transform: translateY(1.5px); } 100% { transform: none; } }
+
+/* ---- dice (Dice3D.jsx) ------------------------------------------------------------------------- */
+.rl-dice {
+  --rl-dice-s: 48px;
+  --rl-dice-c: var(--rl-c-paper);
+  --rl-dice-pip: var(--edge);
+  position: relative;
+  display: inline-block;
+  width: var(--rl-dice-s);
+  height: var(--rl-dice-s);
+  perspective: calc(var(--rl-dice-s) * 7);
+  flex-shrink: 0;
+}
+.rl-dice-shadow {
+  position: absolute;
+  left: 4%;
+  right: -10%;
+  bottom: -14%;
+  height: 30%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.2) 60%, transparent);
+  pointer-events: none;
+}
+.rl-dice-hop, .rl-dice-tilt, .rl-dice-cube { position: absolute; inset: 0; transform-style: preserve-3d; }
+/* The die is tipped only while it is in the air (Dice3D.jsx); at rest it faces the player squarely.
+   A short ring marks the face that has just landed. */
+.rl-dice::after { content: ''; position: absolute; inset: -4px; border-radius: 24%; pointer-events: none; opacity: 0; box-shadow: 0 0 0 3px var(--brass), 0 0 14px 2px var(--brass); }
+.rl-dice.is-landed::after { animation: rl-dice-landed 1100ms ease-out; }
+@keyframes rl-dice-landed { 0% { opacity: 0; } 15%, 60% { opacity: 1; } 100% { opacity: 0; } }
+.rl-dice-face, .rl-dice-core {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+}
+.rl-dice-face {
+  border-radius: 20%;
+  background-color: var(--rl-dice-c);
+  background-image: radial-gradient(130% 130% at 28% 22%, rgba(255, 255, 255, 0.5) 0%, rgba(255, 255, 255, 0) 45%, rgba(0, 0, 0, 0.14) 100%);
+  box-shadow:
+    inset 0 0 0 999px rgba(0, 0, 0, var(--rl-shade, 0.12)),
+    inset 0 0 calc(var(--rl-dice-s) * 0.06) rgba(0, 0, 0, 0.25);
+  display: grid;
+  grid-template: repeat(3, 1fr) / repeat(3, 1fr);
+  padding: 15%;
+  box-sizing: border-box;
+  transition: box-shadow 200ms linear;
+}
+/* The core fills the gaps the rounded corners leave, so the cube reads as one solid block. */
+.rl-dice-core { background: color-mix(in srgb, var(--rl-dice-c) 62%, #000); border-radius: 12%; backface-visibility: visible; }
+.rl-dice-pip {
+  align-self: center;
+  justify-self: center;
+  width: 78%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 60% 66%, color-mix(in srgb, var(--rl-dice-pip) 60%, #fff 10%) 0%, var(--rl-dice-pip) 62%);
+  box-shadow: inset 0.5px 1.5px 1.5px rgba(0, 0, 0, 0.7), 0 0.5px 0 rgba(255, 255, 255, 0.55);
+}
+/* The waiting spin is driven by Dice3D.jsx so the tumble can take over from the spun pose. */
+
+/* ---- card flip (Flip3D.jsx) ---------------------------------------------------------------------- */
+.rl-flip { position: relative; perspective: 800px; }
+.rl-flip-inner { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; }
+.rl-flip-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.rl-flip-back { transform: rotateY(180deg); }
+.rl-flip.is-flipped > .rl-flip-inner { transform: rotateY(180deg); }
+
+/* ---- low-end devices: flat, still, cheap ------------------------------------------------------- */
+html.lite .rl-mat { background-image: none; }
+html.lite .rl-disc, html.lite .rl-ball, html.lite .rl-marble, html.lite .rl-tile, html.lite .rl-key {
+  background-image: none;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
+}
+html.lite .rl-disc, html.lite .rl-ball, html.lite .rl-marble { background: var(--rl-color); }
+html.lite .rl-overlay::after { display: none; }
+html.lite .rl-frame { box-shadow: 0 2px 0 rgba(0, 0, 0, 0.4); }
+html.lite .rl-dice::after { display: none; }
+html.lite .rl-dice-face { box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.2); background-image: none; }
+html.lite .rl-flip-inner { transition: none; }
+@media (prefers-reduced-motion: reduce) { .rl-dice.is-landed::after { animation: none; } }

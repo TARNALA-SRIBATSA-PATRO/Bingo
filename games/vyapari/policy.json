@@ -1,0 +1,25 @@
+{
+ "trainedWith": "train-vyapari.mjs 100 gens x 80 games, seed 11",
+ "vsDefault": {
+  "wins": 111,
+  "losses": 89,
+  "games": 200
+ },
+ "weights": {
+  "reserve": 263.883,
+  "dangerK": 0.39,
+  "buyStretch": 1.131,
+  "regionPartial": 0.369,
+  "regionComplete": 1.681,
+  "blockBonus": 0.724,
+  "transportK": 0.103,
+  "auctionK": 0.586,
+  "buildReserve": 54.942,
+  "tradePremium": 1.141,
+  "acceptMargin": 38.316,
+  "denyK": 2.046,
+  "finePayEarly": 0.318,
+  "unmortgageK": 3.106,
+  "buildTo": 3.31
+ }
+}

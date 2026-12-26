@@ -1,0 +1,186 @@
+/* Star Checkers. A wooden star inlaid in a framed board, holes cut into it, glass marbles lit from the top left. */
+.sc {
+  --sc-wood: color-mix(in srgb, var(--rl-c-wood-light) 82%, var(--rl-c-wood));
+  --sc-size: min(calc(100vw - 8px), 100%, 58dvh, 600px);
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  min-height: 0;
+  font-family: var(--font);
+  color: var(--ink);
+}
+
+.sc-seats {
+  width: var(--sc-size);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.sc-seats.n3, .sc-seats.n5, .sc-seats.n6 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.sc-seats.n4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.sc-seat {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  column-gap: 6px;
+  align-items: center;
+  min-width: 0;
+  min-height: 34px;
+  padding: 3px 8px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  color: var(--ink-2);
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.5);
+}
+.sc-seat.is-turn { color: var(--ink); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--sc-c) 70%, transparent); }
+.sc-seat.is-out { opacity: 0.55; }
+.sc-seat.is-win { --rl-base: var(--brass); --rl-tex: var(--rl-tex-brush); color: var(--brass-ink); text-shadow: none; }
+.sc-dot {
+  grid-row: 1 / span 2;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 28%, color-mix(in srgb, var(--sc-c) 50%, #fff), var(--sc-c) 52%, color-mix(in srgb, var(--sc-c) 70%, #000));
+  box-shadow: 1px 2px 2px rgba(0, 0, 0, 0.45);
+}
+.sc-seat.is-turn .sc-dot { box-shadow: 0 0 0 3px color-mix(in srgb, var(--sc-c) 45%, transparent); }
+.sc-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; line-height: 1.2; }
+.sc-count { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; line-height: 1.2; color: inherit; opacity: 0.85; }
+
+.sc-zoom { width: var(--sc-size); max-width: 100%; flex: none; }
+.sc-zoom > .zb-in > .sc-frame { width: 100%; }
+.sc-frame { width: var(--sc-size); flex: none; box-sizing: border-box; --rl-frame: clamp(6px, 2.2%, 14px); }
+.sc-surface {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--rl-c-wood-dark) 85%, var(--edge));
+  box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+}
+.sc-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.sc-surface.is-live .sc-svg { cursor: pointer; }
+.sc-svg:focus-visible { outline: 2px solid var(--brass); outline-offset: -3px; }
+
+.sc-star { stroke: none; }
+.sc-star-sh { fill: rgba(0, 0, 0, 0.45); }
+.sc-star-rim { fill: none; stroke: color-mix(in srgb, var(--rl-c-wood-dark) 70%, #000); stroke-width: 0.14; stroke-linejoin: round; }
+html.lite .sc-star { fill: var(--sc-wood); }
+
+.sc-tint circle { fill: var(--sc-c); opacity: 0.2; }
+.sc-tint.is-out circle { opacity: 0.06; }
+.sc-goal circle { fill: none; stroke: var(--sc-c); stroke-width: 0.1; stroke-dasharray: 0.28 0.22; opacity: 0.85; }
+
+.sc-hole { fill: color-mix(in srgb, var(--rl-c-wood-dark) 70%, #000); }
+
+.sc-trail { fill: none; stroke: var(--sc-c, var(--sc-me)); stroke-width: 0.16; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 0.35 0.3; opacity: 0.75; }
+.sc-trail.is-mine { stroke: var(--sc-me); opacity: 0.95; }
+.sc-lastring { fill: none; stroke: color-mix(in srgb, var(--brass) 70%, var(--ink)); stroke-width: 0.09; opacity: 0.8; pointer-events: none; }
+
+.sc-target { fill: color-mix(in srgb, var(--sc-me) 55%, transparent); stroke: color-mix(in srgb, var(--sc-me) 55%, #fff); stroke-width: 0.17; filter: drop-shadow(0 0 0.25px color-mix(in srgb, var(--sc-me) 80%, #fff)); animation: sc-breathe 1.4s var(--ease) infinite; }
+html.lite .sc-target { filter: none; }
+.sc-target.is-press { fill: color-mix(in srgb, var(--sc-me) 60%, transparent); }
+.sc-press { fill: none; stroke: color-mix(in srgb, var(--ink) 60%, transparent); stroke-width: 0.12; pointer-events: none; }
+.sc-press.is-ok { stroke: var(--brass); stroke-width: 0.16; }
+.sc-cursor { fill: none; stroke: var(--brass); stroke-width: 0.14; pointer-events: none; }
+
+.sc-m-in { transform-box: fill-box; transform-origin: 50% 50%; transition: transform 200ms var(--rl-spring, var(--ease)); }
+.sc-m.is-sel .sc-m-in { transform: translateY(-0.28px) scale(1.12); filter: drop-shadow(0.15px 0.4px 0.25px rgba(0, 0, 0, 0.55)); }
+.sc-m.is-can .sc-m-in { animation: sc-glow 1.4s var(--ease) infinite; }
+
+.sc-result { position: absolute; inset: 0; z-index: 4; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+.sc-result span {
+  max-width: 88%;
+  padding: 10px 18px;
+  border-radius: 999px;
+  border: 2px solid var(--line-strong);
+  background: var(--surface-2);
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 700;
+  text-align: center;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5);
+  animation: sc-ribbon 2600ms var(--ease) both;
+}
+.sc-result.is-good span { background: var(--brass); border-color: var(--brass-deep); color: var(--brass-ink); }
+
+.sc-status {
+  width: var(--sc-size);
+  box-sizing: border-box;
+  min-height: 50px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px 4px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink-2);
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.5);
+}
+.sc-status-text { flex: 1; min-width: 0; overflow-wrap: anywhere; line-height: 1.25; text-align: center; }
+.sc-status.is-turn, .sc-status.is-good { --rl-base: var(--brass); --rl-tex: var(--rl-tex-brush); color: var(--brass-ink); text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35); }
+.sc-btn {
+  flex: none;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: var(--radius-sm);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  color: var(--ink);
+  background: color-mix(in srgb, var(--edge) 55%, transparent);
+  border: 1px solid rgba(0, 0, 0, 0.35);
+  text-shadow: none;
+}
+.sc-btn.is-end { color: var(--brass-ink); background: var(--brass); border-color: var(--brass-deep); }
+
+@keyframes sc-breathe { 50% { opacity: 0.7; } }
+@keyframes sc-glow { 50% { filter: brightness(1.2); } }
+@keyframes sc-ribbon { 0% { transform: scale(0.6); opacity: 0; } 10% { transform: scale(1.05); opacity: 1; } 16% { transform: scale(1); } 80% { opacity: 1; } 100% { transform: scale(1); opacity: 0; } }
+
+/* Phones held sideways: players on the left, board in the middle, status below the players. */
+@media (orientation: landscape) and (max-height: 560px) {
+  .sc {
+    --sc-size: min(calc(100dvh - 24px), 100%, 520px);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto 1fr auto;
+    grid-template-areas: 'seats board' 'gap board' 'status board';
+    align-items: start;
+    column-gap: 10px;
+  }
+  .sc-seats { grid-area: seats; width: 100%; max-width: 280px; grid-template-columns: 1fr; justify-self: end; }
+  .sc-seats.n3, .sc-seats.n4, .sc-seats.n5, .sc-seats.n6 { grid-template-columns: 1fr; gap: 4px; }
+  .sc-seat { min-height: 32px; padding: 2px 8px; }
+  .sc-zoom { grid-area: board; width: var(--sc-size); }
+  .sc-status { grid-area: status; width: 100%; max-width: 280px; justify-self: end; flex-wrap: wrap; justify-content: center; padding: 4px 6px; }
+  .sc-status-text { flex-basis: 100%; white-space: normal; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sc-target, .sc-m.is-can .sc-m-in { animation: none; }
+  .sc-m-in { transition: none; }
+  .sc-result span { animation: none; opacity: 0; }
+}
+html.lite .sc-target, html.lite .sc-m.is-can .sc-m-in, html.lite .sc-result span { animation: none; }
+html.lite .sc-m-in { transition: none; }
+html.lite .sc-m.is-sel .sc-m-in { filter: none; }
+html.lite .sc-seat, html.lite .sc-status { text-shadow: none; }
+@media (max-height: 700px) { .sc { gap: 6px; } }

@@ -1,0 +1,300 @@
+/* Snakes and Ladders board. App tokens only (client/src/App.css :root). */
+.snl {
+  height: 100%;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px;
+  box-sizing: border-box;
+  font-family: var(--font);
+  color: var(--ink);
+}
+
+/* Player chips */
+.snl-players {
+  list-style: none;
+  margin: 0 auto;
+  padding: 0;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 6px;
+  width: 100%;
+  max-width: 720px;
+  flex: none;
+}
+.snl-chip {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 8px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  font-size: 13px;
+  transition: border-color var(--t) var(--ease), background var(--t) var(--ease);
+}
+.snl-chip.on { border-color: var(--brass); background: var(--brass-soft); }
+.snl-chip.win { border-color: var(--ok); background: var(--ok-soft); }
+.snl-chip.gone { opacity: 0.5; }
+.snl-chip-dot {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--edge);
+}
+.snl-chip-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-2); }
+.snl-chip.on .snl-chip-name { color: var(--ink); }
+.snl-chip-pos { flex: none; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--ink); }
+
+/* Board: a square using the smaller of the available width and height */
+.snl-stage {
+  flex: 0 1 auto;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  min-height: 0;
+  container-type: size;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.snl-board {
+  position: relative;
+  width: min(100cqw, 100cqh);
+  height: min(100cqw, 100cqh);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  border: clamp(5px, 2.2cqmin, 11px) solid transparent;
+  background-origin: border-box;
+  box-sizing: border-box;
+  --rl-sh-in: inset 1.5px 1.5px 0 rgba(255, 255, 255, 0.26), inset -2px -2px 2px rgba(0, 0, 0, 0.4);
+}
+.snl-grid {
+  position: absolute;
+  inset: 0;
+  border-radius: 2px;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  grid-template-rows: repeat(10, 1fr);
+}
+.snl-grid { box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.3); }
+.snl-grid::after { border-radius: 0; opacity: 0.55; }
+.snl-cell {
+  position: relative;
+  --tint: var(--brass-soft);
+  background-color: var(--rl-c-paper);
+  box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.18);
+  transition: background-color var(--t) var(--ease);
+}
+.snl-cell.t1 { --tint: var(--info-soft); }
+.snl-cell.t2 { --tint: var(--ok-soft); }
+.snl-cell.t3 { --tint: var(--bad-soft); }
+.snl-cell { background-image: linear-gradient(var(--tint), var(--tint)); }
+.snl-cell.alt { background-color: color-mix(in srgb, var(--rl-c-paper) 88%, var(--edge)); background-image: linear-gradient(var(--tint), var(--tint)), linear-gradient(var(--tint), var(--tint)); }
+.snl-cell.goal { background: var(--brass); }
+.snl-cell.goal .snl-num { color: var(--brass-ink); font-weight: 800; }
+.snl-num {
+  position: absolute;
+  top: 0.4cqmin;
+  left: 0.7cqmin;
+  font-size: clamp(12px, 2.6cqmin, 15px);
+  line-height: 1;
+  font-weight: 600;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+  z-index: 1; /* above the snakes and ladders, below the tokens */
+  text-shadow: 0 1px 0 var(--edge);
+}
+
+/* Artwork */
+.snl-art { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.snl-rail-shadow { stroke: var(--edge); stroke-width: 1.2; stroke-linecap: round; opacity: 0.55; }
+.snl-rail { stroke: color-mix(in srgb, var(--rl-c-wood) 80%, #000); stroke-width: 1.05; stroke-linecap: round; }
+.snl-rail-hi { stroke: var(--rl-c-wood-light); stroke-width: 0.45; stroke-linecap: round; }
+.snl-rung-under { stroke: color-mix(in srgb, var(--rl-c-wood) 55%, #000); stroke-width: 0.8; stroke-linecap: round; }
+.snl-snake-hilite { fill: none; stroke: #fff; stroke-width: 0.5; stroke-linecap: round; stroke-linejoin: round; opacity: 0.35; }
+.snl-rung-shadow { stroke: var(--edge); stroke-width: 0.8; stroke-linecap: round; opacity: 0.5; }
+.snl-rung { stroke: var(--rl-c-wood-light); stroke-width: 0.7; stroke-linecap: round; }
+.snl-snake-shadow { fill: var(--edge); opacity: 0.5; }
+.snl-snake-body { fill: var(--snake); stroke: var(--edge); stroke-width: 0.4; stroke-linejoin: round; }
+.snl-snake-bands { fill: none; stroke: var(--edge); stroke-width: 1.3; stroke-dasharray: 0.7 2.1; opacity: 0.32; }
+.snl-snake-belly { fill: none; stroke: var(--ink); stroke-width: 0.5; stroke-linecap: round; opacity: 0.4; }
+.snl-snake-head { fill: var(--snake); stroke: var(--edge); stroke-width: 0.4; stroke-linejoin: round; }
+.snl-snake-eye { fill: var(--ink); }
+.snl-snake-pupil { fill: var(--edge); }
+.snl-snake-tongue { fill: none; stroke: var(--bad); stroke-width: 0.4; stroke-linecap: round; }
+.snl-goal-star { fill: var(--brass-ink); opacity: 0.85; transform-box: fill-box; transform-origin: center; }
+.snl-start-flag path { fill: var(--brass); fill-opacity: 0.35; stroke: var(--ink-2); stroke-width: 0.5; stroke-linejoin: round; stroke-linecap: round; }
+.snl-board.over .snl-goal-star { animation: snl-win 700ms var(--ease) 2; }
+@keyframes snl-win { 50% { transform: scale(1.5) rotate(18deg); } }
+
+/* Tokens */
+.snl-token {
+  position: absolute;
+  width: 11.5%;
+  height: 11.5%;
+  transform: translate(-50%, -64%);
+  z-index: 2;
+}
+.snl-pawn { width: 100%; height: 100%; display: block; overflow: visible; }
+.snl-token.turn .snl-pawn { filter: drop-shadow(0 0 1.4px var(--brass)); }
+.snl-hopper { display: block; width: 100%; height: 100%; }
+
+/* Bottom bar: die, status, roll button */
+.snl-bar {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 8px 10px 12px;
+  box-sizing: border-box;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+.snl-die { flex: none; width: 56px; height: 56px; display: grid; place-items: center; padding: 0; border: 0; background: none; border-radius: 14px; color: inherit; font: inherit; }
+.snl-die:disabled { cursor: default; }
+.snl-die.ready { cursor: pointer; animation: snl-die-ready 1.3s var(--ease) infinite; }
+.snl-die:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+@keyframes snl-die-ready { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--brass) 0%, transparent); } 50% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--brass) 45%, transparent); } }
+/* The ladder being climbed glows; the snake being slid down tightens */
+.snl-ladder.active { filter: drop-shadow(0 0 1.2px var(--brass)) drop-shadow(0 0 2.4px var(--brass)); }
+/* Swallow: the mouth opens wide, closes on the token, opens a little as it pops out of the tail end. */
+.snl-snake-mouth { fill: color-mix(in srgb, var(--bad) 55%, var(--edge)); transform-box: fill-box; transform-origin: 0% 50%; transform: scaleX(0.2) scaleY(0); }
+.snl-snake.active .snl-snake-mouth { animation: snl-mouth var(--snl-swallow, 1500ms) linear both; }
+@keyframes snl-mouth {
+  0% { transform: scaleX(0.2) scaleY(0); }
+  12% { transform: scale(1.15, 1.3); }
+  26% { transform: scale(1.1, 1.2); }
+  34% { transform: scaleX(0.2) scaleY(0); }
+  100% { transform: scaleX(0.2) scaleY(0); }
+}
+.snl-bulge {
+  position: absolute; left: 0; top: 0; width: 5.8%; height: 5.8%; z-index: 1; opacity: 0; pointer-events: none;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--snake, var(--ok)) 55%, #fff) 0%, var(--snake, var(--ok)) 45%, color-mix(in srgb, var(--snake, var(--ok)) 60%, #000) 100%);
+  border: 1.5px solid color-mix(in srgb, var(--snake, var(--ok)) 50%, #000);
+  box-sizing: border-box;
+  box-shadow: 0.5px 2px 3px rgba(0, 0, 0, 0.5), inset 0 0 0 1px color-mix(in srgb, #fff 25%, transparent);
+  will-change: transform, opacity;
+}
+/* Climbing: little arms and feet, hands reaching rung over rung. */
+.snl-limbs { opacity: 0; transition: opacity 160ms var(--ease); }
+.snl-limbs path { fill: none; stroke: color-mix(in srgb, var(--tok, var(--ink-3)) 55%, #000); stroke-width: 0.95; stroke-linecap: round; }
+.snl-limbs circle { fill: color-mix(in srgb, var(--tok, var(--ink-3)) 70%, #fff); stroke: color-mix(in srgb, var(--tok, var(--ink-3)) 50%, #000); stroke-width: 0.3; }
+.snl-arm, .snl-leg { transform-box: view-box; }
+.snl-arm-l { transform-origin: -2px -4.2px; }
+.snl-arm-r { transform-origin: 2px -4.2px; }
+.snl-leg-l { transform-origin: -1.4px 1.6px; }
+.snl-leg-r { transform-origin: 1.4px 1.6px; }
+.snl-token.climbing .snl-limbs { opacity: 1; }
+.snl-token.climbing .snl-arm-l, .snl-token.climbing .snl-leg-r { animation: snl-reach-l var(--rung, 300ms) ease-in-out infinite; }
+.snl-token.climbing .snl-arm-r, .snl-token.climbing .snl-leg-l { animation: snl-reach-r var(--rung, 300ms) ease-in-out infinite; }
+@keyframes snl-reach-l { 0%, 100% { transform: rotate(14deg) scaleY(0.82); } 50% { transform: rotate(-6deg) scaleY(1.08); } }
+@keyframes snl-reach-r { 0%, 100% { transform: rotate(6deg) scaleY(1.08); } 50% { transform: rotate(-14deg) scaleY(0.82); } }
+
+.snl-status { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.snl-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.snl-head-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.snl-secs { flex: none; font-size: 12px; font-weight: 600; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.snl-sub {
+  font-size: 12px;
+  line-height: 1.3;
+  color: var(--ink-2);
+  min-height: 2.6em;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.snl-roll {
+  flex: none;
+  min-width: 92px;
+  height: 56px;
+  padding: 0 16px;
+  font: inherit;
+  font-size: 17px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.snl-roll:focus-visible { outline: 3px solid var(--info); outline-offset: 2px; }
+.snl-roll:disabled { cursor: default; color: var(--ink-3); --rl-color: var(--surface-3); filter: none; }
+.is-my-turn .snl-roll:not(:disabled) { animation: snl-pulse 1.4s var(--ease) infinite; }
+@keyframes snl-pulse {
+  50% { box-shadow: 0 4px 0 var(--brass-deep), 0 0 0 6px var(--brass-soft); }
+}
+
+.snl-clock {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 4px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--line);
+  overflow: hidden;
+}
+.snl-clock > span {
+  display: block;
+  height: 100%;
+  background: var(--brass);
+  transform-origin: left center;
+  transition: transform 250ms linear;
+}
+
+@media (max-width: 380px) {
+  .snl { gap: 6px; padding: 6px; }
+  .snl-chip { padding: 0 6px; gap: 4px; font-size: 12px; }
+  .snl-bar { gap: 8px; padding: 6px 8px 10px; }
+  .snl-die { width: 50px; height: 50px; }
+  .snl-roll { min-width: 84px; padding: 0 12px; }
+}
+
+@media (min-width: 900px) {
+  .snl { gap: 12px; padding: 12px; }
+  .snl-chip { height: 40px; font-size: 14px; }
+  .snl-head { font-size: 17px; }
+  .snl-sub { font-size: 13px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snl-die.ready, .snl-snake.active .snl-snake-mouth, .snl-token.climbing .snl-arm, .snl-token.climbing .snl-leg,
+  .snl-token, .snl-token.moving, .snl-die.is-rolling, .snl-board.over .snl-goal-star, .is-my-turn .snl-roll:not(:disabled) { animation: none; transition: none; }
+}
+html.lite .snl-die.ready, html.lite .snl-snake.active .snl-snake-mouth, html.lite .snl-ladder.active { animation: none; filter: none; }
+html.lite .snl-token, html.lite .snl-board.over .snl-goal-star, html.lite .is-my-turn .snl-roll:not(:disabled) { animation: none; transition: none; }
+
+/* Phones held sideways: the board takes the full height; chips, die and Roll sit beside it. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .snl { display: grid; grid-template-columns: minmax(0, 1fr) 140px; grid-template-rows: 1fr 1fr; justify-content: center; align-content: stretch; gap: 8px; padding: 6px; }
+  .snl-stage { grid-column: 1; grid-row: 1 / -1; width: 100%; height: 100%; min-height: 0; min-width: 0; aspect-ratio: auto; }
+  .snl-players { grid-column: 2; grid-row: 1; align-self: end; grid-auto-flow: row; width: 140px; }
+  .snl-bar { grid-column: 2; grid-row: 2; align-self: start; flex-wrap: wrap; justify-content: center; width: 140px; padding: 6px 6px 12px; }
+  .snl-status { flex: 1 1 100%; order: -1; text-align: center; }
+  .snl-head { justify-content: center; }
+  .snl-roll { flex: 1 1 100%; min-width: 0; padding: 0 4px; height: 48px; }
+}
+
+@media (min-width: 1000px) and (min-height: 640px) { .snl-die { width: 72px; height: 72px; } }

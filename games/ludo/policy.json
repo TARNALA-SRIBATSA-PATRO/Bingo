@@ -1,0 +1,22 @@
+{
+ "version": 2,
+ "method": "seeded coordinate search of a 1-ply position value against the medium bot",
+ "gamesPerEval": 1500,
+ "seed": 7,
+ "params": {
+  "out": 16,
+  "col": 24,
+  "home": 20,
+  "risk": 1,
+  "capOpp": 0.8,
+  "extra": 6,
+  "oppRisk": 0.15
+ },
+ "eval": {
+  "vsRandom4": 0.778,
+  "vsHeuristic4": 0.574,
+  "vsHeuristic2": 0.844,
+  "vsMediumHeads": 0.583,
+  "vsMedium2v2": 0.599
+ }
+}

@@ -12,7 +12,7 @@ export const DEFAULT_SETTINGS = {
   // 'auto' fixes the layout when a phone browser is in desktop-site mode,
   // 'on' always lays out as a phone on touch phones, 'off' never interferes.
   phoneLayout: 'auto',
-  // Push "It's your turn" when the app is in the background during a multiplayer round.
+  // Turn alerts: pushes in every game (your turn, rematch, match found, room waiting) while the app is in the background.
   turnNotify: false,
   // Short vibrations for your turn, marks, lines, bingo and reactions (utils/haptics.js).
   vibration: true,

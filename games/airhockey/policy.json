@@ -1,0 +1,76 @@
+{
+ "version": 1,
+ "method": "live: cross-entropy self-play; shootout: regret matching self-play",
+ "live": {
+  "shape": {
+   "defY": 0.21,
+   "attackV": 0.407,
+   "strike": 0.443,
+   "lead": 0.047
+  }
+ },
+ "shootout": {
+  "shots": [
+   {
+    "x": 0.25,
+    "tx": 0.37,
+    "p": 0.411
+   },
+   {
+    "x": 0.4,
+    "tx": 0.5,
+    "p": 0.154
+   },
+   {
+    "x": 0.4,
+    "tx": 0.55,
+    "p": 0.034
+   },
+   {
+    "x": 0.75,
+    "tx": 0.63,
+    "p": 0.397
+   }
+  ],
+  "guards": [
+   {
+    "x": 0.34,
+    "p": 0.025
+   },
+   {
+    "x": 0.38,
+    "p": 0.186
+   },
+   {
+    "x": 0.42,
+    "p": 0.33
+   },
+   {
+    "x": 0.58,
+    "p": 0.351
+   },
+   {
+    "x": 0.62,
+    "p": 0.107
+   }
+  ],
+  "goalRate": 0.583
+ },
+ "eval": {
+  "hardVsEasy": {
+   "wins": 200,
+   "draws": 0,
+   "games": 200
+  },
+  "hardVsRandom": {
+   "wins": 200,
+   "draws": 0,
+   "games": 200
+  },
+  "learnedVsDefault": {
+   "wins": 55,
+   "draws": 102,
+   "games": 200
+  }
+ }
+}

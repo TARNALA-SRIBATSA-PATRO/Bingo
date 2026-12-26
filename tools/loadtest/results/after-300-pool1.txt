@@ -1,0 +1,101 @@
+[load] starting server on http://127.0.0.1:6450
+[load] t=5s sockets=91 rooms=34+8 cpu=30% rss=125.3MB heap=37.6MB lagP99=73.9ms botQ=0
+[load] t=10s sockets=191 rooms=79+16 cpu=31% rss=137MB heap=48MB lagP99=34.1ms botQ=0
+[load] t=15s sockets=291 rooms=112+30 cpu=28% rss=167.7MB heap=44.3MB lagP99=35.7ms botQ=3
+[load] ramp done in 14.8s
+[load] ramp done in 14.8s
+[load] ramp done in 14.8s
+[load] ramp done in 14.8s
+[load] t=20s sockets=300 rooms=113+30 cpu=32% rss=172.5MB heap=58.7MB lagP99=59.1ms botQ=42
+[load] t=25s sockets=300 rooms=113+30 cpu=40% rss=179.7MB heap=65.6MB lagP99=64.8ms botQ=15
+[load] t=30s sockets=300 rooms=114+30 cpu=57% rss=182.7MB heap=61.5MB lagP99=35.6ms botQ=3
+[load] reconnect storm: dropping 24 sockets
+[load] reconnect storm: dropping 24 sockets
+[load] reconnect storm: dropping 18 sockets
+[load] reconnect storm: dropping 24 sockets
+[load] t=35s sockets=300 rooms=113+30 cpu=41% rss=185.1MB heap=51.3MB lagP99=33.7ms botQ=0
+[load] t=40s sockets=300 rooms=113+30 cpu=42% rss=186.2MB heap=72.2MB lagP99=33.5ms botQ=0
+[load] t=45s sockets=300 rooms=113+30 cpu=48% rss=148.3MB heap=53.6MB lagP99=41.7ms botQ=7
+[load] t=50s sockets=300 rooms=113+30 cpu=67% rss=155.9MB heap=58.1MB lagP99=72.1ms botQ=14
+[load] t=55s sockets=300 rooms=113+30 cpu=25% rss=162.1MB heap=58.5MB lagP99=131.1ms botQ=34
+[load] t=60s sockets=300 rooms=113+30 cpu=47% rss=162.9MB heap=62.8MB lagP99=42.4ms botQ=1
+
+=== latency (ms) ===
+┌─────────┬─────────────────────────────────┬──────┬──────┬──────┬──────┬──────┐
+│ (index) │ op                              │ n    │ p50  │ p95  │ p99  │ max  │
+├─────────┼─────────────────────────────────┼──────┼──────┼──────┼──────┼──────┤
+│ 0       │ 'board:submit'                  │ 102  │ 0.6  │ 2.4  │ 5    │ 16   │
+│ 1       │ 'chat:send'                     │ 79   │ 1    │ 7.9  │ 14.2 │ 14   │
+│ 2       │ 'connect'                       │ 390  │ 3.6  │ 67.3 │ 72   │ 359  │
+│ 3       │ 'g:chat'                        │ 498  │ 0.8  │ 5.6  │ 16.7 │ 47   │
+│ 4       │ 'g:create'                      │ 45   │ 0.7  │ 1.5  │ 5.6  │ 6    │
+│ 5       │ 'g:leave'                       │ 98   │ 1.1  │ 9    │ 42.1 │ 42   │
+│ 6       │ 'g:move'                        │ 3890 │ 1.4  │ 16.7 │ 55.9 │ 492  │
+│ 7       │ 'g:quick'                       │ 232  │ 0.6  │ 3.6  │ 26.1 │ 156  │
+│ 8       │ 'g:rejoin'                      │ 49   │ 18.7 │ 20.6 │ 24.4 │ 24   │
+│ 9       │ 'g:rematch'                     │ 2    │ 2.3  │ 2.3  │ 2.3  │ 2    │
+│ 10      │ 'g:start'                       │ 45   │ 0.8  │ 1.7  │ 9.8  │ 10   │
+│ 11      │ 'game:callNumber'               │ 590  │ 1.6  │ 14.9 │ 53.6 │ 83   │
+│ 12      │ 'game:start'                    │ 30   │ 1.3  │ 7.4  │ 9.4  │ 9    │
+│ 13      │ 'http /api/analytics/heartbeat' │ 300  │ 3.6  │ 15.5 │ 91   │ 213  │
+│ 14      │ 'http /api/announcement'        │ 300  │ 3    │ 16.8 │ 81.8 │ 138  │
+│ 15      │ 'http /api/event/current'       │ 300  │ 3.2  │ 13.4 │ 70.2 │ 138  │
+│ 16      │ 'http /version.json'            │ 300  │ 2.8  │ 16.6 │ 94.3 │ 184  │
+│ 17      │ 'quick wait'                    │ 230  │ 20   │ 1154 │ 2731 │ 4022 │
+│ 18      │ 'room:create'                   │ 51   │ 0.6  │ 2.2  │ 5.1  │ 5    │
+│ 19      │ 'room:join'                     │ 51   │ 1.4  │ 4.6  │ 11.2 │ 11   │
+│ 20      │ 'room:leave'                    │ 42   │ 1    │ 4.6  │ 12.5 │ 13   │
+│ 21      │ 'room:rejoin'                   │ 23   │ 19.3 │ 21.3 │ 24.5 │ 25   │
+│ 22      │ 'storm resync'                  │ 90   │ 69.9 │ 87.1 │ 88.3 │ 88   │
+└─────────┴─────────────────────────────────┴──────┴──────┴──────┴──────┴──────┘
+=== errors ===
+{
+  'g:move:offline': 65,
+  'g:chat:offline': 10,
+  'g:leave:offline': 9,
+  'game:callNumber:offline': 1,
+  'g:move:timeout': 1
+}
+=== counts ===
+{
+  'users connected': 300,
+  'g:quick:ok': 232,
+  'g:move:ok': 3890,
+  'g:create:ok': 45,
+  'g:start:ok': 45,
+  'g:chat:ok': 498,
+  'room:create:ok': 51,
+  'board:submit:ok': 102,
+  'room:join:ok': 51,
+  'game:start:ok': 30,
+  'game:callNumber:ok': 590,
+  'chat:send:ok': 79,
+  'games finished': 114,
+  'g:leave:ok': 98,
+  'bingo rounds finished': 42,
+  'room:leave:ok': 42,
+  'g:rejoin:ok': 49,
+  'room:rejoin:ok': 23,
+  'g:rematch:ok': 2
+}
+=== server ===
+{
+  peakSockets: 300,
+  peakGameRooms: 114,
+  peakBingoRooms: 30,
+  cpuAvgPct: 41.2,
+  cpuMaxPct: 67,
+  rssStartMb: 90.3,
+  rssMaxMb: 186.2,
+  heapStartMb: 23.9,
+  heapMaxMb: 72.2,
+  heapAfterMb: 60.1,
+  rssAfterMb: 171.2,
+  lagP99MaxMs: 131.1,
+  lagMaxMs: 160,
+  botQueuedMax: 42,
+  botJobs: 1045,
+  botFallbacks: 0,
+  botTimeouts: 0
+} generator lag p99 30 ms
+[load] server wrote 1 KB of log lines (0.0 KB/s)

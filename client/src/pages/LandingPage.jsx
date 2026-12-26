@@ -1,125 +1,80 @@
-import { useNavigate } from 'react-router-dom';
+import { useReal } from '../play/real';
 import TopActions from '../components/TopActions';
-import StreakChip from '../components/StreakChip';
-import { PlayIcon, BookIcon } from '../components/Icons';
+import ProgressCard from '../progress/ProgressCard';
 import { useIsInstalledApp } from '../utils/phoneLayout';
-import useFixedScreen from '../hooks/useFixedScreen';
+import { openFriends } from '../utils/friends';
+import { openProfile } from '../components/ProfileMenuItems';
+import HubRankedKey from '../components/HubRankedKey';
+import HubShelves from '../components/HubShelves';
+import BrandLogo from '../components/BrandLogo';
 import { useT } from '../i18n';
 import './LandingPage.css';
 
-// home.faq1q/home.faq1a ... home.faq5q/home.faq5a in i18n/en.js
-const FAQ = [1, 2, 3, 4, 5];
+const FAQ = [1, 2, 3, 4];
 
-// A finished-looking card for the hero: two players' marks and one completed row.
-const HERO_CARD = [
-  [14, 7, 22, 3, 19],
-  [11, 25, 1, 16, 8],
-  [4, 20, 13, 6, 24],
-  [17, 9, 2, 21, 12],
-  [5, 15, 18, 10, 23]
-];
-const CORAL = '#e8775d';
-const SKY = '#5fb3e6';
-const MARKS = { 14: CORAL, 7: SKY, 22: CORAL, 3: SKY, 19: CORAL, 25: SKY, 13: CORAL, 9: SKY, 21: CORAL, 18: SKY, 6: CORAL };
+function FriendsGlyph() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+      <circle cx="9" cy="7" r="4" />
+      <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+      <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+    </svg>
+  );
+}
 
+function ProfileGlyph() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <circle cx="12" cy="8" r="4" />
+      <path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1" />
+    </svg>
+  );
+}
+
+// The Khel Mandi hub: header, then every game that is available (components/HubShelves.jsx).
 export default function LandingPage() {
-  const navigate = useNavigate();
   const t = useT();
-  // The installed app shows only the game: no how-it-works or FAQ sections,
-  // which are there for people finding the site in a browser.
   const installed = useIsInstalledApp();
-  // In the installed app the home screen is one fixed screen on phones. In a browser tab the
-  // first screen still fits without scrolling, and the sections below stay for search.
-  useFixedScreen(installed);
+  useReal();
 
   return (
-    <div className={`landing-page${installed ? ' is-app' : ''}`}>
+    <div className={`landing-page hub${installed ? ' is-app' : ''}`}>
       <TopActions />
 
       <main className="landing-content">
-        <section className="hero">
-          <div className="hero-text">
-            <div className="brand" aria-label="Bingo">
-              {'BINGO'.split('').map((letter) => (
-                <span key={letter} className="brand-tile">{letter}</span>
-              ))}
-            </div>
-            <h1 className="landing-h1">{installed ? t('home.h1App') : t('home.h1Web')}</h1>
-            <p className="landing-lead">{t('home.lead')}</p>
-            <StreakChip />
-            <div className="landing-buttons">
-              <button className="btn btn-primary btn-large" onClick={() => navigate('/lobby')}>
-                <PlayIcon size={18} />
-                {t('common.play')}
-              </button>
-              <button className="btn btn-secondary btn-large" onClick={() => navigate('/how-to-play')}>
-                <BookIcon size={18} />
-                {t('common.howToPlay')}
-              </button>
-            </div>
+        <header className="hub-head">
+          <div className="hub-brand">
+            <BrandLogo size={40} />
           </div>
-
-          <div className="hero-card" aria-hidden="true">
-            <div className="hero-letters">
-              {['B', 'I', 'N', 'G', 'O'].map((l, i) => (
-                <span key={l} className={i < 1 ? 'lit' : ''}>{l}</span>
-              ))}
-            </div>
-            <div className="hero-grid">
-              {HERO_CARD.flat().map((n) => (
-                <span key={n} className={`hero-cell ${MARKS[n] ? 'marked' : ''}`} style={MARKS[n] ? { '--caller': MARKS[n] } : undefined}>
-                  {n}
-                </span>
-              ))}
-              <span className="hero-line" />
-            </div>
-            <div className="hero-call">
-              <span className="hero-ball" style={{ '--ball': CORAL }}>6</span>
-              <span className="hero-call-text">
-                <strong>{t('home.heroCall')}</strong>
-                <span>{t('home.heroRow')}</span>
-              </span>
-            </div>
+          <h1 className="hub-h1">{t('hub.h1')}</h1>
+          <p className="hub-lead">{t('hub.lead')}</p>
+          <div className="hub-quick">
+            <button type="button" className="btn btn-sm btn-secondary rl-key hub-key" onClick={() => openFriends('friends')}>
+              <FriendsGlyph /> {t('hub.friends')}
+            </button>
+            <button type="button" className="btn btn-sm btn-secondary rl-key hub-key" onClick={openProfile}>
+              <ProfileGlyph /> {t('hub.profile')}
+            </button>
+            <HubRankedKey />
           </div>
-        </section>
+        </header>
 
-        {!installed && (<>
-        <section className="landing-steps" aria-label={t('home.stepsLabel')}>
-          <ol>
-            <li>
-              <span className="step-num">1</span>
-              <div>
-                <strong>{t('home.step1')}</strong>
-                <p>{t('home.step1Text')}</p>
-              </div>
-            </li>
-            <li>
-              <span className="step-num">2</span>
-              <div>
-                <strong>{t('home.step2')}</strong>
-                <p>{t('home.step2Text')}</p>
-              </div>
-            </li>
-            <li>
-              <span className="step-num">3</span>
-              <div>
-                <strong>{t('home.step3')}</strong>
-                <p>{t('home.step3Text')}</p>
-              </div>
-            </li>
-          </ol>
-        </section>
+        <ProgressCard />
 
-        <section className="landing-faq" aria-label={t('home.faqTitle')}>
-          <h2 className="eyebrow">{t('home.faqTitle')}</h2>
-          {FAQ.map((n) => (
-            <details key={n} className="faq-item">
-              <summary>{t(`home.faq${n}q`)}</summary>
-              <p>{t(`home.faq${n}a`)}</p>
-            </details>
-          ))}
-        </section>
-        </>)}
+        <HubShelves />
+
+        {!installed && (
+          <section className="landing-faq" aria-label={t('hub.faqTitle')}>
+            <h2 className="eyebrow">{t('hub.faqTitle')}</h2>
+            {FAQ.map((n) => (
+              <details key={n} className="faq-item">
+                <summary>{t(`hub.faq${n}q`)}</summary>
+                <p>{t(`hub.faq${n}a`)}</p>
+              </details>
+            ))}
+          </section>
+        )}
       </main>
     </div>
   );

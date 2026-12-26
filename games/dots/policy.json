@@ -1,0 +1,46 @@
+{
+ "version": 1,
+ "trainedWith": "tools/train-dots.mjs --episodes 30000 --seed 7",
+ "features": [
+  "safeLeft",
+  "safeParity",
+  "chainRule",
+  "longChains",
+  "twoSided",
+  "oneSided",
+  "border",
+  "makesTwo"
+ ],
+ "weights": [
+  0.0534,
+  -0.6621,
+  -2.0226,
+  0.0845,
+  -0.0486,
+  0.3451,
+  -2.4052,
+  -0.1269
+ ],
+ "eval": {
+  "learnedVsUntrained4x4": {
+   "win": 0.453,
+   "draw": 0.131
+  },
+  "learnedVsUntrained5x5": {
+   "win": 0.486,
+   "draw": 0
+  },
+  "hardVsGreedy4x4": {
+   "win": 0.871,
+   "draw": 0.051
+  },
+  "hardVsMedium4x4": {
+   "win": 0.771,
+   "draw": 0.084
+  },
+  "mediumVsRandom4x4": {
+   "win": 1,
+   "draw": 0
+  }
+ }
+}

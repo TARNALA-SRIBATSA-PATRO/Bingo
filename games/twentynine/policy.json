@@ -1,0 +1,57 @@
+{
+ "version": 1,
+ "trainedBy": "tools/train-twentynine.mjs",
+ "features": [
+  "bias",
+  "jacks",
+  "nines",
+  "aces",
+  "tens",
+  "bestLen",
+  "bestPoints",
+  "bestJack",
+  "bestNine",
+  "points",
+  "sideJacks",
+  "voids"
+ ],
+ "weights": [
+  11.7034,
+  0.4235,
+  -0.1596,
+  -0.426,
+  -0.3724,
+  0.7296,
+  0.7683,
+  -0.4554,
+  -0.4644,
+  0.1531,
+  0.8789,
+  0.5312
+ ],
+ "offset": -0.5,
+ "eval": {
+  "games": 200,
+  "samples": 30,
+  "hardVsEasy": [
+   171,
+   22,
+   7
+  ],
+  "hardVsRandom": [
+   200,
+   0,
+   0
+  ],
+  "mediumVsEasy": [
+   170,
+   24,
+   6
+  ],
+  "hardVsMedium": [
+   122,
+   68,
+   10
+  ]
+ }
+}

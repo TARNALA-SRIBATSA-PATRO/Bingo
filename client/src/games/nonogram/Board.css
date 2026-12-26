@@ -1,0 +1,42 @@
+/* A 15 by 15 on a very short screen keeps readable cells and lets the sheet scroll up and down. */
+.ng .pk-stage { overflow: hidden auto; align-items: safe center; }
+.ng-sheet {
+  flex: none;
+  --f: clamp(12px, 3.4cqmin, 17px);
+  --rw: calc(var(--rc) * var(--f) * 0.95 + 6px);
+  --ch: calc(var(--cc) * var(--f) * 1.05 + 4px);
+  --cell: max(12px, min(44px, calc((100cqw - var(--rw) - 12px) / var(--n)), calc((100cqh - var(--ch) - 12px) / var(--n))));
+  display: grid;
+  grid-template-columns: var(--rw) calc(var(--cell) * var(--n));
+  grid-template-rows: var(--ch) calc(var(--cell) * var(--n));
+  padding: 6px;
+  border-radius: var(--radius);
+  box-shadow: 0 6px 14px color-mix(in srgb, var(--edge) 55%, transparent);
+  color: var(--edge);
+  font-size: var(--f);
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+}
+.ng-cols { display: grid; grid-template-columns: repeat(var(--n), var(--cell)); }
+.ng-col { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; padding-bottom: 2px; letter-spacing: -0.08em; }
+.ng-rows { display: grid; grid-template-rows: repeat(var(--n), var(--cell)); }
+.ng-row { display: flex; justify-content: flex-end; align-items: center; gap: calc(var(--f) * 0.35); padding-right: 4px; white-space: nowrap; }
+.ng-col.alt, .ng-row.alt { background: color-mix(in srgb, var(--edge) 9%, transparent); }
+.ng-col.cur, .ng-row.cur { background: color-mix(in srgb, var(--info) 28%, transparent); }
+.ng-col.done b, .ng-row.done b { color: color-mix(in srgb, var(--edge) 68%, transparent); font-weight: 400; }
+.ng-grid { display: grid; grid-template-columns: repeat(var(--n), var(--cell)); grid-auto-rows: var(--cell); outline: 2px solid color-mix(in srgb, var(--edge) 80%, transparent); touch-action: none; }
+.ng-cell { position: relative; appearance: none; margin: 0; padding: 0; min-width: 0; min-height: 0; border: 0; border-right: 1px solid color-mix(in srgb, var(--edge) 30%, transparent); border-bottom: 1px solid color-mix(in srgb, var(--edge) 30%, transparent); background: transparent; cursor: pointer; }
+.ng-cell.br { border-right: 2px solid color-mix(in srgb, var(--edge) 80%, transparent); }
+.ng-cell.bb { border-bottom: 2px solid color-mix(in srgb, var(--edge) 80%, transparent); }
+.ng-cell.v1::before { content: ''; position: absolute; inset: 7%; border-radius: 3px; background: linear-gradient(150deg, color-mix(in srgb, var(--edge) 70%, var(--info)), var(--edge)); }
+.ng-cell.v2::before, .ng-cell.v2::after { content: ''; position: absolute; left: 20%; right: 20%; top: calc(50% - 1px); height: 2px; border-radius: 1px; background: color-mix(in srgb, var(--bad) 60%, var(--edge)); transform: rotate(45deg); }
+.ng-cell.v2::after { transform: rotate(-45deg); }
+.ng-cell.is-hint { box-shadow: inset 0 0 0 3px var(--info); background: color-mix(in srgb, var(--info) 30%, transparent); }
+/* One row of controls on short screens; the clue numbers sit tighter. */
+@media (max-height: 700px) and (orientation: portrait) {
+  .ng .pk-foot { flex-direction: row; flex-wrap: wrap; }
+  .ng .pk-row { flex: 2 1 0; }
+  .ng .pk-tools { flex: 1 1 84px; }
+  .ng .pk-tools:has(.pk-undo) { flex-basis: 100%; }
+  .ng-sheet { padding: 3px; }
+}

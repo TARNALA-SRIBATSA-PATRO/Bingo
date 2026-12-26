@@ -1,0 +1,32 @@
+{
+ "version": 1,
+ "method": "cross-entropy self-play",
+ "kept": "default",
+ "generations": 8,
+ "population": 16,
+ "weights": {
+  "own": 1,
+  "opp": -0.4,
+  "keep": 1.2,
+  "foul": -1.5,
+  "next": 1,
+  "oppNext": -0.8
+ },
+ "eval": {
+  "learnedVsDefault_hard": {
+   "wins": 98,
+   "games": 200,
+   "rate": 0.49
+  },
+  "hardVsEasy": {
+   "wins": 200,
+   "games": 200,
+   "rate": 1
+  },
+  "hardVsRandom": {
+   "wins": 199,
+   "games": 200,
+   "rate": 0.995
+  }
+ }
+}

@@ -124,7 +124,7 @@ const InstallPwaButton = () => {
       {showIosGuide && (
         <div className="pwa-ios-guide">
           <div className="pwa-ios-guide-header">
-            <span className="pwa-ios-title">Install Bingo</span>
+            <span className="pwa-ios-title">Install Khel Mandi</span>
             <button 
               className="pwa-ios-close" 
               onClick={() => setShowIosGuide(false)}
@@ -139,7 +139,7 @@ const InstallPwaButton = () => {
           <ol className="pwa-ios-steps">
             <li>
               Tap the <strong>Share</strong> button{' '}
-              <svg className="pwa-ios-icon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+              <svg aria-hidden="true" focusable="false" className="pwa-ios-icon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
                 <path d="M16 5l-1.42 1.42-1.59-1.59V16h-1.98V4.83L9.42 6.42 8 5l4-4 4 4zm4 5v11c0 1.1-.9 2-2 2H6c-1.1 0-2-.9-2-2V10c0-1.1.9-2 2-2h3v2H6v11h12V10h-3V8h3c1.1 0 2 .9 2 2z"/>
               </svg>
             </li>
@@ -158,10 +158,10 @@ const InstallPwaButton = () => {
           className="pwa-install-btn" 
           onClick={handleInstallClick}
           title="Install app"
-          aria-label="Install Bingo"
+          aria-label="Install Khel Mandi"
         >
           <span className="pwa-install-icon">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+            <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
               <polyline points="7 10 12 15 17 10" />
               <line x1="12" y1="15" x2="12" y2="3" />

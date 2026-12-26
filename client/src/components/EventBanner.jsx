@@ -6,6 +6,7 @@ import {
 } from '../utils/seasonalEvent';
 import { queueProgressNotice } from '../utils/progressNotices';
 import { t, useT } from '../i18n';
+import { Medallion } from '../pages/RoomObjects';
 import './EventBanner.css';
 
 const DISMISSED_KEY = 'bingo_event_bar_dismissed';
@@ -110,7 +111,7 @@ export default function EventBanner() {
   return (
     <div ref={barRef} className="event-bar" role="region" aria-label={t('event.bar.label')}>
       <button type="button" className="event-bar-main" onClick={() => navigate('/lobby')} title={event.copy.banner}>
-        <EventSwatch themeId={event.themeId} />
+        <Medallion size={26} className="event-bar-medal" />
         <span className="event-bar-text">
           <strong className="event-bar-name">{event.name}</strong>
           <span className="event-bar-copy">{event.copy.banner}</span>

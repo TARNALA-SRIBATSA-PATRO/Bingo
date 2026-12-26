@@ -1,0 +1,50 @@
+.whats-new-overlay { z-index: 1050; }
+.whats-new {
+  position: relative;
+  max-width: 460px;
+  max-height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 22px 20px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.whats-new-close { position: absolute; top: 8px; right: 8px; min-width: 44px; min-height: 44px; }
+.whats-new-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding-right: 44px; }
+.whats-new-title { font-size: 1.35rem; line-height: 1.25; }
+.whats-new-body { color: var(--ink-2); font-size: 0.95rem; line-height: 1.5; }
+.whats-new-points { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.whats-new-points li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 9px 12px;
+  background: var(--bg-raised);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  font-size: 0.9rem;
+  line-height: 1.4;
+  color: var(--ink);
+}
+.whats-new-icon {
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  background: var(--brass-soft);
+  color: var(--brass);
+}
+.whats-new-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 4px; }
+.whats-new-actions .btn { white-space: normal; text-align: center; line-height: 1.2; }
+
+@media (max-height: 680px) {
+  .whats-new { padding: 16px; gap: 9px; }
+  .whats-new-title { font-size: 1.2rem; }
+  .whats-new-body { font-size: 0.9rem; }
+  .whats-new-points { gap: 6px; }
+  .whats-new-points li { padding: 7px 10px; font-size: 0.85rem; }
+}

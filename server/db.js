@@ -34,6 +34,39 @@ function getDatabaseUrl() {
   return null;
 }
 
+// Pool settings, every one overridable by env; the defaults keep existing deployments working.
+//   DB_SSL         require (default for a remote host: TLS, certificate not checked, as before),
+//                  verify (TLS and the server certificate checked against the system CAs, or
+//                  DB_SSL_CA, a PEM string, when the provider gives its own CA), off (no TLS;
+//                  the default for localhost)
+//   DB_POOL_MAX    connections in the pool (default 5: the store writes one key at a time, and a
+//                  small Postgres plan allows few connections)
+//   DB_STATEMENT_TIMEOUT_MS  longest a statement may run on the server (default 30000: the
+//                            users key is one large JSON value and must still fit)
+//   DB_QUERY_TIMEOUT_MS      longest the client waits for a query (default 40000)
+// A plain `sslmode=` in DATABASE_URL is left to pg and overrides DB_SSL.
+const envInt = (name, fallback) => (Number.parseInt(process.env[name], 10) > 0 ? Number.parseInt(process.env[name], 10) : fallback);
+export function poolConfig(databaseUrl, env = process.env) {
+  const isLocalhost = databaseUrl.includes('localhost') || databaseUrl.includes('127.0.0.1');
+  const mode = String(env.DB_SSL || (isLocalhost ? 'off' : 'require')).toLowerCase();
+  let ssl;
+  if (/[?&]sslmode=/.test(databaseUrl)) ssl = undefined;
+  else if (mode === 'off' || mode === 'disable' || mode === 'false') ssl = false;
+  else if (mode === 'verify' || mode === 'verify-full') ssl = env.DB_SSL_CA ? { rejectUnauthorized: true, ca: env.DB_SSL_CA.replace(/\\n/g, '\n') } : { rejectUnauthorized: true };
+  else ssl = { rejectUnauthorized: false };
+  const cfg = {
+    connectionString: databaseUrl,
+    max: envInt('DB_POOL_MAX', 5),
+    idleTimeoutMillis: 30000,
+    connectionTimeoutMillis: 10000,
+    statement_timeout: envInt('DB_STATEMENT_TIMEOUT_MS', 30000),
+    query_timeout: envInt('DB_QUERY_TIMEOUT_MS', 40000),
+    application_name: 'khelo-online',
+  };
+  if (ssl !== undefined) cfg.ssl = ssl;
+  return cfg;
+}
+
 export function isDbConnected() {
   return isConnected;
 }
@@ -50,14 +83,7 @@ export async function initDatabase() {
   }
 
   try {
-    const isLocalhost = databaseUrl.includes('localhost') || databaseUrl.includes('127.0.0.1');
-    pool = new Pool({
-      connectionString: databaseUrl,
-      ssl: isLocalhost ? false : { rejectUnauthorized: false },
-      max: 10,
-      idleTimeoutMillis: 30000,
-      connectionTimeoutMillis: 10000,
-    });
+    pool = new Pool(poolConfig(databaseUrl));
 
     pool.on('error', (err) => {
       console.error('[Database Pool Unexpected Error]:', err.message);
@@ -134,4 +160,12 @@ export async function saveMultipleKeysToDatabase(keyValueMap) {
     console.error('[Database] Failed to batch save keys:', err.message);
     return false;
   }
+}
+
+// For command-line tools: end the pool so the process can exit.
+export async function closeDatabase() {
+  isConnected = false;
+  const p = pool;
+  pool = null;
+  if (p) await p.end().catch(() => {});
 }

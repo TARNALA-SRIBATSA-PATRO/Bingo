@@ -1,12 +1,16 @@
+// First: notes whether this browser holds the old Bingo app's data before anything writes a key.
+import './utils/whatsNew';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App.jsx';
 import { installPhoneLayout } from './utils/phoneLayout';
 import { installGlobalErrorReporting } from './utils/clientErrors';
+import { installChunkReload } from './utils/chunkReload';
 import { initI18n } from './i18n';
 
 installPhoneLayout();
 installGlobalErrorReporting();
+installChunkReload(); // a code file gone after a deploy: reload once into the new build
 
 // Low-end devices get the layout without decorative motion.
 try {
@@ -83,7 +87,7 @@ if ('serviceWorker' in navigator) {
         // Check for a new version about once a minute, and whenever the tab comes back.
         const jitter = Math.floor(Math.random() * 20000) - 10000;
         setInterval(() => {
-          if (navigator.onLine && isSafeToUpdateNow()) reg.update().catch(() => {});
+          if (!document.hidden && navigator.onLine && isSafeToUpdateNow()) reg.update().catch(() => {});
         }, 60000 + jitter);
 
         document.addEventListener('visibilitychange', () => {

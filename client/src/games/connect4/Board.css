@@ -1,0 +1,242 @@
+/* Connect Four board: upright frame with round holes. Players' colors come in as --c4-me / --c4-turn
+   and inline on each disc. Flat style, tokens only. */
+.c4 {
+  --c4-frame: color-mix(in srgb, var(--info) 62%, var(--edge));
+  --c4-frame-hi: color-mix(in srgb, var(--info) 80%, var(--ink));
+  --c4-w: min(100%, 520px, calc((100dvh - 312px) * 7 / 7.2));
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  min-height: 0;
+  font-family: var(--font);
+  color: var(--ink);
+}
+
+.c4-status {
+  width: var(--c4-w);
+  min-height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.c4-round {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+.c4-score { display: inline-flex; align-items: center; gap: 6px; font-size: 15px; color: var(--ink-2); }
+.c4-score-item { display: inline-flex; align-items: center; gap: 6px; }
+.c4-score-sep { color: var(--ink-3); }
+.c4-chip { font-style: normal; position: relative; display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; flex: none; border-radius: 50%;
+  background: radial-gradient(circle at 50% 50%, transparent 56%, color-mix(in srgb, var(--p) 70%, #000) 58%, color-mix(in srgb, var(--p) 80%, #fff) 62%, transparent 65%), radial-gradient(circle at 34% 28%, color-mix(in srgb, var(--p) 52%, #fff), var(--p) 46%, color-mix(in srgb, var(--p) 72%, #000));
+  box-shadow: inset 1px 1px 1px rgba(255, 255, 255, 0.35), inset -1px -2px 2px rgba(0, 0, 0, 0.3), 0 2px 0 color-mix(in srgb, var(--p) 50%, #000), 0.5px 3px 2px rgba(0, 0, 0, 0.45); }
+.c4-chip b { font-size: 13px; font-weight: 800; line-height: 1; color: color-mix(in srgb, var(--p) 35%, #000); text-shadow: 0.5px 0.8px 0 rgba(255, 255, 255, 0.4), -0.5px -0.5px 0 rgba(0, 0, 0, 0.25); font-variant-numeric: tabular-nums; }
+.c4-dot { display: inline-block; width: 16px; height: 16px; flex: none; border-radius: 50%; background: radial-gradient(circle at 34% 28%, color-mix(in srgb, var(--p) 55%, #fff), var(--p) 50%, color-mix(in srgb, var(--p) 75%, #000)); box-shadow: 0 2px 0 color-mix(in srgb, var(--p) 50%, #000); }
+
+.c4-turn {
+  max-width: var(--c4-w);
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink-2);
+  transition: background var(--t) var(--ease), border-color var(--t) var(--ease), color var(--t) var(--ease);
+}
+.c4-turn.is-turn { color: var(--ink); border-color: var(--c4-me); background: var(--surface-2); }
+.c4-turn.is-good { color: var(--brass-ink); border-color: var(--brass-deep); background: var(--brass); }
+.c4-turn-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* The frame: seven columns side by side; each is one big button (full height, well over 44 px wide
+   on a 360 px phone). */
+.c4-stand { isolation: isolate; position: relative; width: var(--c4-w); margin-bottom: 22px; }
+.c4-stand::before, .c4-stand::after {
+  content: '';
+  position: absolute;
+  bottom: -20px;
+  z-index: -1;
+  width: 14%;
+  height: 20px;
+  border-radius: 0 0 6px 6px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--c4-frame) 86%, #fff), var(--c4-frame) 30%, color-mix(in srgb, var(--c4-frame) 62%, #000));
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.25), 0 3px 0 color-mix(in srgb, var(--c4-frame) 40%, #000), 2px 9px 8px rgba(0, 0, 0, 0.45);
+}
+.c4-stand::before { left: 6%; }
+.c4-stand::after { right: 6%; }
+.c4-board {
+  --rl-color: var(--c4-frame);
+  --rl-tex: none;
+  --rl-depth: 8px;
+  --rl-edge-c: var(--c4-frame);
+  position: relative;
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(var(--c4-cols), 1fr);
+  gap: 0;
+  padding: 0 0 clamp(3px, 1.2vw, 8px);
+  box-sizing: border-box;
+  border-radius: var(--radius-lg);
+}
+
+.c4-col {
+  appearance: none;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: default;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.c4-col.is-open { cursor: pointer; }
+.c4-col:disabled { opacity: 1; }
+.c4-col:focus-visible { outline: 2px solid var(--brass); outline-offset: -2px; }
+
+/* Row above the holes where the ghost disc hovers. */
+.c4-ghost-slot { display: block; aspect-ratio: 1; padding: 10%; box-sizing: border-box; }
+.c4-ghost {
+  --p: var(--c4-me);
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 50%, transparent 56%, color-mix(in srgb, var(--p) 70%, #000) 58%, color-mix(in srgb, var(--p) 80%, #fff) 62%, transparent 65%), radial-gradient(circle at 34% 28%, color-mix(in srgb, var(--p) 52%, #fff), var(--p) 46%, color-mix(in srgb, var(--p) 72%, #000));
+  box-shadow: inset 1px 1px 1px rgba(255, 255, 255, 0.35), inset -1px -2px 2px rgba(0, 0, 0, 0.3), 4px 12px 14px rgba(0, 0, 0, 0.4), 1px 4px 5px rgba(0, 0, 0, 0.28);
+  opacity: 0;
+  transform: translateY(-6%);
+  transition: opacity var(--t-fast) var(--ease), transform var(--t-fast) var(--ease);
+}
+.c4-col.is-open:hover .c4-ghost,
+.c4-col.is-open:focus-visible .c4-ghost,
+.c4-col.is-open:active .c4-ghost { opacity: 0.9; transform: translateY(-14%); }
+.c4-col.is-open:hover .c4-well, .c4-col.is-open:active .c4-well { background: linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.03)); }
+
+.c4-well {
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius-sm);
+  transition: background var(--t-fast) var(--ease);
+}
+
+.c4-cell {
+  position: relative;
+  display: block;
+  aspect-ratio: 1;
+  padding: 7%;
+  box-sizing: border-box;
+}
+/* The hole: a dark see-through back, the disc, and the moulded lip of the hole in front (shadow on the
+   far top-left lip, lit near bottom-right lip). */
+.c4-cell::before {
+  content: '';
+  position: absolute;
+  inset: 7%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--bg) 70%, var(--edge)), color-mix(in srgb, var(--edge) 80%, #000));
+  box-shadow: inset 2px 4px 5px rgba(0, 0, 0, 0.7);
+}
+.c4-cell::after {
+  content: '';
+  position: absolute;
+  inset: 6%;
+  z-index: 3;
+  pointer-events: none;
+  border-radius: 50%;
+  box-shadow: inset 2px 3px 3px rgba(0, 0, 0, 0.5), inset 0 0 0 1.5px rgba(0, 0, 0, 0.3), 0.5px 1px 0 1.5px rgba(255, 255, 255, 0.3), -0.5px -0.5px 0 1.5px rgba(0, 0, 0, 0.35);
+}
+.c4-disc {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 50% 50%, transparent 0 50%, color-mix(in srgb, var(--p) 70%, #000) 52%, color-mix(in srgb, var(--p) 82%, #fff) 57%, transparent 60%),
+    radial-gradient(circle at 34% 28%, color-mix(in srgb, var(--p) 50%, #fff) 0%, var(--p) 46%, color-mix(in srgb, var(--p) 76%, #000) 100%);
+  box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.28), inset 2px 2px 2px rgba(255, 255, 255, 0.3), inset -2px -3px 3px rgba(0, 0, 0, 0.25), 0 0 4px rgba(0, 0, 0, 0.35);
+}
+/* Last disc played: a soft glow, not an outline. */
+.c4-last {
+  position: absolute;
+  inset: -2%;
+  border-radius: 50%;
+  background: radial-gradient(circle, transparent 58%, color-mix(in srgb, var(--p) 55%, #fff) 100%);
+  box-shadow: 0 0 9px 2px color-mix(in srgb, var(--p) 70%, #fff);
+  opacity: 0.8;
+  pointer-events: none;
+}
+.c4-cell.is-win .c4-disc { animation: c4-pulse 900ms var(--ease) 700ms infinite alternate; z-index: 4; }
+.c4-cell.is-win .c4-disc::after {
+  content: '';
+  position: absolute;
+  inset: -4%;
+  border-radius: 50%;
+  border: 3px solid var(--ink);
+  box-sizing: border-box;
+}
+
+/* Falls from the ghost row (--fall rows above), lands and bounces twice. */
+@keyframes c4-ribbon { 0% { transform: scale(0.6); opacity: 0; } 10% { transform: scale(1.05); opacity: 1; } 16% { transform: scale(1); } 80% { opacity: 1; } 100% { transform: scale(1); opacity: 0; } }
+@keyframes c4-pulse {
+  from { transform: scale(1); }
+  to { transform: scale(1.12); }
+}
+
+.c4-result { position: absolute; inset: 0; z-index: 5; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+.c4-result span { max-width: 88%; padding: 10px 18px; border-radius: 999px; border: 2px solid var(--line-strong); background: var(--surface-2); color: var(--ink); font-size: 16px; font-weight: 700; text-align: center; box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5); animation: c4-ribbon 2600ms var(--ease) both; }
+.c4-result.is-good span { background: var(--brass); border-color: var(--brass-deep); color: var(--brass-ink); }
+
+@media (prefers-reduced-motion: reduce) {
+  .c4-result span { animation: none; opacity: 0; }
+  .c4-cell.is-win .c4-disc { animation: none; }
+  .c4-ghost, .c4-well, .c4-turn { transition: none; }
+}
+html.lite .c4-cell.is-win .c4-disc, html.lite .c4-result span { animation: none; }
+html.lite .c4-ghost, html.lite .c4-well, html.lite .c4-turn { transition: none; }
+
+/* The drop animation moves only the disc, on the compositor; keep each cell's layout and paint to itself. */
+.c4-cell { contain: layout style; }
+
+/* Phones held sideways: round and score sit left of the board, which takes the full height. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .c4 {
+    --c4-w: min(calc((100dvh - 46px) * 7 / 7.2), 48vw);
+    display: grid;
+    grid-template-columns: auto auto;
+    grid-template-rows: 1fr auto auto 1fr;
+    justify-content: center;
+    align-items: center;
+    column-gap: 16px;
+    row-gap: 8px;
+    height: 100%;
+  }
+  .c4-status { grid-column: 1; grid-row: 2; width: auto; flex-direction: column; align-items: flex-start; gap: 6px; }
+  .c4-turn { grid-column: 1; grid-row: 3; max-width: 130px; }
+  .c4-stand { grid-column: 2; grid-row: 1 / -1; margin-bottom: 22px; }
+}
+
+/* Sliding aim; a full column still lets the board take the pointer */
+.c4-board { touch-action: none; }
+.c4-col:disabled { pointer-events: none; }
+.c4-col.is-aim .c4-ghost { opacity: 0.95; transform: translateY(-14%); }
+.c4-col.is-aim .c4-well { background: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.05)); }
+/* the ribbon sits over the empty slot row, not over the winning line */
+.c4-result { align-items: flex-start; }

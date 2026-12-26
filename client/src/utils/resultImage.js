@@ -6,12 +6,13 @@ import { roomSettings, modeLabel, targetOf, patternIndexSet } from './gameModes'
 import { dailyLabel } from './dailyChallenge';
 import { isDisguised, opponentName } from './opponent';
 import { t as tr, tOr } from '../i18n/index.js';
+import { drawBrandMark } from './brandMark.js';
 
 const SIZE = 1080;
 const FALLBACK = {
-  '--bg': '#0e1612', '--surface': '#1b2a21', '--surface-2': '#223429', '--line': '#2c3f34',
-  '--line-strong': '#3f5848', '--ink': '#f3efe4', '--ink-2': '#c3ccc0', '--ink-3': '#8e9c90',
-  '--brass': '#f0b63a', '--brass-ink': '#241a05', '--ok': '#5fc585', '--bad': '#e3684f', '--info': '#6fb4e0'
+  '--bg': '#100e26', '--surface': '#1e1a48', '--surface-2': '#262157', '--line': '#2e2960',
+  '--line-strong': '#463f85', '--ink': '#f7f4ff', '--ink-2': '#cdc7ea', '--ink-3': '#9d96c8',
+  '--brass': '#ffb627', '--brass-deep': '#e08f00', '--brass-ink': '#2a1700', '--ok': '#4fd18b', '--bad': '#ff6f61', '--info': '#5cc8ff'
 };
 
 function tokens() {
@@ -219,7 +220,9 @@ export async function renderResultImage(data) {
   ctx.fillStyle = t['--ink-3'];
   ctx.textAlign = 'left';
   const date = data.date instanceof Date ? data.date : new Date();
-  ctx.fillText(date.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }), 72, footY);
+  // The Khel Mandi mark, then the date.
+  drawBrandMark(ctx, 72, footY - 24, 44, { brass: t['--brass'], deep: t['--brass-deep'], ink: t['--brass-ink'] });
+  ctx.fillText(date.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }), 132, footY);
   ctx.textAlign = 'right';
   ctx.fillStyle = t['--brass'];
   ctx.font = `600 28px ${font}`;

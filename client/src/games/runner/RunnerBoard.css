@@ -1,0 +1,161 @@
+/* Runner games (Gali Runner, Pahadi Dash). Tokens only; the scene itself is drawn on the canvas. */
+.rn-root {
+  flex: 1; min-height: 0; width: 100%; display: flex; flex-direction: column;
+  padding: 0 8px 8px; box-sizing: border-box; user-select: none; -webkit-user-select: none; color: var(--ink);
+}
+.rn-stage {
+  position: relative; flex: 1; min-height: 240px; width: 100%; max-width: 900px; margin: 0 auto;
+  border-radius: var(--radius-lg); overflow: hidden; background: var(--bg-raised);
+  border: 1px solid var(--line-strong); touch-action: none; cursor: grab;
+  -webkit-tap-highlight-color: transparent;
+}
+.tutp-board .rn-root { width: min(92vw, 420px); height: min(62vh, 560px); flex: none; padding: 0; }
+.rn-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+.rn-hud {
+  position: absolute; left: 0; right: 0; top: 0; display: flex; justify-content: space-between; align-items: flex-start;
+  gap: 8px; padding: 8px 10px; pointer-events: none;
+}
+.rn-stats { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.rn-dist, .rn-coins, .rn-time, .rn-tag, .rn-best {
+  display: inline-flex; align-items: baseline; gap: 4px; align-self: flex-start;
+  background: var(--scrim); border-radius: 999px; padding: 3px 10px; line-height: 1.2;
+}
+.rn-dist b { font-size: 22px; font-weight: 800; }
+.rn-dist span { font-size: 12px; color: var(--ink-2); }
+.rn-coins { align-items: center; }
+.rn-coins b { font-size: 15px; font-weight: 700; }
+.rn-coin {
+  width: 14px; height: 14px; border-radius: 50%; display: inline-block;
+  background: radial-gradient(circle at 35% 35%, var(--brass-hover), var(--brass) 55%, var(--brass-deep));
+}
+.rn-num { font-variant-numeric: tabular-nums; }
+.rn-pu { display: flex; flex-wrap: wrap; gap: 4px; }
+.rn-chip {
+  position: relative; overflow: hidden; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+  background: var(--surface-2); color: var(--ink); border: 1px solid var(--line-strong);
+}
+.rn-chip[hidden] { display: none; }
+.rn-chip i { position: absolute; left: 0; bottom: 0; height: 2px; width: 100%; background: var(--brass); transform-origin: left; transform: scaleX(var(--left, 1)); }
+.rn-right { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.rn-time { font-size: 16px; font-weight: 700; }
+.rn-tag, .rn-best { font-size: 12px; color: var(--ink-2); }
+.rn-btn {
+  pointer-events: auto; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line-strong);
+  background: var(--scrim); color: var(--ink); display: grid; place-items: center; cursor: pointer;
+}
+.rn-btn:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+
+.rn-bar {
+  position: absolute; left: 50%; transform: translateX(-50%); bottom: 10px; width: min(70%, 360px); height: 6px;
+  border-radius: 999px; background: var(--scrim); pointer-events: none;
+}
+.rn-mark {
+  position: absolute; top: 50%; left: 0; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%;
+  background: var(--pc); border: 2px solid var(--bg); left: calc(var(--p, 0) * 100%);
+  transition: left 260ms linear;
+}
+.rn-mark.is-me { width: 16px; height: 16px; margin: -8px 0 0 -8px; border-color: var(--ink); z-index: 1; }
+.rn-mark.is-done { opacity: 0.6; }
+
+.rn-over {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 8px; padding: 16px; text-align: center; pointer-events: none;
+}
+.rn-count b { font-size: 72px; font-weight: 800; line-height: 1; color: var(--ink); text-shadow: 0 4px 18px rgba(0, 0, 0, 0.45); animation: rn-pop 900ms var(--ease) both; }
+.rn-count span { background: var(--scrim); border-radius: var(--radius); padding: 6px 12px; font-size: 14px; color: var(--ink-2); }
+@keyframes rn-pop { from { transform: scale(1.5); opacity: 0; } 30% { transform: scale(1); opacity: 1; } to { opacity: 0.9; } }
+.rn-card {
+  pointer-events: auto; display: flex; flex-direction: column; align-items: center; gap: 6px;
+  background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius-lg);
+  padding: 14px 18px; max-width: min(92%, 360px); max-height: calc(100% - 16px); overflow: auto; box-shadow: var(--shadow-float);
+}
+.rn-card > b { font-size: 18px; }
+.rn-card > span { color: var(--ink-2); font-size: 14px; }
+.rn-card > small { color: var(--ink-3); font-size: 12px; }
+.rn-card .rn-big { font-size: 28px; font-weight: 800; color: var(--ink); }
+.rn-new { color: var(--brass) !important; font-weight: 700; }
+.rn-go { min-height: 44px; min-width: 140px; margin-top: 4px; }
+.rn-rank { list-style: none; margin: 4px 0 0; padding: 0; width: 100%; display: flex; flex-direction: column; gap: 4px; }
+.rn-rank li {
+  display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: baseline; font-size: 13px;
+  border-left: 3px solid var(--pc); padding: 2px 6px; text-align: left;
+}
+.rn-rank li.is-me { background: var(--brass-soft); }
+.rn-rank-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.rn-rank small { color: var(--ink-3); font-size: 12px; }
+.rn-watch {
+  position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%); background: var(--scrim);
+  border-radius: 999px; padding: 4px 12px; font-size: 12px; color: var(--ink-2); pointer-events: none;
+}
+@media (max-height: 420px) {
+  .rn-dist b { font-size: 18px; }
+  .rn-count b { font-size: 52px; }
+  .rn-card { padding: 10px 14px; gap: 4px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rn-count b { animation: none; }
+  .rn-mark { transition: none; }
+}
+html.lite .rn-count b { animation: none; }
+html.lite .rn-mark { transition: none; }
+
+/* Power-up chips: the icon inside a ring that empties as the power-up runs out. */
+.rn-pu { gap: 6px; }
+.rn-chip {
+  --left: 1;
+  position: relative; display: inline-grid; place-items: center; width: 40px; height: 40px; padding: 0; border-radius: 50%;
+  background: conic-gradient(var(--brass) calc(var(--left) * 360deg), color-mix(in srgb, var(--ink) 18%, transparent) 0);
+}
+.rn-chip::before { content: ''; position: absolute; inset: 4px; border-radius: 50%; background: var(--surface, var(--bg)); }
+.rn-chip canvas { position: relative; }
+.rn-chip i { display: none; }
+
+/* Ride meter: fills with coins, glows when a double tap will start the ride. */
+.rn-ride {
+  --fill: 0;
+  position: absolute; right: max(12px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom));
+  width: 60px; height: 60px; border-radius: 50%; border: 0; padding: 0; display: grid; place-items: center; cursor: pointer;
+  background: conic-gradient(var(--ok) calc(var(--fill) * 360deg), color-mix(in srgb, var(--ink) 22%, transparent) 0);
+  pointer-events: auto; z-index: 3;
+}
+.rn-ride::before { content: ''; position: absolute; inset: 5px; border-radius: 50%; background: var(--surface, var(--bg)); }
+.rn-ride canvas { position: relative; }
+.rn-ride:disabled { cursor: default; opacity: 0.85; }
+.rn-ride.is-ready { box-shadow: 0 0 0 3px var(--brass), 0 0 18px 4px color-mix(in srgb, var(--brass) 70%, transparent); animation: rn-glow 1.1s ease-in-out infinite alternate; }
+.rn-ride:focus-visible { outline: 2px solid var(--brass); outline-offset: 3px; }
+@keyframes rn-glow { from { transform: scale(1); } to { transform: scale(1.08); } }
+@media (prefers-reduced-motion: reduce) { .rn-ride.is-ready { animation: none; } }
+:root.lite .rn-ride.is-ready { animation: none; }
+
+.rn-toast {
+  position: absolute; left: 50%; top: 28%; transform: translateX(-50%); max-width: min(90%, 420px);
+  padding: 8px 16px; border-radius: 999px; background: color-mix(in srgb, var(--bg) 88%, transparent); color: var(--ink);
+  font-weight: 700; font-size: 15px; text-align: center; overflow-wrap: anywhere; pointer-events: none; z-index: 4;
+}
+.rn-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; width: 100%; }
+.rn-act { min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; flex: 1 1 auto; justify-content: center; }
+.rn-act span, .rn-go span { overflow-wrap: anywhere; }
+.rn-go { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.rn-world { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center; font-size: 14px; color: var(--ink-2); }
+.rn-world select { min-height: 44px; max-width: 100%; font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius); padding: 0 8px; }
+.rn-how { font-weight: 700; color: var(--bad) !important; }
+.rn-ready .rn-card { max-height: calc(100% - 16px); overflow-y: auto; }
+
+/* Save me / revive offer: a bar that drains while the offer lasts. */
+.rn-drain {
+  display: block; width: 100%; max-width: 220px; height: 4px; border-radius: 999px; margin: 2px auto 0;
+  background: color-mix(in srgb, var(--ink) 18%, transparent); overflow: hidden; position: relative;
+}
+.rn-drain::after {
+  content: ''; position: absolute; inset: 0; background: var(--brass); transform-origin: left;
+  animation: rn-drain var(--ms, 5000ms) linear forwards;
+}
+@keyframes rn-drain { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+.rn-dia[hidden] { display: none; }
+.rn-skip { font-size: 13px; color: var(--ink); }
+/* Countdown: the hint sits low, under the runner, so the scene (the bagwaan's intro) stays clear. */
+.rn-count span {
+  position: absolute; left: 50%; bottom: max(14px, env(safe-area-inset-bottom)); transform: translateX(-50%);
+  width: max-content; max-width: min(92%, 340px);
+}

@@ -1,0 +1,13 @@
+{
+ "version": 1,
+ "trainedDeals": 5000,
+ "vsDefault": -1.97,
+ "weights": {
+  "noPure": 19.19,
+  "noSeq": 11.08,
+  "near": 1.52,
+  "danger": 4.59,
+  "takeGain": 2,
+  "dropAt": 100.98
+ }
+}

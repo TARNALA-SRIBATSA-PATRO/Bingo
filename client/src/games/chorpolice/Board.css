@@ -1,0 +1,621 @@
+/* Chor Police board. Tokens from App.css only. The table is a 3 x 3 grid inside a size
+   container, so chits scale with the space the platform gives the board. */
+
+.cp-root {
+  --raja: var(--brass);
+  --mantri: var(--info);
+  --sipahi: var(--ok);
+  --chor: var(--bad);
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 760px;
+  height: 100%;
+  min-height: 0;
+  margin: 0 auto;
+  padding: 6px 10px 8px;
+  gap: 6px;
+  font-family: var(--font);
+  color: var(--ink);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Round counter and countdown */
+.cp-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 28px;
+  flex: none;
+}
+.cp-round {
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.cp-final {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--brass-ink);
+  background: var(--brass);
+  border-radius: 999px;
+  padding: 2px 9px;
+  white-space: nowrap;
+}
+.cp-secs {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--ink-2);
+  min-width: 44px;
+  text-align: right;
+}
+.cp-secs.is-low { color: var(--bad); }
+
+.cp-timebar {
+  flex: none;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+.cp-timebar-fill {
+  display: block;
+  height: 100%;
+  width: 100%;
+  background: var(--brass);
+  transform-origin: left center;
+  animation-name: cp-drain;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+.cp-timebar-call { background: var(--ink-3); }
+@keyframes cp-drain { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+
+.cp-status {
+  flex: none;
+  min-height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--ink);
+  padding: 0 4px;
+  animation: cp-fade 260ms var(--ease);
+  overflow: hidden;
+}
+.cp-tone-ok { color: var(--ok); }
+.cp-tone-bad { color: var(--bad); }
+.cp-tone-brass { color: var(--brass); font-weight: 600; }
+@keyframes cp-fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+/* The table */
+.cp-table {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  grid-template-areas:
+    ". top ."
+    "left center right"
+    ". bottom .";
+  container-type: size;
+  --ch: clamp(72px, min(calc(33.3cqh - 50px), 32cqw), 168px);
+  --cw: calc(var(--ch) * 0.74);
+}
+.cp-felt {
+  position: absolute;
+  inset: 16% 12%;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  box-shadow: inset 0 0 0 6px var(--bg-raised), inset 0 0 0 7px var(--line);
+  pointer-events: none;
+}
+
+.cp-seat {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  min-height: 0;
+}
+.cp-seat-bottom { grid-area: bottom; }
+.cp-seat-left { grid-area: left; }
+.cp-seat-top { grid-area: top; }
+.cp-seat-right { grid-area: right; }
+.cp-seat.is-left { opacity: 0.55; }
+
+.cp-seat-name {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.25;
+  color: var(--ink);
+  margin-top: 4px;
+}
+.cp-seat.is-me .cp-seat-name { font-weight: 600; }
+.cp-seat-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.cp-dot {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--seat);
+}
+.cp-seat-score {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--brass);
+  font-variant-numeric: tabular-nums;
+}
+.cp-left-tag {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-3);
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  padding: 0 6px;
+}
+.cp-seat-score.rl-plaque { padding: 1px 9px; color: var(--brass-ink); }
+
+/* Chit cards */
+.cp-chit {
+  --role: var(--ink-2);
+  position: relative;
+  display: block;
+  width: var(--cw);
+  height: var(--ch);
+  min-width: 56px;
+  min-height: 72px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  perspective: 600px;
+  border-radius: var(--radius);
+}
+/* Deal animation only when a round starts (call phase), not when a card turns into a button */
+/* Chits are dealt from the middle of the table to each seat, one after another. */
+.cp-phase-call .cp-chit { animation: cp-deal 1150ms var(--rl-heavy) both; }
+.cp-seat-bottom .cp-chit { --fx: 0px; --fy: -33cqh; }
+.cp-seat-top .cp-chit { --fx: 0px; --fy: 33cqh; }
+.cp-seat-left .cp-chit { --fx: 33cqw; --fy: 0px; }
+.cp-seat-right .cp-chit { --fx: -33cqw; --fy: 0px; }
+.cp-phase-call .cp-seat-left .cp-chit { animation-delay: 60ms; }
+.cp-phase-call .cp-seat-top .cp-chit { animation-delay: 120ms; }
+.cp-phase-call .cp-seat-right .cp-chit { animation-delay: 180ms; }
+/* They are shuffled in the middle first (a little jiggle), then each is slid out to its seat. */
+@keyframes cp-deal {
+  0% { opacity: 0; translate: var(--fx) var(--fy); rotate: 0deg; scale: 0.8; }
+  8% { opacity: 1; }
+  20% { translate: calc(var(--fx) + 12px) calc(var(--fy) - 6px); rotate: -11deg; }
+  34% { translate: calc(var(--fx) - 12px) calc(var(--fy) + 5px); rotate: 10deg; }
+  48% { translate: calc(var(--fx) + 6px) var(--fy); rotate: -5deg; }
+  58% { translate: var(--fx) var(--fy); rotate: 0deg; scale: 0.95; }
+  100% { opacity: 1; translate: 0 0; rotate: 0deg; scale: 1; }
+}
+.cp-chit-inner { position: absolute; inset: 0; }
+.cp-chit-back,
+.cp-chit-face {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.4), 0.5px 1px 1px rgba(0, 0, 0, 0.4), 1px 4px 7px rgba(0, 0, 0, 0.35);
+}
+/* A folded paper chit: stock, a printed border in the seat colour and a diagonal crease. */
+.cp-chit-back {
+  border: 3px solid color-mix(in srgb, var(--seat) 55%, var(--rl-c-paper));
+  color: color-mix(in srgb, var(--seat) 70%, var(--edge));
+}
+.cp-chit-back::before, .cp-chit-face::before {
+  content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--ink) 35%, transparent) 0 46%, rgba(0, 0, 0, 0.2) 49%, color-mix(in srgb, var(--ink) 18%, transparent) 52%, rgba(0, 0, 0, 0) 62%);
+}
+.cp-back-art { width: 100%; height: 100%; display: block; }
+.cp-chit-face {
+  border: 2px solid var(--role);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 8px 4px 4px;
+}
+.cp-role-raja { --role: var(--raja); }
+.cp-role-mantri { --role: var(--mantri); }
+.cp-role-sipahi { --role: var(--sipahi); }
+.cp-role-chor { --role: var(--chor); }
+.cp-chit-face .cp-icon {
+  width: 56%;
+  max-width: 64px;
+  aspect-ratio: 1;
+  height: auto;
+  color: color-mix(in srgb, var(--role) 72%, var(--edge));
+}
+.cp-chit-role {
+  font-size: clamp(12px, calc(var(--ch) * 0.13), 18px);
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--edge);
+}
+.cp-chit-pts {
+  font-size: clamp(12px, calc(var(--ch) * 0.1), 14px);
+  font-weight: 600;
+  line-height: 1.1;
+  color: color-mix(in srgb, var(--edge) 70%, transparent);
+  font-variant-numeric: tabular-nums;
+}
+/* The verdict is stamped on the chit in red ink. */
+.cp-stamp {
+  position: absolute; z-index: 2; left: 50%; top: 56%;
+  padding: 1px 8px; border: 2.5px solid var(--bad); border-radius: 4px;
+  color: var(--bad); font-size: clamp(13px, calc(var(--ch) * 0.15), 20px); font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase;
+  transform: translate(-50%, -50%) rotate(-14deg);
+  background: color-mix(in srgb, var(--rl-c-paper) 55%, transparent);
+  animation: cp-stamp 360ms var(--rl-out-back) 650ms both;
+}
+@keyframes cp-stamp { from { opacity: 0; transform: translate(-50%, -50%) rotate(-14deg) scale(2); } to { opacity: 0.92; transform: translate(-50%, -50%) rotate(-14deg) scale(1); } }
+
+/* Suspects during the guess */
+.cp-chit.is-suspect .cp-chit-back { border-style: dashed; }
+.cp-chit.is-pickable { cursor: pointer; }
+.cp-chit.is-pickable::after {
+  content: '';
+  position: absolute;
+  inset: -5px;
+  border-radius: calc(var(--radius) + 4px);
+  border: 2px solid var(--bad);
+  animation: cp-pulse 1.1s ease-in-out infinite;
+  pointer-events: none;
+}
+.cp-chit.is-pickable:hover .cp-chit-inner,
+.cp-chit.is-lifted .cp-chit-inner,
+.cp-chit.is-pickable:focus-visible .cp-chit-inner { translate: -1px -7px; scale: 1.05; }
+.cp-chit.is-pickable:active .cp-chit-inner { translate: 0 1px; }
+.cp-chit-inner { transition: translate 260ms var(--rl-spring), scale 260ms var(--rl-spring); }
+.cp-chit.is-pickable:focus-visible { outline: 2px solid var(--ink); outline-offset: 7px; }
+@keyframes cp-pulse {
+  0%, 100% { opacity: 0.45; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.035); }
+}
+.cp-suspect-tag {
+  position: absolute;
+  bottom: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--bad);
+  background: var(--bad-soft);
+  border-radius: 999px;
+  padding: 0 7px;
+  line-height: 18px;
+  z-index: 2;
+}
+
+/* The verdict on the guessed card */
+.cp-chit.is-caught::after,
+.cp-chit.is-missed::after {
+  content: '';
+  position: absolute;
+  inset: -5px;
+  border-radius: calc(var(--radius) + 4px);
+  border: 3px solid var(--ok);
+  animation: cp-ring 420ms var(--ease) both 300ms;
+  pointer-events: none;
+}
+.cp-chit.is-missed::after { border-color: var(--bad); }
+@keyframes cp-ring { from { opacity: 0; transform: scale(1.15); } to { opacity: 1; transform: none; } }
+
+/* Points earned this round, next to the running total */
+.cp-delta {
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 17px;
+  color: var(--brass-ink);
+  background: var(--brass);
+  border-radius: 999px;
+  padding: 0 7px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  animation: cp-rise 420ms var(--ease) both 600ms;
+}
+.cp-delta.is-zero { background: var(--surface-3); color: var(--ink-2); }
+@keyframes cp-rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* The 800 moving from the Mantri to the Chor on a wrong guess */
+.cp-flyer {
+  position: absolute;
+  z-index: 4;
+  left: var(--x1);
+  top: var(--y1);
+  --rl-color: var(--brass);
+  --rl-depth: 3px;
+  translate: -50% -50%;
+  width: 46px; height: 46px;
+  display: grid; place-items: center;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--brass-ink);
+  text-shadow: 0 1px 0 color-mix(in srgb, var(--ink) 40%, transparent);
+  pointer-events: none;
+  animation: cp-fly 1100ms var(--rl-heavy) both 250ms;
+}
+.cp-flyer.rl-disc { position: absolute; }
+/* A brass token carried over from the Mantri to the Chor: lifts, travels, drops. */
+@keyframes cp-fly {
+  0% { left: var(--x0); top: var(--y0); opacity: 0; scale: 1; }
+  12% { opacity: 1; scale: 1.25; }
+  50% { scale: 1.3; }
+  85% { opacity: 1; scale: 1; }
+  100% { left: var(--x1); top: var(--y1); opacity: 0; scale: 0.8; }
+}
+
+/* Centre of the table */
+.cp-center {
+  grid-area: center;
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+  padding: 4px;
+}
+.cp-center-icon { width: clamp(36px, 15cqw, 72px); height: auto; aspect-ratio: 1; }
+.cp-c-raja { color: var(--raja); animation: cp-bob 1.6s ease-in-out infinite; }
+@keyframes cp-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+.cp-bubble {
+  position: relative;
+  max-width: 100%;
+  font-size: clamp(12px, 3.6cqw, 16px);
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+  color: var(--brass-ink);
+  background: var(--brass);
+  border-radius: var(--radius);
+  padding: 6px 9px;
+  animation: cp-pop 300ms var(--ease) both;
+  overflow-wrap: anywhere;
+}
+@keyframes cp-pop { from { opacity: 0; transform: scale(0.8); } to { opacity: 1; transform: none; } }
+.cp-verdict { display: flex; animation: cp-pop 320ms var(--ease) both 200ms; }
+.cp-verdict.is-ok { color: var(--sipahi); }
+.cp-verdict.is-bad { color: var(--chor); }
+
+/* Final standings */
+.cp-final-wrap {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+}
+.cp-phase-over .cp-seat { opacity: 0.3; }
+.cp-final-board {
+  width: min(100%, 380px);
+  max-height: 96%;
+  overflow: auto;
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  animation: cp-pop 300ms var(--ease) both;
+}
+.cp-final-title { display: block; font-size: 13px; font-weight: 700; color: var(--edge); margin-bottom: 6px; }
+.cp-standings { list-style: none; display: flex; flex-direction: column; gap: 4px; }
+.cp-standings li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 10px;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--edge) 6%, transparent);
+  font-size: 14px;
+}
+.cp-standings li.is-top { background: color-mix(in srgb, var(--brass) 45%, transparent); outline: 1px solid var(--brass-deep); font-weight: 700; }
+.cp-rank { width: 16px; font-weight: 600; color: color-mix(in srgb, var(--edge) 60%, transparent); }
+.cp-st-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cp-st-pts { font-weight: 700; color: var(--edge); font-variant-numeric: tabular-nums; }
+
+/* Bottom action area: fixed height so nothing shifts between phases */
+.cp-action {
+  flex: none;
+  min-height: 58px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.cp-call-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 56px;
+  width: min(100%, 360px);
+  padding: 0 20px;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  animation: cp-pop 280ms var(--ease) both;
+}
+.cp-call-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.cp-call-btn:disabled { opacity: 0.55; cursor: default; }
+.cp-btn-icon { width: 26px; height: 26px; flex: none; }
+
+.cp-mychit {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 100%;
+  min-height: 48px;
+  padding: 6px 14px;
+  border-radius: var(--radius);
+  border-left: 4px solid var(--role);
+}
+.cp-mychit-icon { width: 30px; height: 30px; flex: none; color: var(--role); }
+.cp-mychit-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.cp-mychit-hint { font-size: 12px; font-weight: 400; color: var(--ink-3); }
+
+/* Landscape phones: smaller chits, plaques and names so the four seats and the centre never touch. */
+@media (max-height: 460px) {
+  /* Height is scarce and width is not: each seat puts its name and points beside the chit. */
+  .cp-table { --ch: clamp(52px, calc(33.3cqh - 8px), 100px); }
+  .cp-chit { min-width: 38px; min-height: 50px; grid-area: chit; }
+  .cp-seat {
+    display: grid; grid-template-columns: auto minmax(0, max-content); grid-template-areas: 'chit name' 'chit score';
+    grid-template-rows: auto auto; align-content: center; justify-content: center; column-gap: 6px; row-gap: 2px;
+  }
+  .cp-seat-name { grid-area: name; align-self: end; font-size: 12px; margin-top: 0; }
+  .cp-seat-score { grid-area: score; align-self: start; justify-self: start; font-size: 12px; }
+  .cp-seat-score.rl-plaque { padding: 0 6px; }
+  .cp-delta { font-size: 12px; line-height: 14px; padding: 0 5px; }
+  .cp-chit-pts { display: none; }
+  .cp-chit-face { padding: 5px 2px 2px; gap: 0; }
+  .cp-medal { width: 50%; }
+  .cp-chit-role { font-size: 12px; }
+  .cp-center-icon { width: clamp(24px, 9cqw, 40px); }
+  .cp-bubble { font-size: 12px; padding: 3px 6px; }
+  .cp-mychit { min-height: 36px; padding: 3px 12px; }
+  .cp-mychit-icon { width: 22px; height: 22px; }
+  .cp-mychit-hint { display: none; }
+  .cp-action { min-height: 42px; }
+  .cp-call-btn { min-height: 44px; }
+  .cp-suspect-tag { font-size: 12px; padding: 0 3px; line-height: 14px; bottom: 3px; }
+  .cp-stamp { font-size: 12px; border-width: 2px; padding: 0 4px; }
+}
+/* Short screens: tighter chrome so the table keeps its room */
+@media (max-height: 600px) {
+  .cp-status { min-height: 34px; font-size: 14px; }
+  .cp-action { min-height: 56px; }
+}
+@media (min-width: 900px) {
+  .cp-round, .cp-secs { font-size: 15px; }
+  .cp-status { font-size: 17px; }
+  .cp-seat-name, .cp-seat-score { font-size: 14px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cp-timebar-fill { display: none; }
+  .cp-chit, .cp-chit-inner, .cp-chit::after, .cp-flyer, .cp-delta, .cp-status, .cp-bubble, .cp-c-raja {
+    animation: none !important;
+    transition: none !important;
+  }
+  .cp-flyer { display: none; }
+}
+html.lite .cp-flyer, html.lite .cp-timebar-fill { display: none; }
+html.lite .cp-chit-inner { transition: none; }
+html.lite .cp-stamp { animation: none; opacity: 0.92; }
+
+/* Table and chit material */
+/* Oval table: a wooden rail round a cloth top. */
+.cp-felt {
+  border: 0;
+  padding: 12px;
+  box-sizing: border-box;
+  box-shadow: inset 1.5px 1.5px 0 color-mix(in srgb, var(--ink) 26%, transparent), inset -2px -2px 2px rgba(0, 0, 0, 0.4), 0.5px 2px 2px rgba(0, 0, 0, 0.5), 3px 12px 24px rgba(0, 0, 0, 0.45);
+}
+.cp-felt-in {
+  display: block; width: 100%; height: 100%; border-radius: 50%;
+  box-shadow: inset 2px 3px 10px rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(0, 0, 0, 0.35), 0 1px 0 color-mix(in srgb, var(--ink) 18%, transparent);
+}
+.cp-chit-face { box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.4), 0.5px 1px 1px rgba(0, 0, 0, 0.4), 1px 4px 7px rgba(0, 0, 0, 0.35), inset 0 5px 0 var(--role); }
+.cp-chit-face::after {
+  content: ''; position: absolute; right: 0; bottom: 0; width: 14%; aspect-ratio: 1;
+  background: linear-gradient(135deg, transparent 50%, color-mix(in srgb, var(--role) 55%, var(--edge)) 50%);
+  border-top-left-radius: 6px;
+}
+/* The role badge is stamped in ink: a slightly crooked seal with a broken outer ring. */
+.cp-medal {
+  transform: rotate(-5deg);
+  outline: 1.5px dashed color-mix(in srgb, var(--role) 60%, var(--edge)); outline-offset: 2px;
+  display: flex; align-items: center; justify-content: center; width: 62%; max-width: 70px; aspect-ratio: 1;
+  border-radius: 50%; border: 2px solid color-mix(in srgb, var(--role) 72%, var(--edge));
+  background: color-mix(in srgb, var(--role) 22%, transparent);
+  box-shadow: inset 1px 1px 2px rgba(0, 0, 0, 0.25);
+}
+.cp-chit-face .cp-medal .cp-icon { width: 68%; max-width: none; }
+.cp-chit.is-pickable:not(:disabled) { animation: cp-lift 900ms ease-in-out infinite alternate; }
+@keyframes cp-lift { from { transform: translateY(0); } to { transform: translateY(-3px); } }
+@media (prefers-reduced-motion: reduce) { .cp-chit.is-pickable { animation: none; } }
+html.lite .cp-chit.is-pickable { animation: none; }
+
+/* Score sheet: a small key in the top bar (its hit area reaches 44 px) and a round-by-round table. */
+.cp-sheet-btn {
+  position: relative;
+  margin-left: auto;
+  min-height: 30px;
+  padding: 0 12px;
+  border-radius: var(--radius-sm);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.cp-sheet-btn::after { content: ''; position: absolute; inset: -7px -2px; }
+.cp-sheet-btn + .cp-secs { margin-left: 0; }
+.cp-sheet-btn:focus-visible, .cp-sheet-close:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.cp-sheet-wrap { z-index: 8; background: color-mix(in srgb, var(--bg) 55%, transparent); }
+.cp-sheet-scroll { overflow-x: auto; margin-top: 8px; }
+.cp-sheet {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--edge);
+}
+.cp-sheet th, .cp-sheet td { padding: 3px 3px; text-align: center; border-top: 1px solid color-mix(in srgb, var(--edge) 18%, transparent); }
+.cp-sheet thead th { border-top: 0; font-weight: 700; font-size: 12px; }
+.cp-sheet thead th:first-child, .cp-sheet tbody th, .cp-sheet tfoot th { width: 44px; font-weight: 600; color: color-mix(in srgb, var(--edge) 65%, transparent); }
+.cp-sheet thead .cp-dot { display: inline-block; vertical-align: middle; margin-right: 3px; }
+.cp-sheet-name { display: inline-block; max-width: calc(100% - 12px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: middle; }
+.cp-sheet td { line-height: 1.15; }
+.cp-sheet-role { display: block; font-size: 12px; color: color-mix(in srgb, var(--edge) 62%, transparent); }
+.cp-sheet-pts { display: block; font-weight: 600; }
+.cp-sheet td.is-zero .cp-sheet-pts { color: color-mix(in srgb, var(--bad) 80%, var(--edge)); }
+.cp-sheet td.is-swap { background: color-mix(in srgb, var(--bad) 14%, transparent); }
+.cp-sheet tfoot td, .cp-sheet tfoot th { border-top: 2px solid color-mix(in srgb, var(--edge) 40%, transparent); font-weight: 700; color: var(--edge); }
+.cp-sheet-empty { margin: 8px 0 0; font-size: 12px; color: var(--edge); }
+.cp-sheet-close { display: block; margin: 10px auto 0; min-height: 44px; min-width: 120px; padding: 0 16px; border-radius: var(--radius); font: inherit; font-weight: 700; cursor: pointer; }
+@media (max-height: 460px) {
+  .cp-sheet th, .cp-sheet td { padding: 1px 3px; }
+  .cp-sheet-role { display: inline; margin-right: 4px; }
+  .cp-sheet-close { margin-top: 6px; }
+}

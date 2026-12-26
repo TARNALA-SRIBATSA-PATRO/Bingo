@@ -1,9 +1,12 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useGame } from '../context/GameContext';
+import TryGamesStrip from './TryGamesStrip';
 import { TrophyIcon, RefreshIcon, LogOutIcon, CrownIcon, EyeIcon, CheckIcon, GridIcon, DrawIcon } from './Icons';
 import { describeRound, isDrawResult, isAbandoned } from '../utils/roundResult';
 import BotBoardModal from './BotBoardModal';
 import useBotFinalCard from '../hooks/useBotFinalCard';
+import useModalA11y from '../hooks/useModalA11y';
 import useBackClosable from '../hooks/useBackClosable';
 import Confetti from './Confetti';
 import { playSfx } from '../utils/sfx';
@@ -28,6 +31,12 @@ export default function GameOverModal() {
     resultHidden, setResultHidden
   } = useGame();
   const [showBotBoard, setShowBotBoard] = useState(false);
+  const navigate = useNavigate();
+  // "Try another game": leave this Bingo room the usual way, then open the other game.
+  const openOtherGame = (id) => {
+    actualLeaveRoom(true);
+    setTimeout(() => navigate(`/play/${id}`), 0);
+  };
   // Next round is sent once; the button waits for the answer so a second tap cannot follow.
   const [replayPending, setReplayPending] = useState(false);
   const [readyPending, setReadyPending] = useState(false);
@@ -50,6 +59,8 @@ export default function GameOverModal() {
     const draw = Boolean(gameOver.draw) || ws.length > 1;
     const won = !draw && ws.some(w => w.id === playerId);
     playSfx(won ? 'win' : draw ? 'line' : 'lose');
+    // A short buzz for a win on phones that allow it (after the player has touched the page).
+    if (won) { try { if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate([60, 40, 120]); } catch {} }
   }, [gameOver, playerId]);
 
   const isBot = Boolean(roomData?.isBot);
@@ -92,6 +103,8 @@ export default function GameOverModal() {
 
   // Back puts the result aside (like View card) instead of offering to leave.
   useBackClosable(Boolean(gameOver) && !resultHidden, () => setResultHidden(true));
+  const panelRef = useRef(null);
+  useModalA11y(panelRef, () => setResultHidden(true), Boolean(gameOver) && !resultHidden);
   // Unlocks and event progress from this round show here, not as toasts over the popup.
   const progressNotes = useProgressHold(Boolean(gameOver) && !resultHidden);
 
@@ -158,7 +171,7 @@ export default function GameOverModal() {
     <>
       {amIWinner && <Confetti />}
       <div className="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="game-over-title">
-        <div className={`modal-content game-over-modal ${amIWinner ? 'is-winner' : ''} ${isDraw || ended ? 'is-draw' : ''}`}>
+        <div ref={panelRef} className={`modal-content game-over-modal ${amIWinner ? 'is-winner' : ''} ${isDraw || ended ? 'is-draw' : ''}`}>
           <ShareResultButton />
           <div className="game-over-badge">
             {isDraw ? <DrawIcon size={28} /> : <TrophyIcon size={28} />}
@@ -297,6 +310,7 @@ export default function GameOverModal() {
               </>
             )}
           </div>
+          <TryGamesStrip onPick={openOtherGame} />
         </div>
       </div>
 

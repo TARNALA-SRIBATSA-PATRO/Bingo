@@ -1,0 +1,251 @@
+/* Draw and Guess board. Tokens from App.css only. The canvas box is sized from the space left by
+   the other rows (size container), always 4:3, so nothing overflows on a 360x640 phone. */
+
+.dg-root {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 760px;
+  height: 100%;
+  min-height: 0;
+  margin: 0 auto;
+  padding: 4px 4px 6px;
+  gap: 5px;
+  font-family: var(--font);
+  color: var(--ink);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  overflow: hidden;
+}
+
+.dg-top { display: flex; align-items: center; gap: 8px; min-height: 22px; flex: none; padding: 0 4px; }
+.dg-round { font-weight: 600; font-size: 14px; white-space: nowrap; }
+.dg-secs { margin-left: auto; font-variant-numeric: tabular-nums; font-weight: 600; font-size: 14px; color: var(--ink-2); }
+.dg-secs.is-low { color: var(--bad); }
+.dg-timebar { flex: none; height: 4px; background: var(--surface-2); border-radius: 999px; overflow: hidden; margin: 0 4px; }
+.dg-timebar span { display: block; height: 100%; width: 100%; background: var(--brass); transform-origin: left; transition: transform 250ms linear; }
+
+.dg-scores {
+  flex: none; list-style: none; margin: 0; padding: 0 2px;
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(80px, 1fr)); gap: 4px;
+}
+.dg-chip {
+  display: flex; align-items: center; gap: 5px; min-width: 0; height: 26px; padding: 0 7px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sm); font-size: 12px;
+}
+.dg-chip.is-drawer { border-color: var(--pc); background: var(--surface-2); }
+.dg-chip.is-guessed .dg-chip-pts { color: var(--ok); }
+.dg-chip.is-left { opacity: 0.45; }
+.dg-dot { flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--pc); }
+.dg-chip-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-2); }
+.dg-chip-pts { flex: none; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.dg-word { flex: none; min-height: 34px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 10px; text-align: center; padding: 0 4px; }
+.dg-word-you { font-weight: 600; font-size: 17px; color: var(--brass); overflow-wrap: anywhere; }
+.dg-youguessed { font-size: 13px; color: var(--ok); }
+.dg-mask { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; }
+.dg-cell {
+  min-width: 22px; height: 30px; padding: 0 3px; display: inline-flex; align-items: center; justify-content: center;
+  border-bottom: 3px solid var(--line-strong); font-weight: 600; font-size: 20px; line-height: 1;
+}
+.dg-cell.is-on { color: var(--brass); border-bottom-color: var(--brass); }
+.dg-gap { width: 12px; }
+
+.dg-stage { flex: 1 1 0; min-height: 0; container-type: size; display: flex; align-items: center; justify-content: center; }
+.dg-stage-box { position: relative; width: min(100cqw, calc(100cqh * 4 / 3)); aspect-ratio: 4 / 3; max-height: 100cqh; }
+.dg-canvas-wrap { position: absolute; inset: 0; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line-strong); background: #f3efe4; }
+.dg-canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: default; }
+.dg-canvas.is-live { cursor: crosshair; }
+
+.dg-overlay {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+  padding: 10px; background: color-mix(in srgb, var(--bg) 96%, transparent); border-radius: var(--radius); overflow: hidden;
+}
+.dg-overlay-text { margin: 0; font-weight: 600; font-size: 16px; text-align: center; }
+.dg-win { color: var(--brass); }
+.dg-picks { display: flex; flex-direction: column; gap: 8px; width: min(100%, 280px); }
+.dg-pick, .dg-swap {
+  min-height: 46px; padding: 0 12px; border-radius: var(--radius); border: 1px solid var(--line-strong);
+  background: var(--surface-2); color: var(--ink); font: inherit; font-weight: 600; font-size: 16px; cursor: pointer;
+}
+.dg-pick:hover:not(:disabled), .dg-pick:focus-visible { border-color: var(--brass); }
+.dg-swap { background: transparent; color: var(--ink-2); font-weight: 500; font-size: 14px; }
+.dg-reveal-word { margin: 0; font-weight: 700; font-size: 26px; color: var(--brass); text-align: center; overflow-wrap: anywhere; }
+.dg-gains, .dg-final {
+  list-style: none; margin: 0; padding: 0; width: min(100%, 300px); display: grid; gap: 3px; font-size: 13px;
+  grid-template-columns: 1fr; max-height: 100%; overflow: hidden;
+}
+.dg-gains li, .dg-final li { display: flex; align-items: center; gap: 6px; min-height: 24px; }
+.dg-gain-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dg-final b, .dg-gains b { font-variant-numeric: tabular-nums; }
+.dg-final b { color: var(--brass); }
+.dg-gains b { color: var(--ok); }
+
+.dg-tools { flex: none; display: flex; flex-direction: column; gap: 2px; }
+.dg-colors, .dg-sizes { display: flex; align-items: center; justify-content: center; }
+.dg-colors { gap: 0; }
+.dg-color {
+  flex: 1 1 0; min-width: 0; max-width: 54px; height: 44px; display: flex; align-items: center; justify-content: center;
+  padding: 0; background: transparent; border: 0; cursor: pointer;
+}
+.dg-color span { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--line-strong); box-sizing: border-box; }
+.dg-color.is-on span { border-color: var(--brass); box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--brass); }
+.dg-sizes { gap: 4px; }
+.dg-size {
+  flex: none; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; padding: 0;
+  background: transparent; border: 1px solid transparent; border-radius: var(--radius); cursor: pointer;
+}
+.dg-size span { display: block; border-radius: 50%; background: var(--ink); }
+.dg-size.is-on { border-color: var(--brass); background: var(--surface-2); }
+.dg-act {
+  flex: 1 1 0; min-width: 0; height: 44px; padding: 0 6px; border-radius: var(--radius); border: 1px solid var(--line-strong);
+  background: var(--surface); color: var(--ink); font: inherit; font-size: 14px; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+
+.dg-feed {
+  flex: none; height: 64px; list-style: none; margin: 0; padding: 4px 8px; overflow-y: auto; overscroll-behavior: contain;
+  background: var(--bg-raised); border: 1px solid var(--line); border-radius: var(--radius); font-size: 13px;
+  display: flex; flex-direction: column; gap: 2px; user-select: text; -webkit-user-select: text;
+}
+.dg-feed-empty { color: var(--ink-3); }
+.dg-line { overflow-wrap: anywhere; color: var(--ink-2); }
+.dg-line b { color: var(--pc); font-weight: 600; }
+.dg-line.is-guessed { color: var(--ok); font-weight: 600; }
+.dg-line.is-close { color: var(--brass); }
+
+.dg-guess { flex: none; display: flex; gap: 6px; position: relative; bottom: var(--kb, 0px); z-index: 2; }
+.dg-guess input {
+  flex: 1; min-width: 0; height: 46px; padding: 0 12px; border-radius: var(--radius); border: 1px solid var(--line-strong);
+  background: var(--surface); color: var(--ink); font: inherit; font-size: 16px; user-select: text; -webkit-user-select: text;
+}
+.dg-guess input:focus-visible { outline: 2px solid var(--brass); outline-offset: 0; }
+.dg-guess button {
+  flex: none; min-width: 72px; height: 46px; padding: 0 14px; border-radius: var(--radius); border: 0;
+  background: var(--brass); color: var(--brass-ink); font: inherit; font-weight: 600; cursor: pointer;
+}
+.dg-guess button:disabled { opacity: 0.5; cursor: default; }
+.dg-watch { flex: none; margin: 0; text-align: center; font-size: 13px; color: var(--ink-3); }
+
+@media (min-width: 900px) and (min-height: 700px) {
+  .dg-feed { height: 96px; }
+  .dg-cell { min-width: 28px; height: 36px; font-size: 24px; }
+  .dg-word-you { font-size: 20px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dg-timebar span { transition: none; }
+}
+html.lite .dg-timebar span { transition: none; }
+
+/* Sketchbook polish */
+.dg-canvas-wrap { box-shadow: 0 3px 0 var(--edge), inset 0 0 0 1px color-mix(in srgb, var(--edge) 25%, transparent); border-width: 2px; }
+.dg-canvas-wrap::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+  background:
+    radial-gradient(circle, color-mix(in srgb, var(--edge) 16%, transparent) 1px, transparent 1.4px) 0 0 / 18px 18px,
+    linear-gradient(180deg, color-mix(in srgb, var(--edge) 10%, transparent), transparent 14%);
+  box-shadow: inset 0 0 18px color-mix(in srgb, var(--edge) 22%, transparent);
+}
+.dg-word-pen, .dg-chip-pen { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vertical-align: -3px; margin-right: 6px; }
+.dg-chip-pen { width: 13px; height: 13px; margin: 0; color: var(--pc); }
+.dg-color span {
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: inset 0 -4px 0 color-mix(in srgb, var(--edge) 28%, transparent), inset 0 3px 0 color-mix(in srgb, var(--ink) 25%, transparent);
+  transition: transform var(--t-fast) var(--ease);
+}
+.dg-color.is-on span { transform: translateY(-3px) scale(1.12); }
+.dg-eraser { width: 16px; height: 16px; fill: none; stroke: var(--edge); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.dg-size span { transition: background-color var(--t-fast) var(--ease); }
+.dg-act { display: inline-flex; align-items: center; justify-content: center; gap: 5px; }
+.dg-act-ic { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.dg-act:active { background: var(--surface-2); }
+.dg-pick { background: linear-gradient(170deg, color-mix(in srgb, var(--ink) 10%, var(--surface-2)), var(--surface-2)); box-shadow: 0 3px 0 var(--edge); animation: dg-in 220ms var(--ease) both; }
+.dg-pick:nth-child(2) { animation-delay: 60ms; }
+.dg-pick:nth-child(3) { animation-delay: 120ms; }
+.dg-pick:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 var(--edge); }
+.dg-reveal-word, .dg-win { animation: dg-pop 320ms var(--ease) both; }
+@keyframes dg-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes dg-pop { from { opacity: 0; transform: scale(0.8); } to { opacity: 1; transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .dg-pick, .dg-reveal-word, .dg-win, .dg-color span { animation: none; transition: none; } }
+html.lite .dg-pick, html.lite .dg-reveal-word, html.lite .dg-win, html.lite .dg-color span { animation: none; transition: none; }
+.dg-size span { box-shadow: 0 0 0 1.5px var(--ink-3); }
+
+/* Realism: easel board with a brass clip, paint pots, sticky-note guesses, keys */
+.dg-canvas-wrap {
+  border: 8px solid transparent;
+  background:
+    linear-gradient(var(--rl-c-paper), var(--rl-c-paper)) padding-box,
+    var(--rl-light) border-box,
+    var(--rl-tex-grain) border-box;
+  background-color: var(--rl-c-wood);
+  background-size: auto, 100% 100%, 256px 256px;
+  box-shadow: inset 1.5px 1.5px 0 rgba(255, 255, 255, 0.25), 0.5px 2px 2px rgba(0, 0, 0, 0.5), 3px 12px 20px rgba(0, 0, 0, 0.45);
+}
+.dg-canvas-wrap::after { inset: 0; border-radius: inherit; box-shadow: inset 2px 3px 6px rgba(0, 0, 0, 0.35); background:
+    radial-gradient(circle, color-mix(in srgb, var(--edge) 9%, transparent) 1px, transparent 1.4px) 0 0 / 20px 20px,
+    var(--rl-tex-paper); background-size: 20px 20px, 128px 128px; opacity: 0.55; }
+.dg-stage-box::before {
+  content: ''; position: absolute; z-index: 3; left: 50%; top: -3px; width: 46px; height: 13px; margin-left: -23px; border-radius: 3px;
+  background-color: var(--brass); background-image: linear-gradient(172deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.05) 40%, rgba(0, 0, 0, 0.25));
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.5), 0.5px 2px 1px rgba(0, 0, 0, 0.55), 1px 5px 5px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}
+.dg-color span {
+  position: relative; width: 30px; height: 30px; border: 3px solid color-mix(in srgb, var(--rl-c-metal) 80%, #fff); border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.5), inset 1px 2px 3px rgba(0, 0, 0, 0.5), 0.5px 2px 1px rgba(0, 0, 0, 0.5), 1px 5px 6px rgba(0, 0, 0, 0.3);
+}
+.dg-color span::after { content: ''; position: absolute; left: 20%; top: 14%; width: 38%; height: 28%; border-radius: 50%; background: radial-gradient(ellipse, rgba(255, 255, 255, 0.85), transparent 70%); transform: rotate(-30deg); }
+.dg-color.is-on span { border-color: var(--brass); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.5), 1px 9px 8px rgba(0, 0, 0, 0.45); }
+.dg-size span { box-shadow: 0.5px 1.5px 1px rgba(0, 0, 0, 0.5); }
+.dg-size.is-on { border-color: transparent; background: var(--surface-3); box-shadow: inset 1px 2px 4px rgba(0, 0, 0, 0.5); }
+.dg-act.rl-key, .dg-pick.rl-key, .dg-swap.rl-key { --rl-depth: 3px; border: 0; margin-bottom: 3px; background-color: var(--surface-3); }
+.dg-swap.rl-key { background-color: transparent; box-shadow: none; }
+.dg-guess .rl-key { --rl-depth: 3px; margin-bottom: 3px; }
+.dg-guess input { border: 0; border-radius: var(--radius); background: color-mix(in srgb, var(--surface) 70%, #000); }
+.dg-feed { background: var(--rl-c-wood-dark); background-image: var(--rl-tex-grain); background-size: 256px 256px; border: 0; box-shadow: inset 2px 3px 7px rgba(0, 0, 0, 0.6); gap: 4px; align-items: flex-start; }
+.dg-feed-empty { color: var(--ink-2); }
+.dg-line {
+  max-width: 100%; padding: 2px 8px; border-radius: 2px 2px 3px 2px; color: var(--edge);
+  background: linear-gradient(160deg, color-mix(in srgb, var(--brass) 38%, #fff), color-mix(in srgb, var(--brass) 55%, var(--ink)));
+  box-shadow: 0.5px 1.5px 1px rgba(0, 0, 0, 0.5), 1px 3px 4px rgba(0, 0, 0, 0.25);
+  transform: rotate(-0.8deg); animation: dg-note 260ms var(--rl-heavy, ease-out) both;
+}
+.dg-line:nth-child(even) { transform: rotate(0.9deg); }
+.dg-line b { color: color-mix(in srgb, var(--pc) 55%, #000); }
+.dg-line.is-guessed { color: color-mix(in srgb, var(--ok) 50%, #000); background: linear-gradient(160deg, color-mix(in srgb, var(--ok) 40%, #fff), color-mix(in srgb, var(--ok) 55%, var(--ink))); }
+.dg-line.is-close { color: var(--edge); }
+@keyframes dg-note { from { opacity: 0; translate: -18px 0; } to { opacity: 1; translate: 0 0; } }
+.dg-chip { box-shadow: 0.5px 1.5px 1px rgba(0, 0, 0, 0.4); }
+@media (prefers-reduced-motion: reduce) { .dg-line { animation: none; } }
+html.lite .dg-line { animation: none; }
+html.lite .dg-stage-box::before, html.lite .dg-color span::after { display: none; }
+
+/* Brush tray, rubber, paper tooth over the strokes */
+.dg-canvas-wrap::after { mix-blend-mode: multiply; }
+.dg-sizes { padding: 2px 6px; border-radius: var(--radius); background: color-mix(in srgb, var(--rl-c-wood-dark) 80%, #000); box-shadow: inset 2px 3px 6px rgba(0, 0, 0, 0.6), 0 1px 0 rgba(255, 255, 255, 0.12); }
+.dg-size { width: 48px; height: 40px; border-radius: 6px; }
+.dg-size.is-on { background: transparent; box-shadow: none; }
+.dg-nib { width: 100%; height: 100%; display: block; overflow: visible; }
+.dg-nib-handle { fill: var(--rl-c-wood); }
+.dg-nib-ferrule { fill: var(--rl-c-metal); stroke: var(--edge); stroke-width: 0.4; }
+.dg-size.is-lifted { transform: translate(-1px, -4px) rotate(-6deg); }
+.dg-size.is-lifted .dg-nib { filter: drop-shadow(2px 6px 3px rgba(0, 0, 0, 0.5)); }
+.dg-color.is-eraser span {
+  width: 36px; height: 22px; border: 0; border-radius: 5px; transform: rotate(-8deg);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--bad) 40%, #fff) 0 70%, var(--info) 70% 100%) !important;
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.55), inset -1px -2px 2px rgba(0, 0, 0, 0.3), 0 3px 0 color-mix(in srgb, var(--bad) 40%, var(--edge)), 0.5px 5px 2px rgba(0, 0, 0, 0.45), 1px 8px 6px rgba(0, 0, 0, 0.3);
+}
+.dg-color.is-eraser span::after { display: none; }
+.dg-color.is-eraser.is-on span { transform: translateY(-3px) rotate(-8deg); box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.55), inset -1px -2px 2px rgba(0, 0, 0, 0.3), 0 3px 0 color-mix(in srgb, var(--bad) 40%, var(--edge)), 2px 11px 8px rgba(0, 0, 0, 0.4), 0 0 0 2px var(--brass); }
+.dg-color.is-eraser .dg-eraser { display: none; }
+html.lite .dg-sizes { box-shadow: none; }
+
+/* Small phones: three words and the swap key still fit on the paper, below the brass clip. */
+/* The paper is measured, not the space around it. */
+.dg-stage-box { container: dgbox / size; }
+@container dgbox (max-height: 260px) {
+  .dg-overlay { padding: 12px 8px 2px; gap: 4px; }
+  .dg-picks { gap: 2px; }
+  .dg-picks .dg-pick, .dg-picks .dg-swap { min-height: 44px; margin-bottom: 1px; }
+}

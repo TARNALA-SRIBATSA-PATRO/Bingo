@@ -1,0 +1,179 @@
+/* Hub search, chips, shelves and lists. Cards and the wooden shelf come from pages/LandingPage.css. */
+.hub-find { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.hub-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 560px;
+  min-height: 48px;
+  padding: 0 4px 0 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: var(--ink-3);
+}
+.hub-search:focus-within { border-color: var(--brass); }
+.hub-search svg { flex-shrink: 0; }
+.hub-search input {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  height: 46px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  box-shadow: none;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 1rem;
+}
+.hub-search input::-webkit-search-cancel-button { display: none; }
+.hub-search-clear {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.hub-chips { display: flex; gap: 8px; overflow-x: auto; padding: 3px; margin: -3px; scrollbar-width: thin; }
+.hub-chip, .hub-sec-btn {
+  flex-shrink: 0;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+.hub-chip[aria-pressed='true'], .hub-sec-btn[aria-pressed='true'] { background: var(--brass); border-color: var(--brass); color: var(--brass-ink); font-weight: 600; }
+
+.hub-sec-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-width: 0; }
+
+/* One shelf that scrolls sideways; the padding leaves room for the wood strip and the focus ring. */
+.hub-grid.hub-row {
+  grid-template-columns: none;
+  grid-auto-flow: column;
+  grid-auto-columns: 250px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  padding: 6px 6px 16px;
+  margin: -6px -6px -4px;
+  scroll-padding-inline: 6px;
+  scrollbar-width: thin;
+}
+.hub-row > li { scroll-snap-align: start; }
+
+/* The heart sits on the card's top right corner, as its own button. */
+.hub-grid .hub-fav { position: absolute; top: 2px; right: 2px; z-index: 2; }
+.hub-grid .hub-card.rl-mat { padding-right: 46px; }
+
+.hub-empty { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; color: var(--ink-2); font-size: 0.92rem; line-height: 1.5; }
+
+.hub-edit { list-style: none; display: flex; flex-direction: column; gap: 6px; max-width: 560px; }
+.hub-edit > li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 4px 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.hub-edit-art { flex-shrink: 0; display: inline-flex; margin-right: 6px; }
+.hub-edit-name { flex: 1; min-width: 0; color: var(--ink); overflow-wrap: anywhere; }
+.hub-edit-btn {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  color: var(--ink);
+  cursor: pointer;
+}
+.hub-edit-btn:disabled { opacity: 0.35; cursor: default; }
+
+.hub-az { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); column-gap: 16px; }
+.hub-az > li { display: flex; align-items: center; gap: 4px; min-width: 0; border-bottom: 1px solid var(--line); }
+.hub-az-open {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.hub-az-open svg { flex-shrink: 0; color: var(--accent); }
+.hub-az-open span { min-width: 0; overflow-wrap: anywhere; }
+
+.hub-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@media (max-width: 600px) {
+  .hub-grid.hub-row { grid-template-columns: none; grid-auto-columns: 148px; }
+  .hub-grid .hub-card.rl-mat { padding-right: 10px; }
+  .hub-grid .hub-card-name { overflow-wrap: break-word; }
+}
+
+/* Arrows sit over the shelf edges, below the cards' text, only while there is more that way. */
+.hub-shelf { position: relative; min-width: 0; }
+.hub-arrow {
+  position: absolute;
+  bottom: 14px;
+  z-index: 3;
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  background: var(--surface-3);
+  color: var(--ink);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--edge) 60%, transparent);
+  cursor: pointer;
+}
+.hub-arrow.is-left { left: -4px; }
+.hub-arrow.is-right { right: -4px; }
+
+/* Chips fade out on the side that has more. */
+.hub-chips[data-more='right'] { -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); mask-image: linear-gradient(90deg, #000 85%, transparent); }
+.hub-chips[data-more='left'] { -webkit-mask-image: linear-gradient(270deg, #000 85%, transparent); mask-image: linear-gradient(270deg, #000 85%, transparent); }
+.hub-chips[data-more='both'] { -webkit-mask-image: linear-gradient(90deg, transparent, #000 15%, #000 85%, transparent); mask-image: linear-gradient(90deg, transparent, #000 15%, #000 85%, transparent); }
+
+/* Never under 12 px, and long words wrap. */
+.hub-grid .hub-card-tag, .hub-grid .hub-card-players { font-size: max(12px, 0.75rem); }
+.hub-card-text, .hub-card-players, .hub-empty, .hub-sec-title { min-width: 0; overflow-wrap: anywhere; }
+.hub-grid .hub-card-players { white-space: normal; }
+@media (max-width: 600px) {
+  .hub-grid.hub-row { grid-auto-columns: min(148px, 44%); }
+  .hub-grid .hub-card-name, .hub-grid .hub-card-tag { overflow-wrap: anywhere; }
+}
+
+/* Body text on the tinted card stock needs the brighter ink for 4.5:1. */
+.hub-grid .hub-card-tag { color: var(--ink-2); }
+
+.hub-row, .hub-chips { scrollbar-color: var(--line-strong) transparent; }
+.hub-az-art { flex-shrink: 0; width: 28px; height: 28px; display: inline-flex; }

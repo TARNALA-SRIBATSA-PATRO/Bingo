@@ -1,0 +1,107 @@
+/* Hand Cricket: scoreboard, pitch and number pad. Colours from App.css tokens only. */
+.hc {
+  --hc-skin: color-mix(in srgb, var(--brass) 34%, color-mix(in srgb, var(--ink) 80%, var(--bad)));
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto auto auto;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  width: 100%;
+  max-width: 640px;
+  height: 100%;
+  min-height: 0;
+  margin: 0 auto;
+  padding: 6px 8px 8px;
+  box-sizing: border-box;
+  color: var(--ink);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.hc-score { display: flex; flex-direction: column; gap: 4px; padding: 6px; border-radius: var(--radius); }
+.hc-team { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 3px 10px; border-radius: var(--radius-sm); }
+.hc-team.is-bat { color: var(--brass-ink); }
+.hc-dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--pc); box-shadow: 0 0 0 1px var(--edge); }
+.hc-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; font-size: 14px; }
+.hc-role { font-size: 12px; font-weight: 600; text-transform: uppercase; }
+.hc-runs { flex: none; font-size: 22px; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.hc-runs small { font-size: 13px; font-weight: 600; opacity: 0.75; }
+.hc-meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 10px; padding: 0 4px; font-size: 12px; font-variant-numeric: tabular-nums; }
+
+.hc-pitch { position: relative; display: grid; grid-template-columns: 1fr 1fr; min-height: 0; border-radius: var(--radius-lg); overflow: hidden; }
+.hc-crease { position: absolute; left: 50%; top: 8%; bottom: 8%; width: 2px; background: color-mix(in srgb, var(--ink) 40%, transparent); }
+.hc-side { position: relative; display: grid; grid-template-rows: minmax(0, 1fr) auto auto; justify-items: center; min-height: 0; min-width: 0; padding: 6px 6px 4px; }
+.hc-throw { width: 100%; height: 100%; min-height: 0; display: flex; align-items: center; justify-content: center; }
+.hc-throw .hc-hand { width: 100%; height: 100%; max-height: 240px; filter: drop-shadow(3px 6px 4px color-mix(in srgb, var(--edge) 55%, transparent)); }
+.hc-side.is-them .hc-hand { transform: scaleX(-1); }
+.hc-throw.is-shown { animation: hc-drop 320ms var(--rl-out-back, ease-out); }
+.hc-throw.is-locked { animation: hc-bob 700ms ease-in-out infinite alternate; }
+.hc-num { font-size: 20px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.hc-who { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; opacity: 0.85; }
+.hc-skin { fill: var(--hc-skin); stroke: color-mix(in srgb, var(--hc-skin) 55%, var(--edge)); stroke-width: 1.4; }
+.hc-nail { fill: color-mix(in srgb, var(--hc-skin) 60%, var(--ink)); }
+.hc-sleeve { stroke: color-mix(in srgb, var(--edge) 60%, transparent); stroke-width: 1.4; }
+.hc-call {
+  position: absolute; left: 50%; top: 8px; transform: translateX(-50%); max-width: 92%;
+  padding: 3px 14px; border-radius: var(--radius-sm); font-size: 18px; font-weight: 800; white-space: nowrap; color: var(--brass-ink);
+  animation: hc-pop 260ms var(--rl-out-back, ease-out);
+}
+.hc-call.is-out { background: var(--bad); color: var(--edge); }
+
+.hc-balls { display: flex; justify-content: center; gap: 5px; height: 24px; }
+.hc-balls i {
+  display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%;
+  background: var(--surface-3); border: 1px solid var(--line-strong); font-size: 12px; font-style: normal; font-weight: 700;
+}
+.hc-balls i.big { background: var(--brass); color: var(--brass-ink); }
+.hc-balls i.out { background: var(--bad); color: var(--edge); }
+.hc-prompt { min-height: 36px; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 14px; font-weight: 600; line-height: 1.25; }
+
+.hc-pad { display: flex; justify-content: center; gap: 5px; min-height: 70px; }
+.hc-key {
+  flex: 1 1 0; min-width: 44px; min-height: 64px; max-width: 90px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0;
+  padding: 3px 0; border: 1px solid var(--line-strong); border-radius: var(--radius);
+  background: var(--surface-2); color: var(--ink); font: inherit; font-weight: 700; cursor: pointer; touch-action: manipulation;
+}
+.hc-key .hc-hand { width: 34px; height: 40px; }
+.hc-key.hc-wide { max-width: 180px; font-size: 18px; }
+.hc-key.rl-key-brass { background: var(--brass); border-color: var(--brass-deep); color: var(--brass-ink); }
+.hc-key.is-on { border-color: var(--brass); box-shadow: inset 0 0 0 2px var(--brass); }
+.hc-key:disabled { opacity: 0.55; cursor: default; }
+.hc-key.is-on:disabled { opacity: 1; }
+.hc-key:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+
+@keyframes hc-drop { from { transform: translateY(-18px) scale(1.08); } to { transform: none; } }
+@keyframes hc-bob { from { transform: translateY(0); } to { transform: translateY(-9px); } }
+@keyframes hc-pop { from { transform: translateX(-50%) scale(0.5); opacity: 0; } to { transform: translateX(-50%) scale(1); opacity: 1; } }
+
+@media (orientation: landscape) and (max-height: 560px) {
+  .hc {
+    max-width: 900px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    grid-template-areas: 'score pitch' 'balls pitch' 'prompt pitch' 'pad pitch';
+  }
+  .hc-score { grid-area: score; }
+  .hc-pitch { grid-area: pitch; }
+  .hc-balls { grid-area: balls; }
+  .hc-prompt { grid-area: prompt; }
+  .hc-pad { grid-area: pad; }
+  .hc-pad:not(.is-choice) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 4px; min-height: 100px; align-content: end; }
+  .hc-key { flex-direction: row; gap: 4px; min-height: 46px; max-width: none; }
+  .hc-key .hc-hand { width: 24px; height: 30px; }
+}
+@media (max-height: 700px) and (orientation: portrait) {
+  .hc-pad { min-height: 60px; }
+  .hc-key { min-height: 56px; }
+  .hc-key .hc-hand { height: 32px; }
+}
+@media (prefers-reduced-motion: reduce) { .hc-throw.is-shown, .hc-throw.is-locked, .hc-call { animation: none; } }
+html.lite .hc-throw.is-shown, html.lite .hc-throw.is-locked, html.lite .hc-call { animation: none; }
+html.lite .hc-hand { filter: none; }
+/* Very narrow phones: six 44 px keys do not fit in one row. */
+@media (max-width: 359px) and (orientation: portrait) {
+  .hc-pad:not(.is-choice) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 4px; }
+  .hc-key { flex-direction: row; gap: 4px; min-height: 46px; max-width: none; }
+  .hc-key .hc-hand { width: 24px; height: 30px; }
+}

@@ -1,0 +1,1 @@
+{"params":{"easy":{"capacity":4,"retention":0.841,"slip":0.108},"medium":{"capacity":10,"retention":0.899,"slip":0.074},"hard":{"capacity":40,"retention":0.949,"slip":0.044}},"achieved":{"easy":0.294,"medium":0.484,"hard":0.708}}

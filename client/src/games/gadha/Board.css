@@ -1,0 +1,297 @@
+/* Gadha board. Tokens from App.css only. A felt table inside a wooden rail; opponents sit in a grid
+   round the trick, the set-aside pile has its own cell, and your hand fans across the bottom. */
+
+.gd-root {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 860px;
+  height: 100%;
+  min-height: 0;
+  margin: 0 auto;
+  padding: 6px 10px 8px;
+  gap: 4px;
+  box-sizing: border-box;
+  font-family: var(--font);
+  color: var(--ink);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  overflow: hidden;
+}
+
+.gd-top { display: flex; align-items: center; gap: 8px; min-height: 26px; flex: none; }
+.gd-round { font-weight: 600; font-size: 14px; white-space: nowrap; }
+.gd-last { flex: 1; min-width: 0; font-size: 12px; color: var(--ink-3); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gd-secs {
+  margin-left: auto; font-variant-numeric: tabular-nums; font-weight: 600; font-size: 14px;
+  padding: 2px 10px; border-radius: var(--radius-sm); color: var(--ink);
+  background: color-mix(in srgb, var(--rl-c-wood-dark) 80%, var(--edge));
+  box-shadow: inset 1px 1px 3px rgba(0, 0, 0, 0.6), inset -1px -1px 0 color-mix(in srgb, var(--ink) 10%, transparent);
+}
+.gd-secs.is-low { background: color-mix(in srgb, var(--bad) 40%, var(--edge)); }
+
+.gd-status {
+  margin: 0; flex: none; min-height: 20px; font-size: 14px; line-height: 20px; text-align: center;
+  color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.gd-tone-brass { color: var(--brass); font-weight: 600; }
+.gd-tone-ok { color: var(--ok); font-weight: 600; }
+.gd-tone-bad { color: var(--bad); font-weight: 600; }
+
+/* Table */
+.gd-table { position: relative; flex: 1 1 auto; min-height: 140px; display: flex; }
+.gd-felt { --rl-frame: 11px; position: absolute; inset: 0; border-radius: calc(var(--radius-lg) + 6px); box-sizing: border-box; }
+.gd-felt-in { position: relative; width: 100%; height: 100%; overflow: hidden; box-sizing: border-box; }
+.gd-felt-in::after { content: ''; position: absolute; inset: 7px; border-radius: var(--radius); border: 1px solid color-mix(in srgb, var(--ink) 10%, transparent); }
+
+.gd-grid {
+  position: relative; z-index: 1;
+  flex: 1 1 auto; min-width: 0; min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    "tl top tr"
+    "left mid right"
+    "left pile right";
+  gap: 4px 6px;
+  padding: 16px 16px 14px;
+  box-sizing: border-box;
+}
+.gd-at-tl { grid-area: tl; justify-self: start; align-self: start; }
+.gd-at-top { grid-area: top; justify-self: center; align-self: start; }
+.gd-at-tr { grid-area: tr; justify-self: end; align-self: start; }
+.gd-at-left { grid-area: left; justify-self: start; align-self: center; }
+.gd-at-right { grid-area: right; justify-self: end; align-self: center; }
+.gd-mid { grid-area: mid; display: flex; align-items: center; justify-content: center; min-width: 0; min-height: 0; }
+.gd-pile-cell { grid-area: pile; display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 0; }
+
+/* Seats */
+.gd-seat {
+  position: relative;
+  display: flex; align-items: center; gap: 6px;
+  max-width: 100%; min-width: 0; box-sizing: border-box;
+  padding: 5px 8px; border-radius: var(--radius);
+  --rl-sh-out: var(--rl-sh-contact), var(--rl-sh-drop);
+  transition: box-shadow var(--t) var(--ease), opacity var(--t) var(--ease);
+}
+.gd-seat.is-turn { --rl-sh-out: 0 0 0 2px var(--brass), 0 0 14px color-mix(in srgb, var(--brass) 55%, transparent), var(--rl-sh-drop); }
+.gd-seat.is-safe { opacity: 0.75; }
+.gd-seat.is-left { opacity: 0.5; }
+.gd-seat-main { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.gd-seat-name { display: flex; align-items: center; min-width: 0; font-size: 13px; font-weight: 600; }
+.gd-name-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.gd-avatar {
+  --rl-color: var(--seat);
+  --rl-depth: 2px;
+  flex: none; width: 32px; height: 32px;
+  display: grid; place-items: center; font-size: 15px; font-weight: 700; color: var(--ink);
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.55);
+}
+.gd-seat-sub { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--ink-2); white-space: nowrap; }
+.gd-count { display: inline-flex; align-items: center; gap: 3px; font-variant-numeric: tabular-nums; font-weight: 700; color: var(--ink); }
+.gd-mini-back { display: inline-flex; line-height: 0; }
+.gd-pts { display: inline-flex; align-items: center; gap: 2px; font-variant-numeric: tabular-nums; color: var(--ink-3); }
+.gd-pts-g {
+  display: inline-grid; place-items: center; width: 17px; height: 17px; border-radius: 3px;
+  font-size: 12px; font-weight: 800; color: var(--ink-2);
+  background: color-mix(in srgb, var(--edge) 55%, transparent);
+}
+.gd-pts.has-pts { color: var(--bad); font-weight: 700; }
+.gd-pts.has-pts .gd-pts-g { background: color-mix(in srgb, var(--bad) 45%, var(--edge)); color: var(--ink); }
+.gd-safe-tag { color: var(--ok); font-weight: 700; }
+.gd-left-tag { color: var(--bad); }
+.gd-dealer {
+  --rl-color: var(--brass);
+  --rl-depth: 2px;
+  position: absolute; top: -8px; right: -8px; z-index: 2;
+  width: 20px; height: 20px;
+  display: grid; place-items: center;
+  font-size: 12px; font-weight: 800; line-height: 1;
+  color: var(--brass-ink);
+}
+.gd-seat-timer { position: absolute; left: 6px; right: 6px; bottom: 2px; height: 3px; border-radius: 2px; background: var(--surface-3); overflow: hidden; }
+.gd-seat-timer-fill { display: block; height: 100%; background: var(--seat); transform-origin: left; animation: gd-drain linear forwards; }
+@keyframes gd-drain { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+
+/* Trick: one overlapping row in the middle, each card marked with who played it. */
+.gd-trick {
+  --card-w: clamp(44px, min(12vw, 9vh), 70px);
+  display: flex; align-items: center; justify-content: center;
+  min-height: calc(var(--card-w) * 1.4 + 8px);
+  pointer-events: none;
+}
+.gd-played { position: relative; flex: none; rotate: var(--rz, 0deg); line-height: 0; }
+.gd-played + .gd-played { margin-left: calc(var(--card-w) * -0.36); }
+.gd-played .cf-card { --card-w: inherit; }
+.gd-trick .gd-trick-card { --card-w: inherit; }
+.gd-tag {
+  --rl-color: var(--seat);
+  --rl-depth: 1px;
+  position: absolute; left: -4px; bottom: -5px; z-index: 2;
+  width: 18px; height: 18px; display: grid; place-items: center;
+  font-size: 12px; font-weight: 800; line-height: 1; color: var(--ink);
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.6);
+}
+.gd-played.is-high .cf-card.rl-card { box-shadow: 0 0 0 3px var(--brass), 1px 5px 10px rgba(0, 0, 0, 0.45); }
+.gd-played.is-cut .cf-card.rl-card { box-shadow: 0 0 0 3px var(--bad), 1px 5px 10px rgba(0, 0, 0, 0.45); }
+.gd-played.is-cut { rotate: calc(var(--rz, 0deg) + 14deg); }
+
+/* A resolved trick leaves the table: set aside onto the pile, or swept into the picker's hand.
+   --tx / --ty are measured by the board, so the cards land on the pile or the seat itself. */
+.gd-trick.is-aside .gd-played { animation: gd-aside 520ms cubic-bezier(0.5, 0, 0.75, 0.4) calc(560ms + var(--k, 0) * 60ms) forwards; }
+.gd-trick.is-pick .gd-played { animation: gd-pick 560ms cubic-bezier(0.45, 0, 0.7, 0.5) calc(600ms + var(--k, 0) * 45ms) forwards; }
+@keyframes gd-aside { 70% { opacity: 1; } to { opacity: 0; translate: var(--tx, 0px) var(--ty, 0px); scale: 0.55; rotate: 90deg; } }
+@keyframes gd-pick { 75% { opacity: 1; } to { opacity: 0; translate: var(--tx, 0px) var(--ty, 0px); scale: 0.6; } }
+
+/* Set-aside pile: face-down cards stacked as high as the count. */
+.gd-pile { --card-w: 30px; position: relative; width: var(--card-w); height: calc(var(--card-w) * 1.4); flex: none; }
+.gd-pile.is-empty { border-radius: calc(var(--card-w) * 0.09); border: 1px dashed color-mix(in srgb, var(--ink) 28%, transparent); box-sizing: border-box; }
+.gd-pile-stack { position: absolute; inset: 0; line-height: 0; border-radius: calc(var(--card-w) * 0.09); rotate: -4deg; }
+.gd-pile .gd-pile-card { --card-w: 30px; }
+.gd-pile-n {
+  position: absolute; right: -10px; bottom: -4px; z-index: 2;
+  min-width: 20px; height: 16px; padding: 0 4px; border-radius: 3px;
+  display: grid; place-items: center; font-size: 12px; font-weight: 800; line-height: 1;
+}
+.gd-pile-label { font-size: 12px; color: color-mix(in srgb, var(--ink) 70%, transparent); white-space: nowrap; margin-left: 8px; }
+
+/* Bottom: own seat, hand */
+.gd-bottom { flex: none; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.gd-bottom .gd-seat { padding: 3px 10px 5px; }
+.gd-bottom .gd-seat .gd-seat-main { flex-direction: row; align-items: center; gap: 10px; }
+.gd-bottom .gd-avatar { width: 28px; height: 28px; }
+
+.gd-hand { width: 100%; display: flex; flex-direction: column; align-items: center; padding-top: 14px; }
+.gd-row { position: relative; height: calc(var(--card-w) * 1.4); flex: none; }
+.gd-row + .gd-row { margin-top: calc(var(--card-w) * -0.56); }
+.gd-card {
+  position: absolute; top: 0; padding: 0; margin: 0; border: 0; background: none;
+  min-height: 44px;
+  line-height: 0; border-radius: calc(var(--card-w) * 0.09); cursor: default;
+  transform: translateY(var(--dy, 0px)) rotate(var(--rot, 0deg));
+  transform-origin: 50% 85%;
+  transition: transform var(--t) var(--ease);
+}
+.gd-card .cf-card { --card-w: inherit; }
+.gd-card:disabled { opacity: 1; }
+.gd-card.is-legal { cursor: pointer; transform: translateY(calc(var(--dy, 0px) - 6px)) rotate(var(--rot, 0deg)); }
+.gd-card .cf-card.is-dim { filter: saturate(0.6) brightness(0.8); }
+.gd-card.is-legal .cf-card.rl-card { box-shadow: 0 0 0 2px color-mix(in srgb, var(--brass) 55%, transparent), var(--cf-sh); }
+.gd-card { animation: gd-deal 460ms var(--rl-heavy) both; animation-delay: calc(var(--i, 0) * 34ms); }
+@keyframes gd-deal { from { opacity: 0; translate: 0 -140px; scale: 0.75; rotate: -14deg; } 30% { opacity: 1; } to { opacity: 1; translate: 0 0; scale: 1; rotate: 0deg; } }
+/* Picked-up cards arrive from the table above, all together. */
+.gd-card.is-new { animation: gd-in 420ms var(--rl-heavy) both; animation-delay: 0ms; }
+@keyframes gd-in { from { opacity: 0; translate: 0 -90px; scale: 0.8; } to { opacity: 1; translate: 0 0; scale: 1; } }
+.gd-hand .gd-card.is-up { transform: translateY(calc(var(--dy, 0px) - 17px)) rotate(0deg) scale(1.07); transition-timing-function: var(--rl-spring); }
+.gd-card.is-up .cf-card.rl-card { box-shadow: 0 0 0 3px var(--brass), 4px 12px 16px rgba(0, 0, 0, 0.45); }
+.gd-card:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+/* Score sheets cover the whole board. */
+.gd-sheet-wrap { position: absolute; inset: 0; z-index: 30; display: grid; place-items: center; padding: 10px; background: color-mix(in srgb, var(--edge) 35%, transparent); }
+.gd-sheet {
+  width: min(100%, 360px); max-height: 100%; overflow: hidden; box-sizing: border-box;
+  padding: 12px; border-radius: var(--radius);
+  animation: gd-pop 200ms var(--ease) both;
+}
+@keyframes gd-pop { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: none; } }
+.gd-sheet-title { display: block; font-weight: 700; font-size: 15px; margin-bottom: 8px; color: var(--edge); }
+.gd-standings { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 5px; color: var(--edge); }
+.gd-standings li {
+  display: flex; align-items: center; gap: 8px; min-width: 0;
+  padding: 6px 10px; border-radius: var(--radius-sm); font-size: 14px;
+  background: color-mix(in srgb, var(--edge) 6%, transparent); border: 1px solid color-mix(in srgb, var(--edge) 18%, transparent);
+}
+.gd-standings li.is-top { border-color: var(--brass-deep); background: color-mix(in srgb, var(--brass) 45%, transparent); font-weight: 700; animation: gd-glow 1600ms var(--ease) 300ms 2; }
+@keyframes gd-glow { 50% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--brass) 60%, transparent); } }
+.gd-standings li.is-gadha { border-color: color-mix(in srgb, var(--bad) 70%, var(--edge)); background: color-mix(in srgb, var(--bad) 22%, transparent); font-weight: 700; }
+.gd-standings li.is-left { opacity: 0.6; }
+.gd-dot { width: 8px; height: 8px; flex: none; border-radius: 50%; background: var(--seat); }
+.gd-rank { width: 16px; flex: none; color: color-mix(in srgb, var(--edge) 60%, transparent); font-variant-numeric: tabular-nums; }
+.gd-st-tag { margin-left: auto; font-size: 12px; color: color-mix(in srgb, var(--edge) 70%, transparent); white-space: nowrap; }
+.gd-standings li.is-gadha .gd-st-tag { color: color-mix(in srgb, var(--bad) 80%, var(--edge)); }
+.gd-st-pts { min-width: 22px; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+.gd-st-tag + .gd-st-pts { margin-left: 6px; }
+.gd-name-text + .gd-st-pts { margin-left: auto; }
+
+@media (min-width: 700px) {
+  .gd-seat-name { font-size: 14px; }
+  .gd-pile, .gd-pile .gd-pile-card { --card-w: 38px; }
+}
+
+/* Narrow portrait: side seats drop to the bottom corners, the trick gets the full width. */
+@media (max-width: 520px) and (min-height: 461px) {
+  .gd-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-areas:
+      "tl top tr"
+      "mid mid mid"
+      "left pile right";
+    padding: 14px 12px 12px;
+  }
+  .gd-at-left, .gd-at-right { align-self: end; }
+  .gd-pile-cell { align-self: end; }
+  .gd-pile-label { display: none; }
+  .gd-pile-n { right: -12px; }
+  .gd-seat { padding: 4px 6px; gap: 5px; }
+  .gd-grid .gd-avatar { width: 26px; height: 26px; font-size: 12px; }
+  .gd-seat-name { font-size: 12px; }
+  .gd-seat-sub { gap: 4px; font-size: 12px; }
+  /* Three seats share the top row with five or six players. */
+  .gd-n6 .gd-grid .gd-seat, .gd-n5 .gd-grid .gd-seat { padding: 3px 4px; gap: 3px; }
+  .gd-n6 .gd-grid .gd-avatar, .gd-n5 .gd-grid .gd-avatar { width: 24px; height: 24px; font-size: 12px; }
+  .gd-n6 .gd-mini-back, .gd-n5 .gd-mini-back { display: none; }
+}
+
+/* Landscape phones: compact table, one row of seats across the top, small cards. */
+@media (max-height: 460px) {
+  .gd-root { padding: 3px 8px 4px; gap: 2px; }
+  .gd-top { min-height: 22px; }
+  .gd-status { min-height: 16px; font-size: 13px; line-height: 16px; }
+  .gd-table { min-height: 96px; }
+  .gd-felt { --rl-frame: 8px; }
+  .gd-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-areas:
+      "tl top tr"
+      "left mid right";
+    padding: 10px 12px 8px;
+    gap: 2px 6px;
+  }
+  .gd-pile-cell { grid-area: mid; justify-self: start; align-self: center; flex-direction: column; gap: 1px; }
+  .gd-pile-label { margin-left: 0; font-size: 12px; }
+  .gd-pile, .gd-pile .gd-pile-card { --card-w: 24px; }
+  .gd-seat { padding: 2px 6px; gap: 4px; }
+  .gd-avatar { width: 24px; height: 24px; font-size: 12px; }
+  .gd-seat-name { font-size: 12px; }
+  .gd-seat-sub { font-size: 12px; gap: 4px; }
+  .gd-dealer { width: 18px; height: 18px; top: -7px; right: -7px; font-size: 12px; }
+  .gd-trick { --card-w: clamp(30px, 10vh, 42px); min-height: calc(var(--card-w) * 1.4 + 4px); }
+  .gd-tag { width: 18px; height: 18px; font-size: 12px; }
+  .gd-bottom { gap: 2px; }
+  .gd-bottom .gd-seat { padding: 1px 8px 3px; }
+  .gd-bottom .gd-avatar { width: 24px; height: 24px; font-size: 12px; }
+  .gd-hand { padding-top: 12px; }
+  .gd-sheet-wrap { padding: 4px; }
+  .gd-sheet { padding: 6px 12px 8px; width: min(100%, 520px); }
+  .gd-sheet-title { margin-bottom: 4px; font-size: 14px; }
+  .gd-standings { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 8px; }
+  .gd-standings li { padding: 3px 8px; font-size: 13px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gd-played, .gd-trick .gd-played, .gd-sheet, .gd-seat-timer-fill, .gd-card, .gd-card.is-new, .gd-standings li.is-top { animation: none !important; }
+  .gd-card, .gd-seat { transition: none; }
+}
+html.lite .gd-card, html.lite .gd-card.is-new, html.lite .gd-card.is-up, html.lite .gd-played, html.lite .gd-trick .gd-played,
+html.lite .gd-sheet, html.lite .gd-seat-timer-fill, html.lite .gd-standings li.is-top { animation: none !important; transition: none !important; }
+
+/* Narrowest phones: seat plaques keep the card count and gadha points inside their edge. */
+@media (max-width: 380px) {
+  .gd-grid .gd-mini-back { display: none; }
+  .gd-grid .gd-seat-sub { flex-wrap: wrap; row-gap: 2px; gap: 3px; }
+  .gd-grid .gd-seat-sub > * { min-width: 0; }
+}

@@ -7,7 +7,7 @@
   text-align: center;
 }
 
-.game-over-modal.is-winner { border-color: rgba(240, 182, 58, 0.5); box-shadow: var(--shadow-float), 0 0 0 4px var(--brass-soft); }
+.game-over-modal.is-winner { border-color: color-mix(in srgb, var(--brass) 50%, transparent); box-shadow: var(--shadow-float), 0 0 0 4px var(--brass-soft); }
 
 .game-over-badge {
   width: 64px;
@@ -64,7 +64,7 @@
   border: 1px solid var(--line);
   color: var(--brass);
 }
-.winner-row.is-you { border-color: rgba(240, 182, 58, 0.5); }
+.winner-row.is-you { border-color: color-mix(in srgb, var(--brass) 50%, transparent); }
 .winner-name { font-weight: 600; color: var(--ink); flex: 1; }
 .winner-host { color: var(--brass); display: inline-flex; }
 

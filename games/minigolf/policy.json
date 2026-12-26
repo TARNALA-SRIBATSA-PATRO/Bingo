@@ -1,0 +1,45 @@
+{
+ "version": 1,
+ "method": "monte-carlo value iteration (self-play)",
+ "iterations": 3,
+ "roundsPerHole": 24,
+ "bin": 0.1,
+ "value": [
+  1,
+  1.007,
+  1.052,
+  1.078,
+  1.483,
+  2.432,
+  3.379,
+  3.605,
+  3.836,
+  3.836,
+  3.836,
+  3.836,
+  3.836,
+  3.836,
+  4.08,
+  4.08,
+  4.52,
+  4.74,
+  4.96,
+  5.18,
+  5.4,
+  5.62,
+  5.84,
+  6.06
+ ],
+ "eval": {
+  "hardVsEasy": {
+   "wins": 180,
+   "ties": 6,
+   "games": 200
+  },
+  "hardVsRandom": {
+   "wins": 200,
+   "ties": 0,
+   "games": 200
+  }
+ }
+}

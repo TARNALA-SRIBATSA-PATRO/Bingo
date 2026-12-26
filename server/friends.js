@@ -16,8 +16,10 @@
 // push subscription for turn alerts. presence:hello alone keeps the device in memory. lastSeen is
 // kept in memory and written on a slow timer, and only for profiles that someone links to.
 import crypto from 'crypto';
-import webpush from 'web-push';
 import { saveStoreKey, loadStoreKey } from './analyticsStore.js';
+import { sendPush as deliverPush, __setPushSender as setSender } from './pushSender.js';
+import { pushText, langOf } from './pushCopy.js';
+import { bumpCounter } from './adminCounters.js';
 import { socketIp } from './clientIp.js';
 import { normalizeName } from './names.js';
 import { settingsOf } from './gameModes.js';
@@ -44,7 +46,7 @@ const INVITE_SAME_FRIEND_MS = 15 * 1000;
 const TURN_PUSH_GAP_MS = 30 * 1000;
 const MEMBERS_TTL_MS = 24 * 60 * 60 * 1000;
 const MAX_TRACKED_ROOMS = 5000;
-const ICON = '/icons/icon-192-v3.png';
+const ICON = '/icons/icon-v5-192.png';
 const NEW_PROFILE_WINDOW_MS = 60 * 60 * 1000;
 const NEW_PROFILE_MAX = 30;
 // Friend-code lookups (hits and misses), so codes cannot be guessed by trying many.
@@ -66,7 +68,7 @@ const hasOwn = (obj, key) => Object.prototype.hasOwnProperty.call(obj, key);
 // ---------------------------------------------------------------------------------------------
 // Stored profiles: { profiles: { [deviceId]: Profile } }
 // Profile: { fid, code, name, createdAt, lastSeen, friends: [fid], incoming: [{ fid, at }],
-//            outgoing: [fid], subs: [PushSubscription], turnPush: bool }
+//            outgoing: [fid], subs: [PushSubscription], turnPush: bool, lang: 'en'|'hi' }
 // ---------------------------------------------------------------------------------------------
 let indexFor = null;     // the data object the indexes were built from
 const byFid = new Map(); // fid -> deviceId
@@ -135,7 +137,8 @@ function ensureProfile(deviceId, name) {
       incoming: [],
       outgoing: [],
       subs: m.sub ? [m.sub] : [],
-      turnPush: m.turnPush === true
+      turnPush: m.turnPush === true,
+      lang: langOf(m.lang)
     };
     data.profiles[deviceId] = p;
     byFid.set(p.fid, deviceId);
@@ -175,18 +178,116 @@ function isValidSubscription(sub) {
 // ---------------------------------------------------------------------------------------------
 let ioRef = null;
 let getRoomRef = () => null;
+// social.js: a Khel Mandi game room by code -> { gameId, code, status, seated, max } or null.
+let gameRoomRef = () => null;
 const online = new Map();   // deviceId -> Map(socketId -> { hidden })
 const members = new Map();  // roomId -> { at, seats: Map(playerId -> deviceId) }
 const hits = new Map();     // `${kind}:${deviceId}` -> [timestamps]
 const lastInvite = new Map(); // `${fromDev}>${toDev}` -> time
 const turnPushed = new Map(); // deviceId -> { key, at }
 const awayPushed = new Map(); // `${roomId}:${playerId}` -> time: pushed once while disconnected
-const meta = new Map();       // deviceId -> { name, turnPush, sub } for devices with no profile yet
+const meta = new Map();       // deviceId -> { name, turnPush, sub, lang } for devices with no profile yet
+const gamePushed = new Map(); // `${kind}:${room}:${playerId}` -> time: game alerts, one per minute per seat
+const announcedSeats = new Map(); // `${roomId}:${playerId}` -> time: a Bingo seat already announced to the room
 const seen = new Map();       // deviceId -> last time seen (memory; flushed on a timer)
 
-// Tests can swap the push sender; production uses web-push.
-let sendPush = (subscription, payload, options) => webpush.sendNotification(subscription, payload, { timeout: PUSH_TIMEOUT_MS, ...options });
-export function __setPushSender(fn) { sendPush = fn; }
+// Tests can swap the push sender (pushSender.js); production uses web-push.
+const sendPush = (subscription, payload, options) => deliverPush(subscription, payload, options);
+export function __setPushSender(fn) { setSender(fn); }
+
+// Game alerts (turn, rematch, quick match, room waiting) go to one seat at most once a minute.
+const GAME_ALERT_GAP_MS = 60 * 1000;
+
+// Pushes sent, per IST day, per game and kind, for the admin Notifications section. Memory, with
+// a slow write to the store ('push_alerts').
+const ALERTS_KEY = 'push_alerts';
+const ALERT_KEEP_DAYS = 30;
+let alertData = null;
+let alertTimer = null;
+function istDayKey(t = Date.now()) { return new Date(t + 5.5 * 3600 * 1000).toISOString().slice(0, 10); }
+function countAlert(gameId, kind) {
+  try {
+    if (!alertData) {
+      const stored = loadStoreKey(ALERTS_KEY);
+      alertData = stored && typeof stored === 'object' && stored.days ? stored : { days: {} };
+    }
+    const day = istDayKey();
+    if (!alertData.days[day]) {
+      alertData.days[day] = {};
+      const keys = Object.keys(alertData.days).sort();
+      while (keys.length > ALERT_KEEP_DAYS) delete alertData.days[keys.shift()];
+    }
+    const g = String(gameId || 'other').slice(0, 20);
+    const row = alertData.days[day][g] || (alertData.days[day][g] = {});
+    row[kind] = (row[kind] || 0) + 1;
+    if (!alertTimer) {
+      alertTimer = setTimeout(() => { alertTimer = null; saveStoreKey(ALERTS_KEY, alertData); }, 15000);
+      alertTimer.unref?.();
+    }
+  } catch {}
+}
+
+// Admin: pushes per game and kind over the last `days` IST days.
+export function alertReport(days = 7) {
+  if (!alertData) {
+    const stored = loadStoreKey(ALERTS_KEY);
+    alertData = stored && typeof stored === 'object' && stored.days ? stored : { days: {} };
+  }
+  const span = Math.min(ALERT_KEEP_DAYS, Math.max(1, Number(days) || 7));
+  const out = {};
+  for (let i = 0; i < span; i++) {
+    const day = istDayKey(Date.now() - i * 86400000);
+    for (const [g, row] of Object.entries(alertData.days[day] || {})) {
+      const o = out[g] || (out[g] = {});
+      for (const [k, n] of Object.entries(row)) o[k] = (o[k] || 0) + (Number(n) || 0);
+    }
+  }
+  return { days: span, games: out };
+}
+
+// The push endpoints this device linked (stored profile, or in memory before it has one).
+export function deviceEndpoints(deviceId) {
+  const p = profileOf(deviceId);
+  const list = p ? p.subs.map(s => s.endpoint) : [];
+  const m = meta.get(deviceId);
+  if (m && m.sub && m.sub.endpoint) list.push(m.sub.endpoint);
+  return [...new Set(list)];
+}
+
+// Admin Players & Friends: counts over the stored profiles and the devices online now.
+export function friendsSummary() {
+  const profiles = Object.values(getData().profiles || {});
+  let withFriends = 0; let links = 0; let pending = 0; let alertsOn = 0; let linkedPush = 0; let hindi = 0;
+  for (const p of profiles) {
+    if (!p) continue;
+    const n = Array.isArray(p.friends) ? p.friends.length : 0;
+    if (n > 0) withFriends += 1;
+    links += n;
+    pending += Array.isArray(p.incoming) ? p.incoming.length : 0;
+    if (p.turnPush) alertsOn += 1;
+    if (Array.isArray(p.subs) && p.subs.length) linkedPush += 1;
+    if (p.lang === 'hi') hindi += 1;
+  }
+  let hidden = 0;
+  for (const map of online.values()) if ([...map.values()].every(v => v.hidden)) hidden += 1;
+  return {
+    profiles: profiles.length,
+    withFriends,
+    friendships: Math.round(links / 2),
+    pendingRequests: pending,
+    turnAlertsOn: alertsOn,
+    linkedPush,
+    hindi,
+    devicesOnline: online.size,
+    devicesInBackground: hidden
+  };
+}
+
+// The language pushes to this device are written in.
+export function deviceLang(deviceId) {
+  const p = profileOf(deviceId);
+  return langOf(p ? p.lang : meta.get(deviceId)?.lang);
+}
 
 setInterval(() => {
   const now = Date.now();
@@ -198,6 +299,8 @@ setInterval(() => {
   for (const [k, t] of lastInvite) if (now - t > INVITE_SAME_FRIEND_MS) lastInvite.delete(k);
   for (const [k, v] of turnPushed) if (now - v.at > 60 * 60 * 1000) turnPushed.delete(k);
   for (const [k, t] of awayPushed) if (now - t > MEMBERS_TTL_MS) awayPushed.delete(k);
+  for (const [k, t] of gamePushed) if (now - t > 60 * 60 * 1000) gamePushed.delete(k);
+  for (const [k, t] of announcedSeats) if (now - t > MEMBERS_TTL_MS) announcedSeats.delete(k);
   for (const dev of meta.keys()) if (!online.has(dev)) meta.delete(dev);
 }, 10 * 60 * 1000).unref?.();
 
@@ -246,7 +349,7 @@ function limited(kind, deviceId, windowMs, max) {
   const now = Date.now();
   const had = hits.get(key);
   const list = (had || []).filter(t => now - t < windowMs);
-  if (list.length >= max) { hits.set(key, list); return true; }
+  if (list.length >= max) { hits.set(key, list); bumpCounter(`limit-${kind}`); return true; }
   list.push(now);
   // Bounded: a flood of new keys pushes out the oldest (Map keeps insertion order).
   if (!had && hits.size >= MAX_HIT_KEYS) hits.delete(hits.keys().next().value);
@@ -283,17 +386,39 @@ function deviceAway(deviceId) {
 }
 
 function statusOf(deviceId) {
+  return whereOf(deviceId).status;
+}
+
+// Where a device is: { status, room? }. room: { gameId, code, joinable, watchable } for a Bingo
+// room or a Khel Mandi game room. "Appear offline" (profile.invisible) shows as offline.
+function whereOf(deviceId) {
   const socks = socketsOf(deviceId);
-  if (socks.length === 0) return 'offline';
-  let status = 'online';
+  if (socks.length === 0 || profileOf(deviceId)?.invisible) return { status: 'offline' };
+  let out = { status: 'online' };
   for (const s of socks) {
     const room = s.data?.roomId ? getRoomRef(s.data.roomId) : null;
-    if (!room) continue;
-    const inRound = room.status === 'playing' && Array.isArray(room.turnOrder) && room.turnOrder.includes(s.data.playerId);
-    if (inRound) return 'in-game';
-    status = 'in-room';
+    if (room) {
+      const inRound = room.status === 'playing' && Array.isArray(room.turnOrder) && room.turnOrder.includes(s.data.playerId);
+      const seated = Object.keys(room.players || {}).length;
+      const here = { gameId: 'bingo', code: room.id, joinable: room.status !== 'playing' && seated < MAX_PLAYERS, watchable: room.status === 'playing' };
+      if (inRound) return { status: 'in-game', room: here };
+      out = { status: 'in-room', room: here };
+      continue;
+    }
+    const g = s.data?.g;
+    let info = null;
+    if (g && g.code) { try { info = gameRoomRef(g.code); } catch { info = null; } }
+    if (info) {
+      const here = {
+        gameId: info.gameId, code: info.code,
+        joinable: info.status === 'waiting' && (!info.max || info.seated < info.max),
+        watchable: info.status === 'playing'
+      };
+      if (info.status === 'playing') return { status: 'in-game', room: here };
+      out = { status: 'in-room', room: here };
+    }
   }
-  return status;
+  return out;
 }
 
 function recordMember(roomId, playerId, deviceId) {
@@ -322,16 +447,22 @@ function announcePresence(deviceId) {
   }
 }
 
+// body: { kind, text: [copyKind, vars], url, roomId, tag, stay?, game? }. The title and body are
+// written in the device's language (pushCopy.js).
 async function pushToDevice(deviceId, body) {
   const p = profileOf(deviceId);
   if (!p || !p.subs.length) return { delivered: 0, failed: 0 };
-  const payload = JSON.stringify({ icon: ICON, timestamp: Date.now(), ...body });
+  const { text, game, ...rest } = body;
+  const copy = text ? pushText(text[0], p.lang, text[1]) : {};
+  countAlert(game || 'other', body.kind);
+  const payload = JSON.stringify({ icon: ICON, timestamp: Date.now(), ...rest, ...copy, lang: langOf(p.lang) });
   let delivered = 0;
   let failed = 0;
   const dead = new Set();
   await Promise.allSettled(p.subs.map(async (sub) => {
     try {
-      await sendPush(sub, payload, { TTL: body.kind === 'turn' ? 120 : 60 * 60, urgency: 'high', timeout: PUSH_TIMEOUT_MS });
+      const ttl = body.kind === 'turn' || body.kind === 'match' ? 120 : body.kind === 'rematch' || body.kind === 'waiting' ? 10 * 60 : 60 * 60;
+      await sendPush(sub, payload, { TTL: ttl, urgency: 'high', timeout: PUSH_TIMEOUT_MS });
       delivered++;
     } catch (err) {
       failed++;
@@ -345,17 +476,21 @@ async function pushToDevice(deviceId, body) {
   return { delivered, failed };
 }
 
-function friendView(fid) {
+function friendView(fid, viewer = null) {
   const dev = deviceOfFid(fid);
   const p = dev ? profileOf(dev) : null;
   if (!p) return null;
+  // A block either way (trust.js) or "appear offline": shown as offline, last seen unknown.
+  if (viewer && (trustHooks.blocked(viewer, dev) || trustHooks.blocked(dev, viewer))) return { id: p.fid, name: p.name, status: 'offline', lastSeen: null };
+  if (p.invisible) return { id: p.fid, name: p.name, status: 'offline', lastSeen: null };
   const last = Math.max(p.lastSeen || 0, seen.get(dev) || 0) || null;
-  return { id: p.fid, name: p.name, status: statusOf(dev), lastSeen: online.has(dev) ? Date.now() : last };
+  const where = whereOf(dev);
+  return { id: p.fid, name: p.name, status: where.status, lastSeen: online.has(dev) ? Date.now() : last, ...(where.room ? { room: where.room } : {}) };
 }
 
 function listFor(deviceId) {
   const me = ensureProfile(deviceId);
-  const friends = me.friends.map(friendView).filter(Boolean);
+  const friends = me.friends.map(fid => friendView(fid, deviceId)).filter(Boolean);
   const incoming = me.incoming.map(r => {
     const dev = deviceOfFid(r.fid);
     const p = dev ? profileOf(dev) : null;
@@ -366,7 +501,7 @@ function listFor(deviceId) {
     const p = dev ? profileOf(dev) : null;
     return p ? { id: p.fid, name: p.name } : null;
   }).filter(Boolean);
-  return { success: true, code: me.code, friends, incoming, outgoing, turnPush: Boolean(me.turnPush), pushReady: me.subs.length > 0 };
+  return { success: true, code: me.code, friends, incoming, outgoing, turnPush: Boolean(me.turnPush), pushReady: me.subs.length > 0, invisible: Boolean(me.invisible) };
 }
 
 function makeFriends(a, b) {
@@ -389,6 +524,8 @@ function createRequest(fromDev, toDev) {
   const me = ensureProfile(fromDev);
   const them = profileOf(toDev);
   if (!them) return { success: false, error: 'No player with that code.' };
+  // Blocked by them (trust.js): looks sent, never delivered, so the block is not given away.
+  if (trustHooks.blocked(toDev, fromDev)) return { success: true, pending: true, name: them.name };
   if (me.friends.includes(them.fid)) return { success: true, already: true, name: them.name };
   if (me.incoming.some(r => r.fid === them.fid)) {
     if (me.friends.length >= MAX_FRIENDS || them.friends.length >= MAX_FRIENDS) {
@@ -412,8 +549,7 @@ function createRequest(fromDev, toDev) {
   if (deviceAway(toDev)) {
     pushToDevice(toDev, {
       kind: 'friend',
-      title: 'Friend request',
-      body: `${me.name} wants to add you as a friend.`,
+      text: ['friend', { name: me.name }],
       url: '/?friends=1',
       tag: `bingo-friend-${me.fid}`
     }).catch(() => {});
@@ -469,8 +605,8 @@ export function notifyTurn(room) {
     turnPushed.set(dev, { key, at: now });
     pushToDevice(dev, {
       kind: 'turn',
-      title: 'Your turn',
-      body: `It's your turn in room ${room.id}.`,
+      game: 'bingo',
+      text: ['bingoTurn', { room: room.id }],
       url: '/game',
       roomId: room.id,
       tag: `bingo-turn-${room.id}`
@@ -478,6 +614,99 @@ export function notifyTurn(room) {
   } catch (err) {
     console.warn('[Friends] notifyTurn failed:', err.message);
   }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Alerts for every game. A seat gets these only when "Turn alerts" is on for its device (the same
+// switch as the Bingo turn push), it has a push subscription, and it is not looking at the app:
+// no connection, or every window of the device in the background. One per seat per room per
+// minute, never for bots.
+// ---------------------------------------------------------------------------------------------
+let hiddenHook = () => {};
+// gameRooms.js: called when a connection holding a game seat goes to the background.
+export function onGameSeatHidden(fn) { hiddenHook = typeof fn === 'function' ? fn : () => {}; }
+
+function seatAway(dev, socketId, connected) {
+  if (connected === false || !socketId) return true;
+  // Unknown connection (no hello yet): treat as looking, like the Bingo turn push.
+  return online.get(dev)?.get(socketId)?.hidden === true;
+}
+
+function gameAlertAllowed(kind, code, playerId, dev, now) {
+  const p = profileOf(dev);
+  if (!p || !p.turnPush || !p.subs?.length) return false;
+  const key = `${kind}:${code}:${playerId}`;
+  const last = gamePushed.get(key);
+  if (last && now - last < GAME_ALERT_GAP_MS) return false;
+  gamePushed.set(key, now);
+  return true;
+}
+
+// seat: { id, deviceId, socketId, connected, isBot }. Returns true when a push went out.
+// kind: 'turn' | 'turnStart' | 'rematch' | 'match' | 'waiting'
+export function notifyGameAlert(kind, { gameId, code, seat, name = null, url = null } = {}) {
+  try {
+    if (!seat || seat.isBot || !code || !gameId) return false;
+    const dev = seat.deviceId;
+    if (!dev || typeof dev !== 'string') return false;
+    if (!seatAway(dev, seat.socketId, seat.connected)) return false;
+    const now = Date.now();
+    // Turn and "game started" share one throttle: both mean "your move".
+    const throttleKind = kind === 'turnStart' ? 'turn' : kind;
+    if (!gameAlertAllowed(throttleKind, code, seat.id, dev, now)) return false;
+    // A quick match starts the game at once: the match push already says "open it to play".
+    if (kind === 'match') gamePushed.set(`turn:${code}:${seat.id}`, now);
+    const pushKind = kind === 'turnStart' ? 'turn' : kind;
+    const target = url || `/play/${encodeURIComponent(gameId)}/room/${encodeURIComponent(code)}`;
+    pushToDevice(dev, {
+      kind: pushKind,
+      game: gameId,
+      text: [kind, { game: gameId, room: code, name: name || '' }],
+      url: target,
+      roomId: code,
+      gameId,
+      tag: `khelo-${pushKind}-${code}`
+    }).catch(() => {});
+    return true;
+  } catch (err) {
+    console.warn('[Friends] game alert failed:', err.message);
+    return false;
+  }
+}
+
+// Bingo: someone new took a seat in a room before the round; the other seated people who are
+// away hear that the room is waiting for them. Each new seat is announced once.
+export function notifyRoomWaiting(room, player) {
+  try {
+    if (!room || !player || room.status === 'playing' || player.isBot || String(player.id).startsWith('bot')) return;
+    const seatKey = `${room.id}:${player.id}`;
+    if (announcedSeats.has(seatKey)) return;
+    announcedSeats.set(seatKey, Date.now());
+    const m = members.get(room.id);
+    for (const other of Object.values(room.players || {})) {
+      if (!other || other.id === player.id || other.isBot || String(other.id).startsWith('bot')) continue;
+      const dev = m?.seats.get(other.id);
+      if (!dev) continue;
+      notifyGameAlert('waiting', {
+        gameId: 'bingo', code: room.id, name: player.name,
+        seat: { id: other.id, deviceId: dev, socketId: other.socketId, connected: other.connected !== false && Boolean(other.socketId) },
+        url: '/board-setup'
+      });
+    }
+  } catch (err) {
+    console.warn('[Friends] room waiting push failed:', err.message);
+  }
+}
+
+// Bingo quick match (matchmaking.js) seated this connection while its app is in the background.
+export function notifyBingoMatch(socket, roomId, playerId) {
+  const dev = socket?.data?.deviceId;
+  if (!dev || !roomId) return false;
+  return notifyGameAlert('match', {
+    gameId: 'bingo', code: roomId,
+    seat: { id: playerId || socket.id, deviceId: dev, socketId: socket.id, connected: true },
+    url: '/board-setup'
+  });
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -519,7 +748,7 @@ export function registerFriends(app, io, { getRoom, ready } = {}) {
       return ensureProfile(dev);
     };
 
-    on('presence:hello', ({ deviceId, name, hidden, turnPush }, cb) => {
+    on('presence:hello', ({ deviceId, name, hidden, turnPush, lang }, cb) => {
       if (typeof deviceId !== 'string' || !DEVICE_ID_RE.test(deviceId)) return cb({ success: false, error: 'Bad device id.' });
       const prev = socket.data.deviceId;
       if (prev && prev !== deviceId) {
@@ -531,16 +760,18 @@ export function registerFriends(app, io, { getRoom, ready } = {}) {
       // Presence only: an existing profile picks up a changed name or setting; a device with no
       // profile yet is remembered in memory until its first friends action.
       const p = profileOf(deviceId);
-      const clean = cleanName(name);
+      const clean = trustHooks.forcedName(deviceId) || cleanName(name);
       if (p) {
         let dirty = false;
         if (clean && clean !== p.name) { p.name = clean; dirty = true; }
         if (typeof turnPush === 'boolean' && p.turnPush !== turnPush) { p.turnPush = turnPush; dirty = true; }
+        if ((lang === 'en' || lang === 'hi') && p.lang !== lang) { p.lang = lang; dirty = true; }
         if (dirty) save();
       } else {
         setMeta(deviceId, {
           ...(clean ? { name: clean } : {}),
-          ...(typeof turnPush === 'boolean' ? { turnPush } : {})
+          ...(typeof turnPush === 'boolean' ? { turnPush } : {}),
+          ...(lang === 'en' || lang === 'hi' ? { lang } : {})
         });
       }
       seen.set(deviceId, Date.now());
@@ -561,14 +792,20 @@ export function registerFriends(app, io, { getRoom, ready } = {}) {
       if (entry && entry.hidden) {
         const room = socket.data.roomId ? getRoomRef(socket.data.roomId) : null;
         if (room) notifyTurn(room);
+        // A Khelo game seat on this connection (gameRooms.js) gets the same check.
+        if (socket.data.g) { try { hiddenHook(socket); } catch {} }
       }
       cb({ success: true });
     });
 
-    on('presence:prefs', ({ turnPush }, cb) => {
+    on('presence:prefs', ({ turnPush, lang }, cb) => {
       if (needMe(cb)) return;
+      const cleanLang = lang === 'en' || lang === 'hi' ? lang : null;
       let p = profileOf(me());
+      if (p && cleanLang && p.lang !== cleanLang) { p.lang = cleanLang; save(); }
       if (!p) {
+        if (cleanLang) setMeta(me(), { lang: cleanLang });
+        if (typeof turnPush !== 'boolean') return cb({ success: true });
         if (typeof turnPush === 'boolean') setMeta(me(), { turnPush });
         // Turn alerts on with a push subscription already known: that needs a stored profile.
         if (turnPush === true && meta.get(me())?.sub) {
@@ -579,10 +816,28 @@ export function registerFriends(app, io, { getRoom, ready } = {}) {
         }
       }
       if (typeof turnPush === 'boolean' && p.turnPush !== turnPush) { p.turnPush = turnPush; save(); }
-      cb({ success: true, turnPush: Boolean(p.turnPush) });
+      cb({ success: true, turnPush: Boolean(p.turnPush), lang: langOf(p.lang) });
     });
 
     // Associate this device with a push subscription (made by the existing /api/push flow).
+    // "Appear offline": friends see this device as offline and cannot see its room.
+    on('presence:invisible', ({ invisible }, cb) => {
+      if (needMe(cb)) return;
+      if (typeof invisible !== 'boolean') return cb({ success: false, error: 'Bad setting.' });
+      const p = myProfile(cb);
+      if (!p) return;
+      if (Boolean(p.invisible) !== invisible) {
+        if (invisible) p.invisible = true; else delete p.invisible;
+        save();
+        // Friends' open lists refetch (announcePresence works while invisible too).
+        for (const fid of p.friends) {
+          const dev = deviceOfFid(fid);
+          if (dev && online.has(dev)) emitToDevice(dev, 'friends:changed', { kind: 'presence' });
+        }
+      }
+      cb({ success: true, invisible: Boolean(p.invisible) });
+    });
+
     on('push:device', ({ subscription }, cb) => {
       if (needMe(cb)) return;
       if (!isValidSubscription(subscription)) return cb({ success: false, error: 'Invalid push subscription.' });
@@ -723,6 +978,7 @@ export function registerFriends(app, io, { getRoom, ready } = {}) {
       if (!room || !seat || seat.socketId !== socket.id) return cb({ success: false, error: 'Create or join a room first.' });
       if (room.status === 'playing') return cb({ success: false, error: 'Invite friends before the round starts or between rounds.' });
       if (Object.keys(room.players || {}).length >= MAX_PLAYERS) return cb({ success: false, error: 'The room is full.' });
+      if (trustHooks.blocked(dev, me())) return cb({ success: true, delivered: false, pushed: false });
       const pairKey = `${me()}>${dev}`;
       const last = lastInvite.get(pairKey);
       if (last && Date.now() - last < INVITE_SAME_FRIEND_MS) return cb({ success: true, throttled: true });
@@ -737,8 +993,8 @@ export function registerFriends(app, io, { getRoom, ready } = {}) {
         pushed = true;
         pushToDevice(dev, {
           kind: 'invite',
-          title: 'Room invite',
-          body: `${fromName} invited you to room ${room.id}.`,
+          game: 'bingo',
+          text: ['invite', { game: 'bingo', name: fromName, room: room.id }],
           url: `/lobby?room=${encodeURIComponent(room.id)}`,
           roomId: room.id,
           tag: `bingo-invite-${room.id}`
@@ -759,4 +1015,153 @@ export function registerFriends(app, io, { getRoom, ready } = {}) {
       }
     });
   });
+}
+
+// Invite a friend to a Khelo game room (gameRooms.js). The same rules and throttles as a Bingo
+// room invite; the room's own checks (seat free, not mid-game) are done by the caller.
+// Returns the ack sent to the inviter.
+export function inviteToGameRoom(socket, { id, code, gameId, fromName }) {
+  try {
+    const myDev = socket?.data?.deviceId || null;
+    if (!myDev) return { success: false, error: 'Not connected yet. Try again in a moment.' };
+    if (!FRIEND_ID_RE.test(String(id || ''))) return { success: false, error: 'Friend not found.' };
+    const mine = profileOf(myDev);
+    const dev = deviceOfFid(id);
+    if (!mine || !dev || !mine.friends.includes(id)) return { success: false, error: 'You can only invite friends.' };
+    if (trustHooks.blocked(dev, myDev)) return { success: true, delivered: false, pushed: false };
+    const pairKey = `${myDev}>${dev}`;
+    const last = lastInvite.get(pairKey);
+    if (last && Date.now() - last < INVITE_SAME_FRIEND_MS) return { success: true, throttled: true };
+    if (limited('invite', myDev, INVITE_WINDOW_MS, INVITE_MAX)) return { success: false, error: 'Too many invites for now. Try again later.' };
+    lastInvite.set(pairKey, Date.now());
+    const name = cleanName(fromName) || mine.name;
+    const live = socketsOf(dev);
+    for (const s of live) s.emit('friends:invite', { fromId: mine.fid, fromName: name, roomId: code, gameId, at: Date.now() });
+    let pushed = false;
+    if (deviceAway(dev)) {
+      pushed = true;
+      pushToDevice(dev, {
+        kind: 'invite',
+        game: gameId,
+        text: ['invite', { game: gameId, name, room: code }],
+        url: `/play/${encodeURIComponent(gameId)}/room/${encodeURIComponent(code)}`,
+        roomId: code,
+        tag: `khelo-invite-${code}`
+      }).catch(() => {});
+    }
+    return { success: true, delivered: live.length > 0, pushed };
+  } catch (err) {
+    console.warn('[Friends] game invite failed:', err.message);
+    return { success: false, error: 'Something went wrong on the server. Try again.' };
+  }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Hooks for trust.js (recovery codes, block, admin rename). Set once by trust.js at load, so this
+// file does not import it back.
+// ---------------------------------------------------------------------------------------------
+const trustHooks = { blocked: () => false, forcedName: () => null };
+export function setTrustHooks(h = {}) {
+  if (typeof h.blocked === 'function') trustHooks.blocked = h.blocked;
+  if (typeof h.forcedName === 'function') trustHooks.forcedName = h.forcedName;
+}
+
+// Recovery: the profile (friend id, code, friends, requests, push subscriptions) moves from one
+// device id to another. A profile the new device already had is dropped and unlinked from others.
+export function moveFriendsProfile(fromDev, toDev) {
+  if (!fromDev || !toDev || fromDev === toDev) return false;
+  const data = getData();
+  const old = profileOf(toDev);
+  if (old) {
+    for (const p of Object.values(data.profiles)) {
+      if (!p || p === old) continue;
+      if (Array.isArray(p.friends)) p.friends = p.friends.filter(f => f !== old.fid);
+      if (Array.isArray(p.outgoing)) p.outgoing = p.outgoing.filter(f => f !== old.fid);
+      if (Array.isArray(p.incoming)) p.incoming = p.incoming.filter(r => r.fid !== old.fid);
+    }
+    byFid.delete(old.fid);
+    byCode.delete(old.code);
+    delete data.profiles[toDev];
+  }
+  const p = profileOf(fromDev);
+  if (p) {
+    delete data.profiles[fromDev];
+    data.profiles[toDev] = p;
+    byFid.set(p.fid, toDev);
+    byCode.set(p.code, toDev);
+    p.lastSeen = Date.now();
+  }
+  meta.delete(fromDev);
+  seen.delete(fromDev);
+  save();
+  return Boolean(p);
+}
+
+// Block: two devices stop being friends, and open requests between them are dropped.
+export function unfriendDevices(a, b) {
+  const pa = profileOf(a);
+  const pb = profileOf(b);
+  if (!pa || !pb) return false;
+  const before = JSON.stringify([pa.friends, pa.incoming, pa.outgoing, pb.friends, pb.incoming, pb.outgoing]);
+  pa.friends = (pa.friends || []).filter(f => f !== pb.fid);
+  pb.friends = (pb.friends || []).filter(f => f !== pa.fid);
+  pa.outgoing = (pa.outgoing || []).filter(f => f !== pb.fid);
+  pb.outgoing = (pb.outgoing || []).filter(f => f !== pa.fid);
+  pa.incoming = (pa.incoming || []).filter(r => r.fid !== pb.fid);
+  pb.incoming = (pb.incoming || []).filter(r => r.fid !== pa.fid);
+  if (JSON.stringify([pa.friends, pa.incoming, pa.outgoing, pb.friends, pb.incoming, pb.outgoing]) === before) return false;
+  save();
+  emitToDevice(a, 'friends:changed', { kind: 'list' });
+  emitToDevice(b, 'friends:changed', { kind: 'list' });
+  return true;
+}
+
+export function socketIdsOfDevice(deviceId) {
+  return socketsOf(deviceId).map(s => s.id);
+}
+export function notifyDevice(deviceId, event, payload) {
+  emitToDevice(deviceId, event, payload);
+}
+// The device that took a seat in a Bingo room (noteSeat), or null.
+export function bingoSeatDevice(roomId, playerId) {
+  return members.get(roomId)?.seats.get(playerId) || null;
+}
+export function bingoRoomSeats(roomId) {
+  return members.get(roomId)?.seats || new Map();
+}
+// The stored display name for a device (recovery copies it), or null.
+export function profileName(deviceId) {
+  return profileOf(deviceId)?.name || null;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Hooks for social.js (recent players, head-to-head, watching a friend's room).
+// ---------------------------------------------------------------------------------------------
+export function setGameRoomResolver(fn) { if (typeof fn === 'function') gameRoomRef = fn; }
+export function deviceOfFriendId(fid) {
+  return FRIEND_ID_RE.test(String(fid || '')) ? deviceOfFid(fid) || null : null;
+}
+export function friendIdOfDevice(deviceId) {
+  return profileOf(deviceId)?.fid || null;
+}
+export function areFriends(a, b) {
+  const pa = a ? profileOf(a) : null;
+  const pb = b ? profileOf(b) : null;
+  return Boolean(pa && pb && pa.friends.includes(pb.fid) && pb.friends.includes(pa.fid));
+}
+export function isInvisible(deviceId) {
+  return Boolean(profileOf(deviceId)?.invisible);
+}
+// A friend request to someone this device played with (social.js checked that). New profiles are
+// rate limited per address like every other first friends action.
+export function requestFriendByDevice(fromDev, toDev, name, socket = null) {
+  if (!fromDev || !toDev) return { success: false, error: 'Player not found.' };
+  if (toDev === fromDev) return { success: false, error: 'That is you.' };
+  const fresh = !profileOf(fromDev) || !profileOf(toDev);
+  if (fresh && limited('newprofile', socket ? socketIp(socket) : 'social', NEW_PROFILE_WINDOW_MS, NEW_PROFILE_MAX)) {
+    return { success: false, error: 'Too many new players from this network. Try again later.' };
+  }
+  ensureProfile(fromDev);
+  if (!profileOf(toDev)) ensureProfile(toDev, cleanName(name));
+  return createRequest(fromDev, toDev);
 }

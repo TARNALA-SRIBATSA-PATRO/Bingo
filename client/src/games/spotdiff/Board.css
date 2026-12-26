@@ -1,0 +1,25 @@
+/* Spot the Difference. Tokens from App.css only. */
+.sp {
+  display: flex; flex-direction: column; gap: 6px; width: 100%; height: 100%; min-height: 0; max-width: 1100px; margin: 0 auto;
+  padding: 4px 8px 8px; box-sizing: border-box; font-family: var(--font); color: var(--ink);
+  user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+}
+.sp-stage { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; overflow: hidden; }
+.sp-stage.wide { flex-direction: row; }
+.sp-frame { flex: none; padding: 4px; border-radius: var(--radius-sm); box-shadow: 0 6px 14px color-mix(in srgb, var(--edge) 70%, transparent); }
+.sp-pic { position: relative; touch-action: manipulation; cursor: pointer; overflow: hidden; border-radius: 2px; }
+.sp-pic canvas, .sp-pic svg { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
+.sp-pic svg { pointer-events: none; }
+.sp-mark ellipse { fill: none; stroke: var(--bad); stroke-width: 12; stroke-dasharray: 1; animation: sp-draw 420ms var(--ease); }
+.sp-mark.hint ellipse { stroke: var(--brass); }
+.sp-mark ellipse.under, .sp-mark.hint ellipse.under { stroke: var(--ink); stroke-width: 22; stroke-dasharray: none; animation: none; }
+.sp-missed { fill: none; stroke: var(--brass); stroke-width: 10; stroke-dasharray: 24 18; }
+.sp-cross { fill: none; stroke: var(--bad); stroke-width: 16; stroke-linecap: round; }
+.sp-penalty { font-style: normal; font-weight: 700; color: var(--bad); }
+.sp-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex: none; }
+.sp-foot p { margin: 0; font-size: 14px; font-weight: 600; }
+@keyframes sp-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+html.lite .sp-mark ellipse { animation: none; }
+html.lite .sp-frame { box-shadow: none; }
+@media (prefers-reduced-motion: reduce) { .sp-mark ellipse { animation: none; } }
+@media (max-height: 460px) { .sp-foot { min-height: 44px; } }

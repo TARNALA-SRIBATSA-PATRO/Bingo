@@ -1,0 +1,34 @@
+{
+ "version": 1,
+ "method": "cross-entropy self-play",
+ "generations": 8,
+ "population": 16,
+ "weights": {
+  "own": 1.394,
+  "opp": -0.396,
+  "foul": -1.232,
+  "cover": 0.853,
+  "pending": 0.643,
+  "keep": 0.445,
+  "leaveOwn": -0.701,
+  "leaveOpp": 0.573,
+  "blockOwn": -0.189
+ },
+ "eval": {
+  "learnedVsDefault_hard": {
+   "wins": 45,
+   "games": 60,
+   "rate": 0.75
+  },
+  "hardVsMedium": {
+   "wins": 54,
+   "games": 60,
+   "rate": 0.9
+  },
+  "mediumVsEasy": {
+   "wins": 52,
+   "games": 60,
+   "rate": 0.867
+  }
+ }
+}

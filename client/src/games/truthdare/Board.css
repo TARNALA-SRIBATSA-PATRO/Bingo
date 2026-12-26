@@ -1,0 +1,31 @@
+.td-turn { flex: none; font-size: 12px; color: var(--ink-2); }
+.td-stage { flex: 1 1 200px; min-height: 190px; position: relative; container-type: size; }
+.td-table { position: absolute; left: 50%; top: 50%; width: min(76cqw, 76cqh); aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; }
+.td-bottle { position: absolute; left: 34%; top: 7%; width: 32%; height: 86%; transform-origin: 50% 50%; will-change: transform; }
+.td-bottle svg { width: 100%; height: 100%; display: block; }
+.td-shadow { fill: rgba(0, 0, 0, 0.3); }
+.td-glass { fill: color-mix(in srgb, var(--ok) 78%, #000); stroke: color-mix(in srgb, var(--ok) 50%, #000); stroke-width: 1.5; }
+.td-cork { fill: var(--brass-deep); }
+.td-label { fill: var(--ink); opacity: 0.9; }
+.td-shine { stroke: #fff; stroke-width: 3; stroke-linecap: round; opacity: 0.45; }
+.td-seat {
+  position: absolute; transform: translate(-50%, -50%); max-width: 26cqw; min-width: 46px; padding: 3px 7px; display: flex; flex-direction: column; align-items: center;
+  border-radius: var(--radius); background: var(--surface); border: 2px solid var(--pc); font-size: 12px; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
+}
+.td-seat span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.td-seat b { font-size: 14px; }
+.td-seat.is-target { background: var(--surface-3); box-shadow: 0 0 0 3px var(--brass), 0 3px 8px rgba(0, 0, 0, 0.35); }
+.td-seat.is-left { opacity: 0.4; }
+.td-card { flex: none; align-self: center; width: min(100%, 360px); }
+.td-kind { font-size: 12px; font-weight: 600; opacity: 0.75; }
+.td-prompt { font-size: 18px; font-weight: 700; }
+.td-add { flex: none; align-self: center; font-size: 13px; }
+/* Room for a prompt card, its buttons and the add button from the start; the dock then keeps its tallest height. */
+.td-dock { flex: none; display: flex; flex-direction: column; gap: 6px; min-width: 0; min-height: 185px; }
+.td-form { flex: none; display: flex; flex-direction: column; gap: 6px; }
+@media (orientation: landscape) and (max-height: 620px) {
+  .pk-root.td-root { max-width: 980px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-auto-rows: min-content; align-content: start; }
+  .td-root > * { grid-column: 2; }
+  .td-dock { min-height: 0; }
+  .td-root > .td-stage { grid-column: 1; grid-row: 1 / span 8; align-self: stretch; min-height: 180px; height: 100%; }
+}

@@ -3,41 +3,54 @@
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 /*
-  Theme: a bingo hall at night. Dark felt-green surfaces, cream text,
-  one brass accent for calls and primary actions. Flat surfaces with
-  1px borders; no blur, gradients or glows.
+  Theme: "royal night". Deep indigo surfaces (calm, trustworthy, easy on the eyes and on OLED
+  batteries over long sessions), soft lavender-white text, and one marigold accent for calls,
+  rewards and primary actions (warm, festive, the complement of indigo so it always pops).
+  The --brass-* names are kept so every board and the realism kit pick the new colours up.
+  Flat surfaces with 1px borders; the only gradient is the soft violet lamp at the top.
 */
 :root {
-  --bg: #0e1612;
-  --bg-raised: #15201a;
-  --surface: #1b2a21;
-  --surface-2: #223429;
-  --surface-3: #2a3f33;
-  --line: #2c3f34;
-  --line-strong: #3f5848;
+  --bg: #100e26;
+  --bg-raised: #17143a;
+  --surface: #1e1a48;
+  --surface-2: #262157;
+  --surface-3: #2f2966;
+  --line: #2e2960;
+  --line-strong: #6d65b5; /* 3:1 against surfaces (WCAG 1.4.11) */
 
-  --ink: #f3efe4;
-  --ink-2: #c3ccc0;
-  --ink-3: #8e9c90;
+  --ink: #f7f4ff;
+  --ink-2: #cdc7ea;
+  --ink-3: #9d96c8;
 
-  --brass: #f0b63a;
-  --brass-deep: #cf951c;
-  --brass-ink: #241a05;
-  --brass-soft: rgba(240, 182, 58, 0.14);
+  --brass: #ffb627;
+  --brass-deep: #e08f00;
+  --brass-ink: #2a1700;
+  --brass-soft: color-mix(in srgb, var(--brass) 14%, transparent);
+  --brass-line: color-mix(in srgb, var(--brass) 40%, transparent);
+  --brass-hover: color-mix(in srgb, var(--brass) 82%, #fff);
 
-  --ok: #5fc585;
-  --ok-soft: rgba(95, 197, 133, 0.14);
-  --bad: #e3684f;
-  --bad-soft: rgba(227, 104, 79, 0.14);
-  --info: #6fb4e0;
-  --info-soft: rgba(111, 180, 224, 0.14);
+  --ok: #4fd18b;
+  --ok-soft: color-mix(in srgb, var(--ok) 14%, transparent);
+  --bad: #ff6f61;
+  --bad-soft: color-mix(in srgb, var(--bad) 14%, transparent);
+  --info: #5cc8ff;
+  --info-soft: color-mix(in srgb, var(--info) 14%, transparent);
 
   --radius-sm: 6px;
   --radius: 10px;
   --radius-lg: 14px;
 
   --shadow-float: 0 12px 32px rgba(0, 0, 0, 0.45);
-  --edge: #08100b;
+  --edge: #08061a;
+  --glow: #2c1f62;
+  --scrim: color-mix(in srgb, var(--edge) 80%, transparent);
+  --glow-top: radial-gradient(ellipse 120% 60% at 50% -12%, var(--glow) 0%, transparent 62%);
+  --glow-warm: radial-gradient(ellipse 70% 45% at 100% 105%, color-mix(in srgb, var(--brass) 10%, transparent) 0%, transparent 70%);
+  --vignette: radial-gradient(ellipse 130% 100% at 50% 40%, transparent 55%, color-mix(in srgb, var(--edge) 70%, transparent) 100%);
+  /* One layer (so a single background-size applies): a faint diamond lattice. */
+  --jaali: conic-gradient(from 45deg, color-mix(in srgb, var(--ink) 2.5%, transparent) 0 25%, transparent 0 50%, color-mix(in srgb, var(--ink) 2.5%, transparent) 0 75%, transparent 0);
+  --panel-fill: linear-gradient(180deg, color-mix(in srgb, var(--surface-2) 65%, var(--surface)) 0%, var(--surface) 55%);
+  --panel-shadow: inset 0 1px 0 color-mix(in srgb, var(--ink) 8%, transparent), 0 10px 28px color-mix(in srgb, var(--edge) 55%, transparent);
 
   --font: 'Rubik', 'Noto Sans Devanagari', 'Nirmala UI', 'Mangal', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
@@ -62,7 +75,7 @@
 html, body, #root {
   height: 100%;
   font-family: var(--font);
-  background: var(--bg);
+  background-color: var(--bg);
   color: var(--ink);
   overflow-x: hidden;
   overscroll-behavior-y: none;
@@ -70,12 +83,19 @@ html, body, #root {
   -webkit-font-smoothing: antialiased;
 }
 
+/* The room behind every screen: a violet lamp at the top, a warm marigold bounce at the bottom
+   corner, a faint jaali (lattice) pattern and a vignette, so no page is one flat colour. #root
+   stays transparent so this shows through; html.lite keeps the colours but drops the pattern. */
+#root { background: transparent; }
 body {
   line-height: 1.5;
-  /* One soft pool of light at the top, like a lamp over a felt table. */
-  background-image: radial-gradient(ellipse 120% 70% at 50% -10%, #1a2c22 0%, var(--bg) 60%);
+  background-color: var(--bg);
+  background-image: var(--vignette), var(--glow-warm), var(--glow-top), var(--jaali);
+  background-size: auto, auto, auto, 30px 30px;
   background-attachment: fixed;
 }
+html.lite body { background-image: var(--glow-top); background-attachment: scroll; }
+
 
 .app-wrapper {
   min-height: calc(100vh / var(--zoom, 1));
@@ -158,7 +178,7 @@ button {
 .btn svg { flex-shrink: 0; }
 
 .btn-primary { background: var(--brass); color: var(--brass-ink); border-color: var(--brass); box-shadow: 0 3px 0 var(--brass-deep); }
-.btn-primary:hover:not(:disabled) { background: #f6c45a; border-color: #f6c45a; }
+.btn-primary:hover:not(:disabled) { background: var(--brass-hover); border-color: var(--brass-hover); }
 .btn-primary:active:not(:disabled) { background: var(--brass-deep); border-color: var(--brass-deep); box-shadow: 0 1px 0 var(--brass-deep); transform: translateY(2px); }
 
 .btn-secondary { background: var(--surface-2); border-color: var(--line-strong); box-shadow: 0 3px 0 var(--edge); }
@@ -171,13 +191,13 @@ button {
 .btn-ghost { background: transparent; color: var(--ink-2); }
 .btn-ghost:hover:not(:disabled) { background: var(--surface-2); color: var(--ink); }
 
-.btn-accent { background: var(--brass-soft); color: var(--brass); border-color: rgba(240, 182, 58, 0.4); }
-.btn-accent:hover:not(:disabled) { background: rgba(240, 182, 58, 0.22); }
+.btn-accent { background: var(--brass-soft); color: var(--brass); border-color: var(--brass-line); }
+.btn-accent:hover:not(:disabled) { background: color-mix(in srgb, var(--brass) 22%, transparent); }
 
-.btn-danger { background: transparent; color: var(--bad); border-color: rgba(227, 104, 79, 0.5); }
+.btn-danger { background: transparent; color: var(--bad); border-color: color-mix(in srgb, var(--bad) 50%, transparent); }
 .btn-danger:hover:not(:disabled) { background: var(--bad-soft); }
 
-.btn-success { background: var(--ok-soft); color: var(--ok); border-color: rgba(95, 197, 133, 0.4); }
+.btn-success { background: var(--ok-soft); color: var(--ok); border-color: color-mix(in srgb, var(--ok) 40%, transparent); }
 
 .btn-large { min-height: 52px; padding: 0 26px; font-size: 1.05rem; }
 .btn-sm { min-height: 38px; padding: 0 14px; font-size: 0.875rem; border-radius: var(--radius-sm); }
@@ -203,7 +223,7 @@ button {
 .icon-btn.plain { border-color: transparent; background: transparent; }
 .icon-btn.plain:hover { background: var(--surface-2); }
 
-.leave-btn:hover { color: var(--bad); border-color: rgba(227, 104, 79, 0.5); background: var(--bad-soft); }
+.leave-btn:hover { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 50%, transparent); background: var(--bad-soft); }
 
 /* Inputs */
 input[type="text"], input[type="number"], select {
@@ -233,7 +253,7 @@ input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; marg
   gap: 8px;
   padding: 10px 12px;
   border-radius: var(--radius-sm);
-  border: 1px solid rgba(227, 104, 79, 0.4);
+  border: 1px solid color-mix(in srgb, var(--bad) 40%, transparent);
   background: var(--bad-soft);
   color: var(--bad);
   font-size: 0.875rem;
@@ -260,15 +280,15 @@ input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; marg
   border: 1px solid var(--line-strong);
   background: var(--surface-2);
   color: var(--ink-2);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 600;
   line-height: 1.5;
   white-space: nowrap;
 }
-.tag-brass { background: var(--brass-soft); border-color: rgba(240, 182, 58, 0.4); color: var(--brass); }
-.tag-ok { background: var(--ok-soft); border-color: rgba(95, 197, 133, 0.4); color: var(--ok); }
-.tag-bad { background: var(--bad-soft); border-color: rgba(227, 104, 79, 0.4); color: var(--bad); }
-.tag-info { background: var(--info-soft); border-color: rgba(111, 180, 224, 0.4); color: var(--info); }
+.tag-brass { background: var(--brass-soft); border-color: var(--brass-line); color: var(--brass); }
+.tag-ok { background: var(--ok-soft); border-color: color-mix(in srgb, var(--ok) 40%, transparent); color: var(--ok); }
+.tag-bad { background: var(--bad-soft); border-color: color-mix(in srgb, var(--bad) 40%, transparent); color: var(--bad); }
+.tag-info { background: var(--info-soft); border-color: color-mix(in srgb, var(--info) 40%, transparent); color: var(--info); }
 
 /* Brand mark: five tiles, like the letters on a bingo card. */
 .brand {
@@ -304,7 +324,7 @@ input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; marg
   padding: 16px;
   padding-top: calc(16px + var(--safe-top));
   padding-bottom: calc(16px + var(--safe-bottom));
-  background: rgba(6, 10, 8, 0.78);
+  background: var(--scrim);
   animation: fade-in var(--t) var(--ease);
 }
 .modal-content {
@@ -378,3 +398,38 @@ html.lite *, html.lite *::before, html.lite *::after {
 .route-loading.is-inline { position: fixed; inset: 0; min-height: 0; z-index: 1040; pointer-events: none; }
 .route-loading .update-toast-spinner { width: 28px; height: 28px; border-width: 3px; }
 @keyframes route-loading-in { from { visibility: hidden; } to { visibility: visible; } }
+
+/* App feel, not a web page: no tap flash, no double-tap zoom, no bounce or pull-to-refresh, no
+   long-press text selection, callout or image drag on game screens. Text fields and chat keep
+   normal selection; keyboard focus rings stay (see :focus-visible above). */
+html {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+html, body, #root { overscroll-behavior: none; }
+img, svg { -webkit-user-drag: none; user-drag: none; }
+.room-page, .play-page, .hub, .game-page, .board-setup-page {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.room-page :is(input, textarea, [contenteditable="true"], .chat-message, .chat-msg, .room-code),
+.play-page :is(input, textarea),
+.hub :is(input, textarea, .faq-item p) {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+}
+
+/* Material: raised surfaces get a lit top edge and a soft drop, like lacquered boards. */
+.card, .modal-content {
+  background: var(--panel-fill);
+  box-shadow: var(--panel-shadow);
+}
+
+/* Full-height side sheets (menu, friends) share the room's lamp at their top. */
+html .app-menu,
+html .friends-panel {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--glow) 60%, var(--surface)) 0%, var(--surface) 260px);
+  box-shadow: -12px 0 32px color-mix(in srgb, var(--edge) 55%, transparent);
+}

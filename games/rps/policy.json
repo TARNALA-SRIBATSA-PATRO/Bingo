@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "trainedAt": "2026-12-18",
+  "method": "random search + coordinate refinement of online multiplicative-weights expert mixture, scored by simulated matches vs scripted strategies",
+  "params": {
+    "eta": 1.5,
+    "decay": 1,
+    "wDecay": 0.7,
+    "floor": 0.06,
+    "alpha": 0.4,
+    "ngrams": [
+      1,
+      2,
+      3
+    ],
+    "experts": [
+      "freq",
+      "ngram",
+      "pair",
+      "myrel",
+      "wsls"
+    ]
+  },
+  "eval": {
+    "firstTo3": {
+      "biased": 0.65,
+      "cycling": 0.743,
+      "winStayLoseShift": 0.93,
+      "copyLast": 0.92,
+      "beatLast": 0.927,
+      "random": 0.494
+    },
+    "firstTo5": {
+      "biased": 0.737,
+      "cycling": 0.971,
+      "winStayLoseShift": 0.996,
+      "copyLast": 0.99,
+      "beatLast": 0.994,
+      "random": 0.488
+    },
+    "firstTo7": {
+      "biased": 0.8,
+      "cycling": 0.999,
+      "winStayLoseShift": 1,
+      "copyLast": 1,
+      "beatLast": 0.999,
+      "random": 0.494
+    }
+  }
+}

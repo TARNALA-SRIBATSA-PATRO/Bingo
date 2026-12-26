@@ -1,0 +1,7 @@
+/* Help page rows (HelpPage.jsx); the page frame is LegalPage.css. */
+.help-card { display: flex; flex-direction: column; gap: 24px; overflow-wrap: anywhere; text-align: left; }
+.help-group h2 { margin: 0 0 4px; font-size: 1.05rem; color: var(--ink); }
+.help-group details { border-bottom: 1px solid var(--line); }
+.help-group summary { min-height: 44px; padding: 12px 0; font-weight: 600; font-size: 0.95rem; line-height: 1.4; color: var(--ink); cursor: pointer; }
+.help-group summary:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+.help-group p { margin: 0 0 14px; font-size: 0.95rem; line-height: 1.6; color: var(--ink-2); }

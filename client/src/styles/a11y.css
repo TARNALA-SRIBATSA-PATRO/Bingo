@@ -1,0 +1,62 @@
+/*
+  Accessibility floor for the screens around the games: 44px targets, 12px text and no cut-off
+  copy. !important only on min sizes, so it holds over per-screen and lazy-loaded rules.
+*/
+.icon-btn.sm, .event-bar-close, .announcement-close, .pwa-ios-close, .pwa-name-close-btn,
+.share-close-btn, .support-close-btn, .legal-modal-close-btn, .rematch-close,
+.reaction-picker-menu button, .kick-btn, .chat-reaction-btn, .difficulty-label {
+  min-width: 44px !important;
+  min-height: 44px !important;
+}
+.btn-sm, .btn.back-btn, .waiting-host .btn, .coach-tip .btn, .tut-actions .btn,
+.between-actions .btn, .round-bar-actions .btn, .friends-actions .btn-sm, .friend-add-btn,
+.conn-bar-btn, .room-friends .btn-sm, .style-option, .mode-seg-btn, .pattern-chip,
+.room-seg-btn, .friends-tab, .friends-input, .app-menu-select, .profile-view, .tutp-speed,
+.tutp-lang > button, .tutp-scrub, .support-device, .event-bar-main, .share-link-input,
+.chat-to select, .chat-input-row input {
+  min-height: 44px !important;
+}
+
+/* Small chips keep their size; the press area around them is 44px. */
+.chat-from-btn, .report-player-btn, .strip-chip .voice-talk-btn,
+.strip-chip .reaction-picker-btn, .guide-toggle { position: relative; }
+.chat-from-btn::after, .strip-chip .voice-talk-btn::after,
+.strip-chip .reaction-picker-btn::after, .guide-toggle::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100%, 44px);
+  height: max(100%, 44px);
+  transform: translate(-50%, -50%);
+}
+
+.footer-legal-link { display: inline-flex; align-items: center; min-height: 44px; }
+
+/* Text stays at 12px or more. */
+html body .legal-badge, html body .ps-ach-text small, html body .ps-ach-count,
+html body .ps-streak-best small, html body .tutp-chapter-n, html body .tutp-chapter-t { font-size: 12px; }
+
+/* Copy wraps instead of ending in an ellipsis. */
+html body .event-bar-text { flex-wrap: wrap; white-space: normal; row-gap: 0; }
+html body .event-bar-name { flex-shrink: 0; max-width: 100%; overflow-wrap: anywhere; }
+html body .event-bar-copy { overflow: visible; }
+html body .event-row-desc, html body .event-row-name, html body .play-head-text p,
+html body .play-head-text h1 { overflow: visible; white-space: normal; display: block; -webkit-line-clamp: unset; }
+html body .hub-grid .hub-card-tag { display: block; overflow: visible; -webkit-line-clamp: unset; }
+
+/* Brass on the darkest ink: the event count on the brass plate reads at 4.5:1. */
+html body .event-bar .event-bar-progress { background: var(--edge); }
+html body .event-bar .event-bar-copy { color: var(--brass-ink); }
+html body .room-player .room-tag { color: var(--ink); }
+/* A player name stays on one line and ends in an ellipsis: breaking inside a word ("Subh/o") read
+   worse, and a second line grew the chip into the controls under it. The full name is in the chip's
+   title and in the result sheet. */
+html body .room-player .room-player-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.15; }
+/* Short landscape screens tighten the lobby form; its targets stay 44px. */
+html body .mode-tab, html body .form-group input, html body .setup-sheet-btn { min-height: 44px !important; }
+html body .tutp-caption small { font-size: 12px; }
+html body .mini-letters span { font-size: 12px; }
+/* On a narrow phone the event count gives way, so the event name is not broken into pieces. */
+html body .event-bar-text { min-width: min(7em, 100%); }
+html body .event-bar .event-bar-progress { flex-shrink: 1; min-width: 0; white-space: normal; height: auto; line-height: 1.3; }

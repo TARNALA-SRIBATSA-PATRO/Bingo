@@ -26,10 +26,10 @@
   to { opacity: 1; transform: translate(-50%, 0); }
 }
 
-.notif-success { border-color: rgba(95, 197, 133, 0.5); }
+.notif-success { border-color: color-mix(in srgb, var(--ok) 50%, transparent); }
 .notif-success svg { color: var(--ok); }
-.notif-error { border-color: rgba(227, 104, 79, 0.5); }
+.notif-error { border-color: color-mix(in srgb, var(--bad) 50%, transparent); }
 .notif-error svg { color: var(--bad); }
-.notif-warning { border-color: rgba(240, 182, 58, 0.5); }
+.notif-warning { border-color: color-mix(in srgb, var(--brass) 50%, transparent); }
 .notif-warning svg { color: var(--brass); }
 .notif-info svg { color: var(--info); }

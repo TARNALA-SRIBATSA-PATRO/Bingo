@@ -1,4 +1,5 @@
 // Anonymous Secret User ID, Device Analytics, and Offline Sync Service
+import { subscribeExtras, markSubscribed } from '../utils/pushPrefs';
 
 const SECRET_ID_KEY = '_b_device_id';
 const OFFLINE_QUEUE_KEY = '_b_offline_events';
@@ -276,6 +277,35 @@ export async function getPushSubscriptionState() {
 }
 
 // Web Push Registration Helper
+// "Announcements and tips" switch. Off removes this device from broadcast and intro pushes on the
+// server; the browser subscription stays, because friend and turn alerts use it too.
+const ANNOUNCE_OFF_KEY = 'khelo_announcements_off';
+export function announcementsOn() {
+  try { return localStorage.getItem(ANNOUNCE_OFF_KEY) !== '1'; } catch { return true; }
+}
+function dropFromBroadcasts(endpoint) {
+  return fetch('/api/push/unsubscribe', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ endpoint })
+  }).catch(() => {});
+}
+export async function setAnnouncements(on) {
+  try {
+    if (on) localStorage.removeItem(ANNOUNCE_OFF_KEY);
+    else localStorage.setItem(ANNOUNCE_OFF_KEY, '1');
+  } catch {}
+  try {
+    if (on) {
+      if (window.Notification?.permission === 'granted') await registerPushNotifications();
+      return;
+    }
+    const reg = await navigator.serviceWorker?.getRegistration();
+    const sub = await reg?.pushManager?.getSubscription();
+    if (sub) await dropFromBroadcasts(sub.endpoint);
+  } catch {}
+}
+
 export async function registerPushNotifications() {
   if (typeof window === 'undefined' || !('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
     return { supported: false, error: 'Push notifications not supported on this browser' };
@@ -320,15 +350,25 @@ export async function registerPushNotifications() {
       });
     }
 
+    // Switched off: the subscription is made (alerts need it) but not put on the broadcast list.
+    if (!announcementsOn()) {
+      await dropFromBroadcasts(sub.endpoint);
+      return { supported: true, granted: true, subscription: sub };
+    }
+
     const userId = getOrCreateSecretUserId();
-    await fetch('/api/push/subscribe', {
+    // The app language and whether a game other than Bingo was played go with it (utils/pushPrefs.js).
+    const extras = subscribeExtras();
+    const saved = await fetch('/api/push/subscribe', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         userId,
-        subscription: sub
+        subscription: sub,
+        ...extras
       })
     });
+    if (saved.ok) markSubscribed();
 
     return { supported: true, granted: true, subscription: sub };
   } catch (err) {
@@ -368,7 +408,7 @@ export function initAnalytics() {
 
   // Periodic heartbeat every 3 minutes
   const interval = setInterval(() => {
-    sendHeartbeat();
+    if (!document.hidden) sendHeartbeat(); // no network wake-ups while in the background
   }, 180000);
 
   // Sync when coming back online

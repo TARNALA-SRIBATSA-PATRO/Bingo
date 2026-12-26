@@ -6,3 +6,6 @@ build/
 .env.*
 .DS_Store
 *.tmp
+
+# Browser test output
+.playwright-mcp/

@@ -9,6 +9,7 @@ import { getSetting, SETTINGS_EVENT } from '../utils/settings';
 import {
   OPEN_FRIENDS_EVENT, FRIENDS_CHANGED_EVENT, recordRecentPlayers, setIncomingCount, syncDevicePush
 } from '../utils/friends';
+import { syncPushLang, currentLang } from '../utils/pushPrefs';
 import RouteLoading from './RouteLoading';
 import useBackClosable from '../hooks/useBackClosable';
 import { watchHeaderBottom } from '../utils/headerInset';
@@ -51,7 +52,8 @@ export default function FriendsLayer() {
         deviceId: getDeviceId(),
         name: (latest.current.playerName || getPersistentPlayerNameSync() || '').trim().slice(0, 24),
         hidden: document.visibilityState === 'hidden',
-        turnPush: Boolean(getSetting('turnNotify'))
+        turnPush: Boolean(getSetting('turnNotify')),
+        lang: currentLang()
       }, (res) => {
         if (!res || !res.success) return;
         setFriendCode(res.code);
@@ -63,6 +65,13 @@ export default function FriendsLayer() {
     if (socket.connected) hello();
     return () => socket.off('connect', hello);
   }, [socket, name]);
+
+  // Broadcast pushes (admin, events, new games intro) use the language stored with the
+  // subscription: send it once per language for this device.
+  useEffect(() => {
+    const t = setTimeout(() => { syncPushLang().catch(() => {}); }, 3000);
+    return () => clearTimeout(t);
+  }, []);
 
   // Foreground / background, so the server knows when a push is needed.
   useEffect(() => {
@@ -76,10 +85,16 @@ export default function FriendsLayer() {
     };
   }, [socket]);
 
-  // The "Notify me when it's my turn" setting follows the device to the server.
+  // The "Turn alerts" setting and the app language follow the device to the server: pushes for
+  // every game are written in the device's language.
   useEffect(() => {
     if (!socket) return undefined;
     const onSetting = (e) => {
+      if (e?.detail?.name === 'lang') {
+        socket.emit('presence:prefs', { lang: currentLang() }, () => {});
+        syncPushLang().catch(() => {});
+        return;
+      }
       if (e?.detail?.name !== 'turnNotify') return;
       socket.emit('presence:prefs', { turnPush: Boolean(e.detail.value) }, () => {});
     };
@@ -107,7 +122,9 @@ export default function FriendsLayer() {
       if (!/^[A-Z0-9]{3,12}$/.test(roomId)) return;
       if (latest.current.roomData?.id === roomId) return;
       // rematch: from someone you just played with (server/roomExtras.js), not necessarily a friend.
-      setInvite({ fromName: String(msg.fromName || tr('friends.aFriend')).slice(0, 24), roomId, at: Date.now(), rematch: msg.rematch === true });
+      // gameId: an invite to a Khelo game room (server/gameRooms.js), opened at /play/<game>/room/<code>.
+      const gameId = typeof msg.gameId === 'string' && /^[a-z0-9]{2,20}$/.test(msg.gameId) ? msg.gameId : null;
+      setInvite({ fromName: String(msg.fromName || tr('friends.aFriend')).slice(0, 24), roomId, gameId, at: Date.now(), rematch: msg.rematch === true });
     };
     socket.on('friends:changed', onChanged);
     socket.on('friends:invite', onInvite);
@@ -175,6 +192,11 @@ export default function FriendsLayer() {
   const acceptInvite = () => {
     if (!invite) return;
     const code = invite.roomId;
+    if (invite.gameId) {
+      setInvite(null);
+      navigate(`/play/${invite.gameId}/room/${encodeURIComponent(code)}`);
+      return;
+    }
     if (!name || !joinRoom) {
       setInvite(null);
       navigate(`/lobby?room=${encodeURIComponent(code)}`);

@@ -1,0 +1,96 @@
+/* Immersive games (play/useImmersive.js): the board fills the window, the room shell is gone and
+   the page never scrolls, bounces or pulls to refresh. */
+html.immersive-on, html.immersive-on body { overflow: hidden; overscroll-behavior: none; }
+
+.room-page.is-immersive.is-immersive {
+  position: fixed; top: 0; left: 0; z-index: 950; padding: 0; margin: 0; gap: 0; max-height: none;
+  width: calc(100vw / var(--zoom, 1)); height: calc(100vh / var(--zoom, 1));
+  width: calc(100dvw / var(--zoom, 1)); height: calc(100dvh / var(--zoom, 1));
+  background: var(--bg); overscroll-behavior: none;
+}
+.room-page.is-immersive.is-immersive > .room-main { display: flex; flex-direction: column; max-width: none; height: 100%; gap: 0; }
+.room-page.is-immersive .room-head,
+.room-page.is-immersive .room-players,
+.room-page.is-immersive .room-table,
+.room-page.is-immersive .room-side,
+.room-page.is-immersive .room-board > .fx-turn,
+.room-page.is-immersive .room-status-text,
+.room-page.is-immersive .room-status:not(:has(.room-secs)) { display: none; }
+.room-page.is-immersive .room-status {
+  position: absolute; z-index: 3; left: 50%; top: calc(8px + var(--safe-top)); transform: translateX(-50%); margin: 0;
+}
+.room-page.is-immersive .room-board { flex: 1; width: 100%; touch-action: none; overscroll-behavior: none; }
+/* Boards without their own full-bleed scene keep clear of the Pause button and the notches. */
+.room-page.is-immersive .room-board:not(:has(.rn-root)) {
+  padding: calc(56px + var(--safe-top)) var(--safe-right) var(--safe-bottom) var(--safe-left); box-sizing: border-box;
+}
+
+@media (orientation: landscape) and (max-height: 520px) {
+  .room-page.is-immersive .room-board:not(:has(.rn-root)) { padding: var(--safe-top) var(--safe-right) var(--safe-bottom) calc(60px + var(--safe-left)); }
+}
+
+/* Runner HUD: distance and coins top right, power-ups under them, Pause top left. */
+.room-page.is-immersive .rn-root { padding: 0; }
+.room-page.is-immersive .rn-stage { max-width: none; border: 0; border-radius: 0; }
+.room-page.is-immersive .rn-hud {
+  flex-direction: row-reverse;
+  padding: calc(8px + var(--safe-top)) calc(10px + var(--safe-right)) 8px calc(10px + var(--safe-left));
+}
+.room-page.is-immersive .rn-stats { align-items: flex-end; }
+.room-page.is-immersive .rn-stats > * { align-self: flex-end; }
+.room-page.is-immersive .rn-pu { flex-direction: column; align-items: flex-end; }
+.room-page.is-immersive .rn-right { align-items: flex-start; padding-top: 52px; }
+.room-page.is-immersive .rn-pause { visibility: hidden; position: absolute; }
+/* Nothing under 12 px on a phone. */
+.room-page.is-immersive .rn-chip,
+.room-page.is-immersive .rn-tag,
+.room-page.is-immersive .rn-best,
+.room-page.is-immersive .rn-rank small { font-size: 12px; }
+.room-page.is-immersive .rn-bar { bottom: calc(10px + var(--safe-bottom)); }
+
+.imm-pause {
+  position: absolute; z-index: 4; top: calc(8px + var(--safe-top)); left: calc(10px + var(--safe-left));
+  width: 44px; height: 44px; padding: 0; border-radius: 50%; display: grid; place-items: center; cursor: pointer;
+  border: 1px solid var(--line-strong); background: var(--scrim); color: var(--ink);
+}
+/* The full-screen hints sit beside the Pause button at the top, where boards keep no controls
+   (the bottom edge holds bat, shoot and steer buttons), and fade out after a few seconds. */
+.imm-tap, .imm-hint {
+  position: absolute; z-index: 4; top: calc(8px + var(--safe-top)); left: calc(62px + var(--safe-left));
+  max-width: min(260px, calc(100% - 140px - var(--safe-left) - var(--safe-right))); width: max-content;
+  min-height: 44px; padding: 6px 14px; border-radius: 22px; text-align: start; line-height: 1.25;
+  overflow-wrap: anywhere; box-sizing: border-box;
+  border: 1px solid var(--line-strong); background: var(--scrim); color: var(--ink); font: inherit; font-size: 13px;
+  animation: imm-hint-life 3000ms linear both;
+}
+@keyframes imm-hint-life { 0% { opacity: 0; } 6%, 85% { opacity: 1; } 100% { opacity: 0; } }
+/* Calm modes cut animations short; the hint then just shows until its timer removes it. */
+@media (prefers-reduced-motion: reduce) { .imm-tap, .imm-hint { animation: none !important; } }
+html.lite .imm-tap, html.lite .imm-hint { animation: none !important; }
+.imm-tap { cursor: pointer; }
+.imm-hint { pointer-events: none; }
+.imm-scrim {
+  position: absolute; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center;
+  padding: calc(16px + var(--safe-top)) calc(16px + var(--safe-right)) calc(16px + var(--safe-bottom)) calc(16px + var(--safe-left));
+  background: var(--scrim); touch-action: manipulation;
+}
+.imm-sheet {
+  display: flex; flex-direction: column; gap: 10px; width: min(100%, 300px); max-height: 100%; overflow: auto;
+  padding: 20px; text-align: center; color: var(--ink); background: var(--surface);
+  border: 1px solid var(--line-strong); border-radius: var(--radius-lg); box-shadow: var(--shadow-float);
+}
+.imm-sheet .btn { min-height: 44px; }
+
+/* The result card covers the whole window. */
+.room-page.is-immersive .modal-overlay:has(.room-result) { padding: 0; align-items: stretch; }
+.room-page.is-immersive .modal-content.room-result {
+  width: 100%; max-width: none; height: 100%; max-height: none; border-radius: 0; overflow: auto;
+  display: flex; flex-direction: column; box-sizing: border-box;
+  padding-top: max(10px, var(--safe-top)); padding-bottom: max(10px, var(--safe-bottom));
+}
+.room-page.is-immersive .room-result-felt {
+  flex: 1 0 auto; align-self: stretch; width: auto; display: flex; flex-direction: column; justify-content: center;
+}
+.room-page.is-immersive .room-result-felt > * { width: 100%; max-width: 420px; margin-left: auto; margin-right: auto; }
+.room-page.is-immersive .room-result-felt > .game-over-badge { width: auto; }
+.room-page.is-immersive .room-result-felt > .room-result-close { width: auto; margin-right: 0; }

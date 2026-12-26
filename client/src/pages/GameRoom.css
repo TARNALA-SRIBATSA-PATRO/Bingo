@@ -1,0 +1,684 @@
+/* The game room shell (pages/GameRoom.jsx): header, players, turn line and the game's board in
+   one fixed screen. The board area takes the rest of the height; boards size themselves to it.
+   Chat is a bottom sheet on phones and a side column on wide screens. .room-main and .room-code
+   are scoped below because Bingo's lobby, OpenRooms and room chip use the same class names. */
+.room-page {
+  --accent: var(--brass);
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  padding: calc(8px + var(--safe-top)) calc(10px + var(--safe-right)) calc(8px + var(--safe-bottom)) calc(10px + var(--safe-left));
+  height: calc(100vh / var(--zoom, 1));
+  height: calc(100dvh / var(--zoom, 1));
+  /* As a flex item of .app-wrapper the page would otherwise grow to a tall board's content
+     height (a square board on a wide screen) and push its bottom off the screen. */
+  max-height: calc(100vh / var(--zoom, 1));
+  max-height: calc(100dvh / var(--zoom, 1));
+  overflow: hidden;
+}
+
+.room-message {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  text-align: center;
+}
+.room-message h1 { font-size: 1.25rem; }
+.room-message-art {
+  width: 72px;
+  height: 72px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--brass) 14%, var(--bg-raised));
+  color: var(--brass);
+}
+.room-name-form { display: flex; gap: 8px; width: 100%; max-width: 360px; }
+.room-name-form input { flex: 1; min-width: 0; }
+
+.room-page > .room-main {
+  flex: 1;
+  min-width: 0;
+  max-width: 760px;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.room-head { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+.room-head-art {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--accent) 16%, var(--bg-raised));
+  color: var(--accent);
+}
+.room-head-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.room-head-text h1 { font-size: 1.05rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.room-head-sub { font-size: 0.75rem; color: var(--ink-3); letter-spacing: 0.04em; white-space: nowrap; }
+.room-chat-btn { position: relative; }
+.room-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 9px;
+  background: var(--bad);
+  color: var(--ink);
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+}
+
+.room-players {
+  list-style: none;
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  flex-shrink: 0;
+}
+.room-players::-webkit-scrollbar { display: none; }
+.room-player {
+  --seat: var(--ink-3);
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 4px 10px;
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  transition: border-color var(--t) var(--ease), box-shadow var(--t) var(--ease);
+}
+.room-player.is-active { border-color: var(--seat); }
+.room-player.is-away { opacity: 0.55; }
+.room-player-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--seat); flex-shrink: 0; }
+.room-player-name { flex: 1; min-width: 0; font-size: 0.85rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.room-player.is-me .room-player-name { color: var(--ink); }
+.room-player-score { font-weight: 700; font-variant-numeric: tabular-nums; color: var(--seat); font-size: 0.9rem; }
+.room-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  font-size: 12px;
+  line-height: 1.2;
+  font-weight: 600;
+  color: var(--ink-2);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.room-tag.is-dim { color: var(--ink-3); }
+
+.room-status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 30px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background-color: var(--bg-raised);
+  border: 1px solid var(--line);
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--ink-2);
+  align-self: center;
+  max-width: 100%;
+  flex-shrink: 0;
+}
+.room-status > span:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* The status plaque and, against the computer, the Undo button share one row. */
+.room-status-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+  flex-shrink: 0;
+}
+.room-status-row > .room-status { min-width: 0; }
+.room-undo {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 6px 14px;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+.room-undo:disabled { opacity: 0.55; }
+.room-undo-head:disabled { opacity: 0.4; cursor: default; }
+.room-secs { font-variant-numeric: tabular-nums; }
+.room-secs.is-low { color: var(--bad); opacity: 1; }
+.room-status.is-mine .room-secs.is-low { color: var(--brass-ink); }
+
+.room-board {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+.room-board > * { min-height: 0; }
+.room-board-error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 24px;
+  text-align: center;
+  color: var(--bad);
+}
+.room-board-error p { color: var(--ink-2); max-width: 36ch; }
+
+.room-result-bar { align-self: center; flex-shrink: 0; }
+
+/* Waiting room */
+.room-wait {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 16px;
+  text-align: center;
+  overflow-y: auto;
+  max-height: 100%;
+}
+.room-wait h2 { font-size: 1.2rem; }
+.room-wait-art {
+  width: 72px;
+  height: 72px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--accent) 16%, var(--bg-raised));
+  color: var(--accent);
+  flex-shrink: 0;
+}
+.room-wait-text { font-size: 0.88rem; color: var(--ink-2); max-width: 40ch; }
+.room-wait .room-code {
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  padding: 6px 18px 6px 24px;
+  border-radius: var(--radius);
+  background: var(--bg-raised);
+  border: 1px dashed var(--accent);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  user-select: all;
+}
+.room-wait-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.room-friends { list-style: none; width: 100%; max-width: 360px; display: flex; flex-direction: column; gap: 6px; }
+.room-friends li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+.room-friends li span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.room-friends .btn-sm { min-height: 40px; }
+
+/* Result */
+.room-result { position: relative; max-height: calc(100dvh / var(--zoom, 1) - 32px); overflow-y: auto; }
+.room-result-close { position: absolute; top: 10px; right: 10px; }
+.room-result-log { margin: 2px 0 10px; color: var(--ink); }
+.room-result-log table { margin-top: 4px; }
+.room-result-log th, .room-result-log td { white-space: normal; text-overflow: clip; line-height: 1.25; padding: 3px 2px; }
+.room-score-row { --seat: var(--ink-3); color: var(--ink-2); }
+.room-score-val { font-weight: 700; font-variant-numeric: tabular-nums; color: var(--ink); }
+
+/* Chat: a bottom sheet on phones and narrow windows */
+.room-side { display: contents; }
+.room-chat-scrim { display: none; }
+.room-chat-sheet { display: none; }
+.room-side.is-open .room-chat-scrim {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 59;
+  background: var(--edge);
+  opacity: 0.6;
+}
+.room-side.is-open .room-chat-sheet {
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 60;
+  max-height: 72%;
+  padding: 10px 14px calc(12px + var(--safe-bottom));
+  background: var(--bg-raised);
+  border-top: 1px solid var(--line-strong);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  box-shadow: var(--shadow-float);
+  animation: rise-in var(--t) var(--ease);
+}
+.room-chat-head { display: flex; align-items: center; justify-content: space-between; padding-bottom: 6px; }
+.room-chat-panel { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+
+@media (min-width: 1000px) {
+  .room-page { padding: calc(16px + var(--safe-top)) 24px 16px; }
+  .room-chat-btn { display: none; }
+  .room-side { display: block; width: 320px; flex-shrink: 0; min-height: 0; }
+  .room-side .room-chat-scrim, .room-side.is-open .room-chat-scrim { display: none; }
+  .room-side .room-chat-sheet, .room-side.is-open .room-chat-sheet {
+    display: flex;
+    flex-direction: column;
+    position: static;
+    height: 100%;
+    max-height: none;
+    padding: 12px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    box-shadow: none;
+    animation: none;
+  }
+  .room-side .room-chat-head .icon-btn { display: none; }
+}
+
+@media (max-height: 640px) {
+  .room-page > .room-main { gap: 6px; }
+  .room-player { min-height: 36px; padding: 2px 8px; }
+  .room-status { min-height: 26px; font-size: 0.8rem; }
+  .room-wait .room-code { font-size: 1.6rem; }
+  .room-wait { gap: 8px; padding: 8px; }
+  .room-wait-art { width: 56px; height: 56px; }
+}
+
+/* Desktop: the page never scrolls on the game and room screens. */
+@media (min-width: 769px) {
+  html:not(.force-phone) body:has(.room-page),
+  html:not(.force-phone) body:has(.play-page) { overflow: hidden; }
+}
+
+/* ChatPanel brings its own heading; the sheet head above it has the title and close button. */
+.room-chat-sheet .chat-head { display: none; }
+@media (min-width: 1000px) {
+  .room-side .room-chat-head { padding-bottom: 8px; }
+}
+
+/* Narrow phones: the bot tag is just its icon so names keep their room. */
+@media (max-width: 480px) {
+  .room-tag-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .room-tag { padding: 1px 4px; }
+  .room-player { padding: 4px 8px; gap: 5px; }
+}
+
+/* Phones held sideways: header, players and turn line become a narrow left column and the board
+   takes the full height on the right, so no game is squeezed into a strip. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .room-page { padding: calc(6px + var(--safe-top)) calc(10px + var(--safe-right)) calc(6px + var(--safe-bottom)) calc(10px + var(--safe-left)); }
+  .room-page > .room-main {
+    max-width: none;
+    display: grid;
+    grid-template-columns: minmax(150px, 28%) minmax(0, 1fr);
+    grid-template-rows: auto auto auto auto 1fr;
+    grid-auto-flow: row dense;
+    column-gap: 12px;
+    row-gap: 6px;
+    align-content: start;
+  }
+  .room-page > .room-main > * { grid-column: 1; min-width: 0; }
+  .room-page > .room-main > .room-board { grid-column: 2; grid-row: 1 / -1; height: 100%; }
+  .room-head { min-height: 40px; gap: 8px; }
+  .room-head-art { width: 30px; height: 30px; }
+  .room-players { flex-direction: column; overflow-x: visible; overflow-y: auto; min-height: 0; }
+  .room-player { flex: 0 0 auto; min-height: 34px; padding: 2px 8px; }
+  .room-status { align-self: stretch; }
+  .room-status-row { flex-direction: column; align-items: stretch; gap: 6px; }
+  .room-result-bar { align-self: stretch; }
+  .room-side.is-open .room-chat-sheet { left: auto; width: min(420px, 60vw); max-height: 100%; top: 0; border-radius: var(--radius-lg) 0 0 var(--radius-lg); }
+}
+
+/* A game that needs an upright phone (meta.shell.portrait) asks for it when held sideways. */
+.room-rotate { display: none; }
+@media (orientation: landscape) and (max-height: 520px) {
+  .room-page.wants-portrait > .room-rotate {
+    display: flex;
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 24px;
+    text-align: center;
+    background: var(--bg);
+    color: var(--accent);
+  }
+  .room-page.wants-portrait > .room-rotate p { color: var(--ink-2); max-width: 32ch; }
+}
+
+/* ---- the table ----------------------------------------------------------------------------------
+   Every board sits on furniture: a dim dark-wood table top from under the header down, with a
+   vignette. RoomObjects.useTableFit sets where it starts (--room-table-top) and how far the seats
+   and turn plaque move down to sit on the board's top edge (--room-lift). Lite: a flat tint. */
+.room-page.is-table { position: relative; isolation: isolate; }
+.room-table {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  top: var(--room-table-top, 0px);
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.5;
+  --rl-extra: radial-gradient(130% 85% at 40% 42%, color-mix(in srgb, var(--edge) 0%, transparent) 40%, color-mix(in srgb, var(--edge) 55%, transparent) 100%);
+  --rl-tex-size: 300px 300px;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ink) 14%, transparent), inset 0 12px 16px -10px color-mix(in srgb, var(--edge) 80%, transparent);
+}
+.room-table,
+.room-player.rl-mat,
+.room-status.rl-mat,
+.room-player-score.rl-mat,
+.room-result.rl-mat,
+.room-result-felt.rl-mat,
+.room-result .winner-row.rl-mat {
+  background-color: var(--rl-base);
+  background-image: var(--rl-light), var(--rl-extra), var(--rl-tex);
+  background-size: 100% 100%, 100% 100%, var(--rl-tex-size);
+  background-repeat: no-repeat, no-repeat, repeat;
+}
+html.lite .room-table,
+html.lite .room-player.rl-mat,
+html.lite .room-status.rl-mat,
+html.lite .room-player-score.rl-mat,
+html.lite .room-result.rl-mat,
+html.lite .room-result-felt.rl-mat,
+html.lite .room-result .winner-row.rl-mat { background-image: none; }
+html.lite .room-table { box-shadow: none; }
+
+.room-page.is-table .room-players,
+.room-page.is-table .room-status,
+.room-page.is-table .room-status-row > .room-undo,
+.room-page.is-table .fx-react-layer:not(.is-free) { transform: translateY(var(--room-lift, 0px)); }
+.room-page.is-table .room-players { padding-bottom: 6px; margin-bottom: -6px; }
+.room-board > .fx-turn { top: calc(var(--room-lift, 0px) + 8px); }
+
+/* Seats: dark wooden name plates, engraved name, score on a small brass plate; the active seat
+   glows in a brass bezel. */
+.room-player.rl-mat {
+  border: 1px solid color-mix(in srgb, var(--rl-c-wood-dark) 45%, var(--edge));
+  border-radius: var(--radius-sm);
+  box-shadow:
+    inset 1px 1px 0 color-mix(in srgb, var(--ink) 14%, transparent),
+    inset -1px -1px 0 color-mix(in srgb, var(--edge) 35%, transparent),
+    0.5px 1.5px 1px color-mix(in srgb, var(--edge) 50%, transparent),
+    1px 4px 8px color-mix(in srgb, var(--edge) 35%, transparent);
+}
+.room-player.rl-mat.is-active {
+  border-color: color-mix(in srgb, var(--brass) 75%, var(--edge));
+  box-shadow:
+    inset 1px 1px 0 color-mix(in srgb, var(--ink) 18%, transparent),
+    inset -1px -1px 0 color-mix(in srgb, var(--edge) 35%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--brass) 55%, transparent),
+    0 0 14px color-mix(in srgb, var(--brass) 30%, transparent),
+    1px 4px 8px color-mix(in srgb, var(--edge) 35%, transparent);
+}
+.room-player-name.rl-engrave { color: var(--ink); text-shadow: 0 -1px 0 color-mix(in srgb, var(--edge) 60%, transparent), 0 1px 0 color-mix(in srgb, var(--ink) 8%, transparent); }
+.room-player-score.rl-mat {
+  min-width: 26px;
+  padding: 1px 7px;
+  border-radius: 4px;
+  text-align: center;
+  color: var(--brass-ink);
+  font-size: 0.85rem;
+  text-shadow: 0 1px 0 color-mix(in srgb, var(--ink) 40%, transparent);
+  box-shadow: inset 1px 1px 0 color-mix(in srgb, var(--ink) 50%, transparent), inset -1px -1px 0 color-mix(in srgb, var(--edge) 30%, transparent), 0.5px 1px 1px color-mix(in srgb, var(--edge) 55%, transparent), 1px 2px 3px color-mix(in srgb, var(--edge) 30%, transparent);
+}
+.room-player .room-tag { border-color: color-mix(in srgb, var(--ink) 14%, transparent); background: color-mix(in srgb, var(--edge) 22%, transparent); }
+
+/* Turn line and clock: an engraved plaque (brass on your turn) with a small kitchen-timer face. */
+.room-status.rl-plaque {
+  border: 1px solid color-mix(in srgb, var(--edge) 45%, transparent);
+  border-radius: var(--radius-sm);
+  padding: 4px 16px;
+  font-weight: 700;
+  color: var(--ink);
+  text-shadow: 0 -1px 0 color-mix(in srgb, var(--edge) 55%, transparent);
+  box-shadow:
+    inset 1px 1px 0 color-mix(in srgb, var(--ink) 22%, transparent),
+    inset -1px -1px 0 color-mix(in srgb, var(--edge) 30%, transparent),
+    0 2px 0 color-mix(in srgb, var(--edge) 35%, transparent),
+    1px 5px 9px color-mix(in srgb, var(--edge) 35%, transparent);
+}
+.room-status.rl-plaque.rl-brass { color: var(--brass-ink); text-shadow: 0 1px 0 color-mix(in srgb, var(--ink) 40%, transparent); border-color: color-mix(in srgb, var(--brass-deep) 60%, var(--edge)); }
+.room-status-text { animation: room-plaque-text 300ms var(--rl-out-back, var(--ease)) both; }
+@keyframes room-plaque-text { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: none; } }
+.room-status.is-timer { padding: 3px 12px 3px 5px; }
+.room-secs { display: inline-flex; align-items: center; gap: 6px; }
+.room-secs-text { min-width: 3ch; }
+.room-secs.is-low .room-secs-text { color: var(--bad); }
+.room-status.rl-brass .room-secs.is-low .room-secs-text { color: color-mix(in srgb, var(--bad) 70%, var(--edge)); text-shadow: none; }
+.room-clock { flex-shrink: 0; overflow: visible; }
+.room-clock-hand { transform-origin: 16px 16px; transition: transform 480ms cubic-bezier(0.3, 1.5, 0.5, 1); }
+.room-clock-wedge { fill: color-mix(in srgb, var(--bad) 45%, transparent); }
+.room-clock.is-low .room-clock-wedge { fill: color-mix(in srgb, var(--bad) 80%, transparent); }
+.room-clock.is-low { animation: room-clock-shake 1s steps(2) infinite; }
+@keyframes room-clock-shake { 0% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+html.lite .room-clock.is-low, html.lite .room-status-text { animation: none; }
+html.lite .room-clock-hand { transition: none; }
+@media (prefers-reduced-motion: reduce) {
+  .room-clock.is-low, .room-status-text { animation: none; }
+  .room-clock-hand { transition: none; }
+}
+
+/* Header buttons are physical keys that sink when pressed. */
+.room-head .icon-btn {
+  --rl-color: var(--surface-2);
+  --rl-depth: 3px;
+  position: relative;
+  border: 0;
+  margin-bottom: 3px;
+  color: var(--ink-2);
+  background-color: var(--rl-color);
+  background-image: linear-gradient(180deg, color-mix(in srgb, var(--ink) 12%, transparent) 0%, color-mix(in srgb, var(--ink) 2%, transparent) 50%, color-mix(in srgb, var(--edge) 12%, transparent) 100%);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--ink) 18%, transparent),
+    inset 0 -1px 0 color-mix(in srgb, var(--edge) 25%, transparent),
+    0 var(--rl-depth) 0 color-mix(in srgb, var(--rl-color) 50%, var(--edge)),
+    0 calc(var(--rl-depth) + 2px) 5px color-mix(in srgb, var(--edge) 40%, transparent);
+  transition: transform 90ms var(--ease), box-shadow 90ms var(--ease), color var(--t-fast) var(--ease);
+}
+.room-head .icon-btn:hover { background-color: var(--surface-3); color: var(--ink); }
+.room-head .leave-btn:hover { color: var(--bad); background-color: var(--surface-3); }
+.room-head .icon-btn:active {
+  transform: translateY(calc(var(--rl-depth) - 1px));
+  box-shadow:
+    inset 0 2px 4px color-mix(in srgb, var(--edge) 30%, transparent),
+    0 1px 0 color-mix(in srgb, var(--rl-color) 50%, var(--edge)),
+    0 2px 2px color-mix(in srgb, var(--edge) 35%, transparent);
+}
+.room-head .fx-emote-btn[aria-expanded="true"] { color: var(--brass); }
+html.lite .room-head .icon-btn { background-image: none; box-shadow: 0 2px 0 color-mix(in srgb, var(--edge) 40%, transparent); }
+.room-head-art {
+  background: radial-gradient(circle at 34% 28%, color-mix(in srgb, var(--accent) 22%, var(--surface-3)) 0%, var(--bg-raised) 100%);
+  box-shadow: inset 1px 1px 0 color-mix(in srgb, var(--ink) 12%, transparent), inset -1px -1px 0 color-mix(in srgb, var(--edge) 40%, transparent), 0.5px 2px 3px color-mix(in srgb, var(--edge) 40%, transparent);
+}
+
+/* Narrow phones held upright: up to four header buttons leave the title little room, so the
+   decorative game art steps aside and the name wraps onto a second line at a slightly smaller
+   size instead of ending in "Brainv...". Words only break when one word alone is too wide. */
+@media (max-width: 480px) and (orientation: portrait) {
+  .room-head { gap: 6px; }
+  .room-head-art { display: none; }
+  .room-head-text h1 {
+    font-size: clamp(0.88rem, 3.9vw, 1.05rem); line-height: 1.2; white-space: normal; overflow-wrap: break-word;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  }
+}
+
+/* Phones held sideways: the title wraps onto its own line under the buttons, so a narrow header
+   column never cuts a game's name to "L...". */
+@media (orientation: landscape) and (max-height: 520px) {
+  .room-head { flex-wrap: wrap; row-gap: 2px; }
+  .room-head-art { margin-right: auto; }
+  .room-head-text { order: 10; flex: 1 0 100%; }
+  .room-head-text h1 { white-space: normal; overflow-wrap: anywhere; line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .room-head-sub { overflow: hidden; text-overflow: ellipsis; }
+}
+
+/* ---- result: a scoreboard lifted onto the table ---------------------------------------------- */
+.modal-overlay:has(> .room-result) { background: color-mix(in srgb, var(--edge) 72%, transparent); }
+.room-result.rl-frame {
+  --rl-frame: 9px;
+  display: block;
+  padding: var(--rl-frame);
+  border: 0;
+  max-width: 420px;
+  border-radius: calc(var(--radius-lg) + 2px);
+  box-shadow:
+    inset 1.5px 1.5px 0 color-mix(in srgb, var(--ink) 22%, transparent),
+    inset -2px -2px 2px color-mix(in srgb, var(--edge) 45%, transparent),
+    0.5px 2px 2px color-mix(in srgb, var(--edge) 50%, transparent),
+    4px 18px 34px color-mix(in srgb, var(--edge) 60%, transparent);
+  animation: room-result-lift 460ms var(--rl-out-back, var(--ease)) both;
+}
+@keyframes room-result-lift { from { opacity: 0; transform: translateY(24px) scale(0.96); } to { opacity: 1; transform: none; } }
+.room-result-felt {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 22px 16px 16px;
+  text-align: center;
+}
+.room-result-felt .room-result-close { top: 8px; right: 8px; background: color-mix(in srgb, var(--edge) 25%, transparent); border-color: color-mix(in srgb, var(--ink) 12%, transparent); }
+.room-result .game-over-head h2 { color: var(--ink); text-shadow: 0 -1px 0 color-mix(in srgb, var(--edge) 60%, transparent), 0 1px 0 color-mix(in srgb, var(--ink) 12%, transparent); }
+.room-result .game-over-head p { color: color-mix(in srgb, var(--ink) 75%, transparent); }
+.room-result .game-over-badge {
+  width: 64px;
+  height: 64px;
+  border: 0;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--edge) 28%, transparent);
+  box-shadow: inset 2px 3px 6px color-mix(in srgb, var(--edge) 60%, transparent), inset -1px -1px 0 color-mix(in srgb, var(--ink) 10%, transparent);
+  color: var(--ink-2);
+}
+.room-result.is-winner .game-over-badge { width: auto; height: auto; background: none; box-shadow: none; animation: none; border-radius: 0; }
+.room-result.is-draw .game-over-badge { color: var(--info); }
+.rr-win { position: relative; display: flex; flex-direction: column; align-items: center; }
+.rr-medals { display: flex; align-items: flex-end; gap: 6px; height: 26px; margin-bottom: -4px; position: relative; z-index: 1; }
+.rr-medal { display: inline-flex; animation: rl-pop 380ms var(--rl-out-back, var(--ease)) both; }
+.rr-medal.m0 { animation-delay: 520ms; }
+.rr-medal.m1 { animation-delay: 640ms; margin-bottom: 4px; }
+.rr-medal.m2 { animation-delay: 760ms; }
+.rr-trophy-wrap { display: inline-flex; --rl-from: -90px; animation: rl-drop-in 620ms 80ms both; transform-origin: 50% 100%; }
+.rr-trophy { display: block; overflow: visible; }
+.room-result .winners-list { background: color-mix(in srgb, var(--edge) 22%, transparent); border: 0; box-shadow: inset 2px 3px 6px color-mix(in srgb, var(--edge) 45%, transparent), inset -1px -1px 0 color-mix(in srgb, var(--ink) 8%, transparent); padding: 12px; }
+.room-result .winners-head .eyebrow { color: color-mix(in srgb, var(--ink) 70%, transparent); }
+.room-result .winner-row.rl-plaque {
+  padding: 9px 12px;
+  border: 1px solid color-mix(in srgb, var(--edge) 45%, transparent);
+  border-radius: var(--radius-sm);
+  color: var(--ink);
+  font-weight: 700;
+  text-shadow: 0 -1px 0 color-mix(in srgb, var(--edge) 50%, transparent);
+  box-shadow: inset 1px 1px 0 color-mix(in srgb, var(--ink) 16%, transparent), inset -1px -1px 0 color-mix(in srgb, var(--edge) 35%, transparent), 0.5px 1.5px 1px color-mix(in srgb, var(--edge) 50%, transparent), 1px 4px 6px color-mix(in srgb, var(--edge) 30%, transparent);
+}
+.room-result .winner-row.rl-plaque .winner-name { color: inherit; }
+.room-result .winner-row .winner-name { min-width: 0; overflow-wrap: anywhere; }
+.room-result .room-score-detail { display: block; margin-top: 2px; font-size: 0.75rem; font-weight: 500; line-height: 1.3; opacity: 0.85; text-shadow: none; }
+.room-result .winner-row.rl-plaque.is-top { color: var(--brass-ink); text-shadow: 0 1px 0 color-mix(in srgb, var(--ink) 40%, transparent); border-color: color-mix(in srgb, var(--brass-deep) 55%, var(--edge)); }
+.room-result .winner-row.rl-plaque.is-top .room-score-val { color: var(--brass-ink); }
+.room-result .winner-row .room-player-dot { box-shadow: inset 1px 1px 0 color-mix(in srgb, var(--ink) 40%, transparent), 0.5px 1px 1px color-mix(in srgb, var(--edge) 60%, transparent); width: 12px; height: 12px; }
+.room-result .winner-row.is-you:not(.is-top) { border-color: color-mix(in srgb, var(--brass) 45%, var(--edge)); }
+.room-result .room-key.rl-key {
+  --rl-depth: 4px;
+  width: 100%;
+  min-height: 46px;
+  border: 0;
+  margin-bottom: var(--rl-depth);
+  background-color: var(--rl-color);
+  background-image: linear-gradient(180deg, color-mix(in srgb, var(--ink) 20%, transparent) 0%, color-mix(in srgb, var(--ink) 3%, transparent) 50%, color-mix(in srgb, var(--edge) 12%, transparent) 100%);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--ink) 30%, transparent),
+    inset 0 -1px 0 color-mix(in srgb, var(--edge) 20%, transparent),
+    0 var(--rl-depth) 0 color-mix(in srgb, var(--rl-color) 52%, var(--edge)),
+    0 calc(var(--rl-depth) + 2px) 6px color-mix(in srgb, var(--edge) 40%, transparent);
+  transform: none;
+}
+.room-result .room-key.rl-key-brass { --rl-color: var(--brass); color: var(--brass-ink); text-shadow: 0 1px 0 color-mix(in srgb, var(--ink) 35%, transparent); }
+.room-result .room-key.rl-key:not(.rl-key-brass) { --rl-color: var(--surface-3); color: var(--ink); }
+.room-result .room-key.rl-key:active:not(:disabled) {
+  transform: translateY(calc(var(--rl-depth) - 1px));
+  box-shadow: inset 0 2px 4px color-mix(in srgb, var(--edge) 30%, transparent), 0 1px 0 color-mix(in srgb, var(--rl-color) 52%, var(--edge)), 0 2px 2px color-mix(in srgb, var(--edge) 35%, transparent);
+}
+.room-result .game-over-actions { gap: 8px; }
+html.lite .room-result .room-key.rl-key { background-image: none; box-shadow: 0 3px 0 color-mix(in srgb, var(--edge) 40%, transparent); }
+html.lite .room-result.rl-frame { box-shadow: 0 2px 0 color-mix(in srgb, var(--edge) 40%, transparent); animation: none; }
+html.lite .rr-medal, html.lite .rr-trophy-wrap { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .room-result.rl-frame, .rr-medal, .rr-trophy-wrap { animation: none; }
+}
+@media (max-height: 700px) {
+  .room-result-felt { gap: 10px; padding-top: 16px; }
+  .rr-trophy { width: 56px; height: 59px; }
+}
+.room-secs-text { white-space: nowrap; }
+@media (orientation: landscape) and (max-height: 520px) {
+  .room-status { flex-wrap: wrap; row-gap: 2px; }
+  .room-status > span:first-child.room-status-text { white-space: normal; text-align: center; line-height: 1.25; }
+}
+/* Your turn: the plaque turns brass and drops onto the table with a small landing squash. */
+.room-status.rl-plaque.is-mine { animation: room-plaque-drop 440ms both; }
+@keyframes room-plaque-drop {
+  0% { transform: translateY(calc(var(--room-lift, 0px) - 16px)); opacity: 0; animation-timing-function: cubic-bezier(0.55, 0, 0.85, 0.35); }
+  55% { transform: translateY(var(--room-lift, 0px)) scale(1.04, 0.9); opacity: 1; }
+  80% { transform: translateY(calc(var(--room-lift, 0px) - 2px)) scale(0.99, 1.02); }
+  100% { transform: translateY(var(--room-lift, 0px)); }
+}
+html.lite .room-status.rl-plaque.is-mine { animation: none; }
+@media (prefers-reduced-motion: reduce) { .room-status.rl-plaque.is-mine { animation: none; } }
+
+/* Another player's name opens report and block (components/PlayerSafety.jsx). */
+.room-player-btn {
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  min-height: 24px;
+}
+.room-player-btn:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; border-radius: 2px; }
+/* The seat strip is lifted over the top of the board (--room-lift); keep it above the board so
+   the names stay tappable. */
+.room-page.is-table .room-players { position: relative; z-index: 2; }

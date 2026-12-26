@@ -1,0 +1,182 @@
+/* Shared solitaire table (SolitaireTable.jsx). Tokens from App.css only; flat under html.lite. */
+.sol {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-family: var(--font);
+  color: var(--ink);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* HUD: score, moves, clock, cards home; the race strip below it. */
+.sol-hud { display: flex; flex-direction: column; gap: 5px; flex: none; }
+.sol-stats { display: flex; gap: 6px; justify-content: space-between; }
+.sol-stat {
+  flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 3px 4px; border-radius: var(--radius-sm); background: var(--surface); border: 1px solid var(--line);
+  line-height: 1.15;
+}
+.sol-stat-k { font-size: 12px; color: var(--ink-3); letter-spacing: 0.03em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.sol-stat strong { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.sol-stat.is-low strong { color: var(--bad); }
+
+.sol-race { list-style: none; margin: 0; padding: 0; display: flex; gap: 5px; overflow-x: auto; scrollbar-width: none; }
+.sol-racer {
+  flex: 1 1 0; min-width: 120px; display: grid; grid-template-columns: auto 1fr auto auto; align-items: center; gap: 2px 6px;
+  padding: 4px 8px; border-radius: var(--radius-sm); font-size: 12px;
+}
+.sol-racer-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--pc); }
+.sol-racer-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.sol-racer-n { font-variant-numeric: tabular-nums; color: var(--ink-2); }
+.sol-racer-score { font-weight: 700; color: var(--brass); font-variant-numeric: tabular-nums; }
+.sol-racer-bar { order: 5; grid-column: 1 / -1; height: 4px; border-radius: 2px; background: color-mix(in srgb, var(--edge) 70%, transparent); overflow: hidden; }
+.sol-racer-bar span { display: block; height: 100%; background: var(--pc); transition: width var(--t) var(--ease); }
+.sol-racer.is-clear { box-shadow: 0 0 0 2px var(--ok); }
+.sol-racer.is-resign, .sol-racer.is-left { opacity: 0.6; }
+
+/* The table: a wooden rail round the felt. The felt is the coordinate box for layout.js. */
+.sol-table { flex: 1 1 auto; min-height: 0; display: flex; --rl-frame: 8px; box-sizing: border-box; border-radius: var(--radius); }
+.sol-felt {
+  position: relative; flex: 1 1 auto; min-width: 0; min-height: 0; overflow: hidden;
+  touch-action: none; -webkit-tap-highlight-color: transparent; border-radius: calc(var(--radius) - 4px);
+}
+
+.sol-slot {
+  position: absolute; left: 0; top: 0; margin: 0; padding: 0; z-index: 0;
+  display: grid; place-items: center;
+  border-radius: calc(var(--card-w) * 0.09);
+  border: 1.5px solid color-mix(in srgb, var(--ink) 22%, transparent);
+  background: color-mix(in srgb, var(--edge) 22%, transparent);
+  color: color-mix(in srgb, var(--ink) 32%, transparent);
+  box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.3);
+  font: inherit; font-weight: 700; font-size: calc(var(--card-w) * 0.34);
+  cursor: pointer;
+}
+.sol-slot svg { width: 46%; height: 46%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.sol-slot .cf-suit-icon { width: 42%; height: 42%; color: color-mix(in srgb, var(--ink) 26%, transparent); }
+.sol-slot.is-t { border-style: dashed; border-color: color-mix(in srgb, var(--ink) 14%, transparent); background: transparent; }
+.sol-slot.is-s.is-done { color: color-mix(in srgb, var(--ink) 12%, transparent); }
+.sol-slot.is-s.can-recycle { color: var(--brass); border-color: color-mix(in srgb, var(--brass) 60%, transparent); }
+.sol-slot:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+.sol-slot.is-hint { box-shadow: 0 0 0 3px var(--brass), 0 0 16px color-mix(in srgb, var(--brass) 60%, transparent); animation: sol-pulse 0.9s var(--ease) infinite; }
+
+.sol-card, .sol-stock {
+  position: absolute; left: 0; top: 0; width: var(--card-w); line-height: 0;
+  will-change: transform; pointer-events: auto; touch-action: none;
+}
+.sol-stock { cursor: pointer; pointer-events: none; }
+.sol-card .cf-card, .sol-stock .cf-card { --card-w: inherit; width: var(--card-w); }
+.sol-card.is-dragging { cursor: grabbing; filter: drop-shadow(2px 10px 10px rgba(0, 0, 0, 0.45)); }
+.sol-card.is-hint .cf-card { box-shadow: 0 0 0 2.5px var(--brass), 0 0 14px color-mix(in srgb, var(--brass) 70%, transparent); }
+@keyframes sol-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
+
+/* Bottom bar: a line of news and the keys. */
+.sol-bar { flex: none; display: flex; align-items: center; gap: 8px; height: 60px; box-sizing: border-box; padding: 0 6px 4px; }
+.sol-note { flex: 1 1 auto; min-width: 0; font-size: 13px; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sol-keys { display: flex; gap: 6px; flex: none; }
+.sol-key {
+  min-width: 44px; min-height: 44px; padding: 0 10px; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  border-radius: var(--radius-sm); font: inherit; font-size: 13px; font-weight: 600; color: var(--ink);
+}
+.sol-key svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.sol-key:disabled { opacity: 0.45; }
+.sol-key.is-armed { color: var(--bad); }
+
+/* News line and the deal number */
+.sol-info { flex: 1 1 auto; min-width: 0; max-height: 100%; overflow: hidden; display: flex; flex-wrap: wrap; align-items: center; align-content: center; column-gap: 8px; }
+.sol-info .sol-note { flex: 1 1 8em; white-space: normal; line-height: 1.25; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.sol-info .sol-note:empty { display: none; }
+.sol-deal {
+  min-height: 28px; padding: 2px 4px; border: 0; background: transparent; font: inherit; font-size: 12px; font-weight: 600;
+  color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; text-align: left; cursor: pointer; font-variant-numeric: tabular-nums;
+}
+/* No moves left, and "play a deal number": a small board over the foot of the table. */
+.sol-table { position: relative; }
+.sol-panel {
+  position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 2000; box-sizing: border-box;
+  width: min(420px, calc(100% - 24px)); max-height: calc(100% - 24px); overflow-y: auto;
+  display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px; border-radius: var(--radius);
+  text-align: center; font-size: 13px; animation: sol-panel-in 0.3s var(--ease) both;
+}
+.sol-panel strong { font-size: 16px; }
+.sol-panel-keys { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.sol-deal-input { width: 12em; max-width: 100%; min-height: 44px; box-sizing: border-box; padding: 0 10px; border-radius: var(--radius-sm); border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-size: 16px; text-align: center; }
+@keyframes sol-panel-in { from { opacity: 0; transform: translate(-50%, 16px); } to { opacity: 1; transform: translate(-50%, 0); } }
+
+/* A card reaching home: a brass burst round its pile; the score pops with it. */
+.sol-flash { position: absolute; left: 0; top: 0; z-index: 2500; pointer-events: none; }
+.sol-flash i { display: block; width: 100%; height: 100%; border-radius: calc(var(--card-w) * 0.09); box-shadow: 0 0 0 3px var(--brass), 0 0 22px 4px var(--brass); animation: sol-burst 0.55s var(--ease) 0.2s both; }
+@keyframes sol-burst { 0% { opacity: 0; transform: scale(0.9); } 30% { opacity: 1; } 100% { opacity: 0; transform: scale(1.3); } }
+.sol-bump { display: inline-block; animation: sol-bump 0.35s var(--ease); }
+@keyframes sol-bump { 40% { transform: scale(1.22); color: var(--brass); } }
+html.lite .sol-flash { display: none; }
+html.lite .sol-bump { animation: none; }
+@media (prefers-reduced-motion: reduce) { .sol-flash { display: none; } .sol-bump { animation: none; } }
+
+/* Win */
+.sol-cel { position: absolute; inset: 0; z-index: 3000; pointer-events: none; }
+.sol-cel-card { position: absolute; left: 0; top: 0; width: var(--card-w); line-height: 0; opacity: 0; }
+.sol-cel-card .cf-card { --card-w: inherit; width: var(--card-w); }
+.sol-cel-plaque {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 18px; border-radius: var(--radius);
+  color: var(--brass-ink); text-align: center; animation: sol-rise 0.6s var(--ease) both 0.4s;
+}
+.sol-cel-plaque strong { font-size: 20px; }
+.sol-cel-plaque span { font-size: 13px; font-weight: 600; }
+@keyframes sol-rise { from { opacity: 0; transform: translate(-50%, -30%); } to { opacity: 1; transform: translate(-50%, -50%); } }
+
+/* Narrow phones: keys show icons only; labels stay for screen readers via aria. */
+@media (max-width: 480px) {
+  .sol-key { padding: 0 8px; }
+  .sol-key:not(.is-wide) span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .sol-key.is-armed span { position: static; width: auto; height: auto; clip: auto; }
+  .sol-stat strong { font-size: 14px; }
+  .sol-info { flex-direction: column; flex-wrap: nowrap; align-items: flex-start; justify-content: center; }
+  .sol-info .sol-note { flex: none; font-size: 12px; }
+  .sol-deal { min-height: 24px; padding-top: 0; padding-bottom: 0; }
+}
+/* Short screens (landscape phones): one compact row of stats, keys beside the note. */
+@media (max-height: 460px) {
+  .sol { gap: 4px; }
+  .sol-stat { flex-direction: row; gap: 5px; padding: 2px 6px; }
+  .sol-stat strong { font-size: 13px; }
+  .sol-bar { height: 48px; }
+  .sol-deal { min-height: 22px; padding-top: 0; padding-bottom: 0; }
+  .sol-racer { padding: 2px 6px; }
+  .sol-racer-bar { display: none; }
+}
+
+html.lite .sol-card.is-dragging { filter: none; }
+html.lite .sol-slot.is-hint, html.lite .sol-cel-plaque, html.lite .sol-panel { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .sol-slot.is-hint, .sol-cel-plaque, .sol-panel { animation: none; }
+}
+
+.sol-card.is-picked .cf-card { box-shadow: 0 0 0 3px var(--info), 0 0 14px color-mix(in srgb, var(--info) 70%, transparent); }
+/* A covered card in a peak is focused by keyboard through its slot: lift the outline over it. */
+.sol-slot.is-p:focus-visible { z-index: 950; background: transparent; }
+/* Narrow cards (seven to ten columns on a phone), as in the large-card modes of the best solitaire
+   apps: a big rank top left and the suit top right, both inside the fan strip (layout.js TINY_UP),
+   and one big suit in place of the pips and court art, which cannot be read at this size. */
+.sol-felt.is-tiny .cf-idx { font-size: 54px; stroke-width: 1.4; transform: translate(10px, 21px); }
+.sol-felt.is-tiny .cf-idx.is-ten { font-size: 44px; letter-spacing: -5px; transform: translate(12px, 18px); }
+.sol-felt.is-tiny .cf-corner path { transform: translate(57px, 6px) scale(0.37); }
+.sol-felt.is-tiny .cf-flip, .sol-felt.is-tiny .cf-center, .sol-felt.is-tiny .cf-court { display: none; }
+.sol-felt.is-tiny .cf-big { display: inline; }
+
+/* Drop target while dragging: a brass outline where the cards would land. */
+.sol-drop {
+  position: absolute; left: 0; top: 0; z-index: 899; pointer-events: none;
+  border-radius: calc(var(--card-w) * 0.09);
+  box-shadow: 0 0 0 3px var(--brass), 0 0 18px color-mix(in srgb, var(--brass) 55%, transparent);
+}
+
+/* Full screen on a short screen: the stats start after the Pause button. */
+@media (max-height: 460px) {
+  .room-page.is-immersive .sol-stats { padding-left: calc(54px + var(--safe-left)); min-height: 44px; }
+}

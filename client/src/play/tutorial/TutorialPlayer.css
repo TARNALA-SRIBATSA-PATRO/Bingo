@@ -1,0 +1,381 @@
+/* Tutorial player: a full-height column (head, stage, caption, bar) that never scrolls. */
+.tutp {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.tutp-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 6px 8px 6px 14px;
+  border-bottom: 1px solid var(--line);
+  background: var(--bg-raised);
+  flex-shrink: 0;
+}
+.tutp-title {
+  flex: 1;
+  min-width: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tutp-lang {
+  display: inline-flex;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.tutp-lang button {
+  min-width: 44px;
+  min-height: 36px;
+  padding: 0 10px;
+  border: 0;
+  background: transparent;
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.tutp-lang button.is-on { background: var(--brass); color: var(--brass-ink); }
+
+.tutp-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.tutp-icon:hover:not(:disabled) { background: var(--surface-2); color: var(--ink); }
+.tutp-icon:disabled { opacity: 0.35; cursor: default; }
+.tutp-icon:focus-visible, .tutp-speed:focus-visible, .tutp-lang button:focus-visible, .tutp-scrub:focus-visible, .tutp-replay:focus-visible {
+  outline: 2px solid var(--brass);
+  outline-offset: 2px;
+}
+
+/* Stage: the real board fills it the way the room's board area does. */
+.tutp-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 8px 8px 4px;
+  overflow: hidden;
+  cursor: pointer;
+}
+.tutp-board {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  max-width: 620px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+  pointer-events: none;
+}
+.tutp-fit {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: safe center;
+  transform-origin: 50% 0;
+}
+.tutp-fit > * { min-height: 0; }
+
+.tutp-chapter {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--ink-3);
+}
+.tutp-chapter-n { color: var(--brass); white-space: nowrap; }
+.tutp-chapter-t { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* The finger: where a player would tap. A ring and a dot; pressing shrinks the ring. */
+.tutp-finger {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 4;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  transition: transform 260ms var(--ease);
+}
+.tutp-finger.is-drag.is-press { transition-duration: 480ms; }
+.tutp-finger-ring, .tutp-finger-dot {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+.tutp-finger-ring {
+  width: 46px;
+  height: 46px;
+  border: 3px solid var(--brass);
+  background: var(--brass-soft);
+  animation: tutp-ring 1.1s var(--ease) infinite;
+}
+.tutp-finger-dot {
+  width: 18px;
+  height: 18px;
+  background: var(--ink);
+  border: 2px solid var(--edge);
+  opacity: 0.92;
+}
+.tutp-finger.is-press .tutp-finger-ring {
+  width: 34px;
+  height: 34px;
+  animation: none;
+  background: color-mix(in srgb, var(--brass) 32%, transparent);
+}
+@keyframes tutp-ring {
+  0% { transform: translate(-50%, -50%) scale(0.85); opacity: 1; }
+  100% { transform: translate(-50%, -50%) scale(1.25); opacity: 0.35; }
+}
+
+.tutp-paused {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+.tutp-paused span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--edge) 72%, transparent);
+  border: 1px solid var(--line-strong);
+  color: var(--ink);
+  padding-left: 4px;
+}
+
+.tutp-end {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 20px;
+  text-align: center;
+  background: color-mix(in srgb, var(--edge) 80%, transparent);
+  cursor: default;
+}
+.tutp-end p { max-width: 30ch; font-size: 1.05rem; font-weight: 600; }
+.tutp-replay {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--brass);
+  color: var(--brass-ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Captions: always on, room for three lines so the layout does not jump. */
+.tutp-caption {
+  flex-shrink: 0;
+  min-height: calc(3 * 1.4em + 30px);
+  padding: 8px 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  text-align: center;
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+  font-size: 0.98rem;
+  line-height: 1.4;
+}
+.tutp-caption p { font-weight: 500; animation: fade-in var(--t) var(--ease); }
+.tutp-caption small { color: var(--ink-3); font-size: 0.72rem; line-height: 1.3; }
+
+.tutp-bar {
+  flex-shrink: 0;
+  padding: 2px 8px calc(4px + var(--safe-bottom));
+  background: var(--bg-raised);
+  border-top: 1px solid var(--line);
+}
+.tutp-scrub {
+  position: relative;
+  height: 24px;
+  margin: 0 8px;
+  cursor: pointer;
+  touch-action: none;
+  border-radius: 4px;
+}
+.tutp-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 10px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--surface-3);
+  overflow: hidden;
+}
+.tutp-fill {
+  width: 100%;
+  height: 100%;
+  background: var(--brass);
+  transform-origin: left center;
+  transform: scaleX(0);
+}
+.tutp-dot {
+  position: absolute;
+  top: 8px;
+  width: 8px;
+  height: 8px;
+  margin-left: -4px;
+  border-radius: 50%;
+  background: var(--surface-3);
+  border: 2px solid var(--bg-raised);
+  box-sizing: content-box;
+  transform: translate(0, -1px);
+}
+.tutp-dot.is-past { background: var(--brass); }
+
+.tutp-controls {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 44px;
+}
+.tutp-main { color: var(--ink); }
+.tutp-time {
+  flex: 1;
+  min-width: 0;
+  padding-left: 6px;
+  font-size: 0.8rem;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.tutp-speed {
+  min-width: 52px;
+  height: 36px;
+  padding: 0 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+/* Slides (reduced motion or html.lite): no ring pulse, no finger glide. */
+.tutp.is-slides .tutp-finger { transition: none; }
+.tutp.is-slides .tutp-finger-ring { animation: none; }
+
+@media (min-width: 720px) {
+  .tutp-title { font-size: 1.1rem; }
+  .tutp-caption { font-size: 1.12rem; padding: 10px 24px; }
+  .tutp-stage { padding: 12px 12px 6px; }
+}
+@media (max-height: 560px) {
+  .tutp-head { min-height: 44px; padding-top: 2px; padding-bottom: 2px; }
+  .tutp-caption { min-height: calc(2 * 1.35em + 24px); font-size: 0.9rem; padding: 4px 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tutp-finger { transition: none; }
+  .tutp-finger-ring { animation: none; }
+}
+
+/* The sheet that hosts the player. Phones: the whole screen. Desktop: a large centred panel. */
+.tutp-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in srgb, var(--edge) 82%, transparent);
+  animation: fade-in var(--t) var(--ease);
+}
+.tutp-panel {
+  width: 100%;
+  height: 100%;
+  padding-top: var(--safe-top);
+  padding-left: var(--safe-left);
+  padding-right: var(--safe-right);
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+@media (min-width: 720px) and (min-height: 600px) {
+  .tutp-panel {
+    width: min(960px, calc(100vw - 48px));
+    height: min(820px, calc(100dvh - 48px));
+    padding: 0;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-float);
+  }
+}
+.tutp-state {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 24px;
+  text-align: center;
+  color: var(--ink-2);
+}
+.tutp-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}

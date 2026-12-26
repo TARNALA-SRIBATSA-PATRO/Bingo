@@ -1,0 +1,257 @@
+/* Crazy Eights board. Flat felt table, fanned hand, centre piles. Tokens from App.css only. */
+.c8 {
+  container-type: inline-size;
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  height: 100%;
+  font-family: var(--font);
+  color: var(--ink);
+}
+
+.c8-status { min-height: 36px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.c8-round {
+  font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase;
+  color: var(--ink-3); white-space: nowrap; flex: none;
+}
+.c8-turn {
+  flex: 0 1 auto; display: inline-flex; align-items: center; gap: 8px; min-width: 0; max-width: 100%;
+  margin-left: auto; padding: 6px 12px; border-radius: var(--radius-sm);
+  font-size: 14px; font-weight: 500; color: var(--ink-2);
+}
+.c8-turn:not(.rl-mat) { background: color-mix(in srgb, var(--rl-c-wood-dark) 80%, var(--edge)); box-shadow: inset 1px 1px 3px rgba(0, 0, 0, 0.6), inset -1px -1px 0 color-mix(in srgb, var(--ink) 10%, transparent); }
+.c8-turn.rl-plaque { color: var(--brass-ink); font-weight: 700; }
+.c8-turn-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.c8-dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+
+.c8-timer { height: 4px; border-radius: 2px; background: var(--surface); overflow: hidden; }
+.c8-timer span {
+  display: block; height: 100%; width: 100%; transform-origin: left center;
+  animation: c8-drain linear forwards;
+}
+@keyframes c8-drain { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+
+/* Opponents */
+.c8-opps { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; min-height: 48px; }
+.c8-opp {
+  position: relative; flex: 1 1 0; min-width: 76px; max-width: 150px; min-height: 48px;
+  display: grid; grid-template-columns: auto 1fr; grid-template-areas: 'av name' 'av row'; align-items: center; column-gap: 8px; row-gap: 1px;
+  padding: 5px 10px 5px 6px; border-radius: var(--radius);
+  --rl-sh-out: var(--rl-sh-contact), var(--rl-sh-drop);
+  transition: box-shadow var(--t) var(--ease);
+}
+.c8-opp.is-active { --rl-sh-out: 0 0 0 2px var(--brass), 0 0 14px color-mix(in srgb, var(--brass) 55%, transparent), var(--rl-sh-drop); }
+.c8-avatar {
+  --rl-color: var(--pc); --rl-depth: 2px;
+  grid-area: av; width: 34px; height: 34px; display: grid; place-items: center;
+  font-size: 15px; font-weight: 700; color: var(--ink); text-shadow: 0 1px 1px rgba(0, 0, 0, 0.55);
+}
+.c8-opp-name { grid-area: name; min-width: 0; font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.c8-opp-row { grid-area: row; display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ink-2); }
+.c8-mini { display: inline-flex; }
+.c8-mini .cf-card + .cf-card { margin-left: -14px; }
+.c8-opp-count { font-weight: 700; color: var(--ink); min-width: 1ch; }
+.c8-opp-score { margin-left: auto; font-size: 12px; color: var(--ink-3); }
+
+/* Table */
+.c8-table {
+  flex: 1 1 auto; min-height: calc(clamp(48px, 16cqw, 84px) * 1.4 + 28px);
+  container-type: size; container-name: c8t;
+  display: flex; align-items: center; justify-content: center; gap: clamp(14px, 6cqw, 40px);
+  --rl-frame: 11px; box-sizing: border-box;
+}
+/* Wooden rail round a cloth top. */
+.c8-felt {
+  flex: 1 1 auto; align-self: stretch; min-width: 0; min-height: 0;
+  display: flex; align-items: center; justify-content: center; gap: clamp(14px, 6cqw, 40px);
+  padding: 10px 10px; box-sizing: border-box;
+}
+.c8-table .c8-felt { --c8-pile: clamp(48px, min(32cqw, calc((100cqh - 64px) / 1.4)), 150px); }
+.c8-stock {
+  --cw: var(--c8-pile);
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px;
+  min-width: 44px; min-height: 44px; padding: 0; border: 0; background: transparent; color: var(--ink-2);
+  font: inherit; cursor: default; -webkit-tap-highlight-color: transparent;
+}
+.c8-stock:disabled { opacity: 1; }
+.c8-stack { position: relative; display: block; width: var(--cw); aspect-ratio: 5 / 7; }
+.c8-pile { --card-w: var(--cw); position: absolute; left: 0; top: 0; }
+.c8-stock.is-live { cursor: pointer; color: var(--ink); }
+.c8-stock.is-live .c8-stack { animation: c8-pulse 1.6s var(--ease) infinite; }
+.c8-stock.is-live:active .c8-stack { transform: scale(0.96); }
+.c8-stock:focus-visible { outline: 2px solid var(--brass); outline-offset: 3px; border-radius: var(--radius); }
+.c8-stock-label { min-height: 16px; font-size: clamp(13px, calc(var(--cw) * 0.15), 17px); font-weight: 600; color: var(--brass); }
+.c8-stock-n {
+  position: absolute; top: -6px; right: -8px; min-width: clamp(22px, calc(var(--cw) * 0.3), 36px); height: clamp(22px, calc(var(--cw) * 0.3), 36px); padding: 0 5px;
+  display: grid; place-items: center; border-radius: 4px;
+  font-size: clamp(12px, calc(var(--cw) * 0.15), 18px); font-weight: 800; color: var(--brass-ink);
+}
+@keyframes c8-pulse { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+
+.c8-discard { --cw: var(--c8-pile); position: relative; width: var(--cw); aspect-ratio: 5 / 7; margin-bottom: 20px; }
+.c8-discard .cf-card { --card-w: var(--cw); position: absolute; left: 0; top: 0; }
+.c8-under { transform: translateX(var(--dx, 0)) rotate(var(--rot, 0deg)); }
+/* The newest card lands a little askew, so the pile builds up untidily. */
+.c8-discard .c8-top { position: absolute; left: 0; top: 0; z-index: 2; line-height: 0; transform: rotate(var(--rz, 0deg)); }
+.c8-discard .c8-top .cf-card { position: relative; left: auto; top: auto; }
+.c8-pending {
+  position: absolute; z-index: 3; right: -12px; top: -10px; min-width: clamp(34px, calc(var(--cw) * 0.42), 56px); height: clamp(28px, calc(var(--cw) * 0.34), 44px); padding: 0 8px;
+  display: grid; place-items: center; border-radius: 999px; background: var(--bad); color: var(--ink);
+  border: 2px solid var(--edge); box-shadow: 1px 3px 4px rgba(0, 0, 0, 0.45); font-size: clamp(14px, calc(var(--cw) * 0.17), 22px); font-weight: 700;
+}
+
+.c8-side { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.c8-suit {
+  --d: clamp(44px, calc(var(--c8-pile) * 0.5), 72px);
+  --rl-color: var(--brass); --rl-depth: 3px;
+  display: grid; place-items: center; width: var(--d); height: var(--d);
+  font-size: calc(var(--d) * 0.52);
+}
+/* The suit is stamped into the brass: dark ink, a pale lip below. */
+.c8-suit .cf-suit-icon { filter: drop-shadow(0 1px 0 color-mix(in srgb, var(--ink) 50%, transparent)); }
+.c8-suit .cf-suit-icon.cf-s-S, .c8-suit .cf-suit-icon.cf-s-C { color: var(--edge); }
+.c8-suit .cf-suit-icon.cf-s-H, .c8-suit .cf-suit-icon.cf-s-D { color: color-mix(in srgb, var(--bad) 80%, var(--edge)); }
+.c8-dir { width: clamp(26px, calc(var(--c8-pile) * 0.3), 40px); height: clamp(26px, calc(var(--c8-pile) * 0.3), 40px); fill: none; stroke: var(--ink-3); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform var(--t) var(--ease); }
+.c8-dir.is-rev { transform: scaleX(-1); }
+
+/* Round summary */
+.c8-summary { width: min(100%, 360px); display: flex; flex-direction: column; gap: 8px; align-items: stretch; padding: 12px; border-radius: var(--radius); }
+.c8-sum-head { font-size: 16px; font-weight: 800; color: var(--edge); text-align: center; }
+.c8-sum-foot { font-size: 13px; color: color-mix(in srgb, var(--edge) 60%, transparent); text-align: center; }
+.c8-sum-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.c8-sum-list li {
+  display: flex; align-items: center; gap: 8px; padding: 8px 10px; min-height: 36px;
+  border-radius: var(--radius-sm); background: color-mix(in srgb, var(--edge) 7%, transparent); font-size: 14px;
+}
+.c8-sum-list li.is-win { background: color-mix(in srgb, var(--brass) 45%, transparent); font-weight: 700; }
+.c8-sum-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.c8-sum-left { font-size: 12px; color: color-mix(in srgb, var(--edge) 60%, transparent); white-space: nowrap; }
+.c8-sum-score { font-weight: 700; min-width: 2ch; text-align: right; }
+
+.c8-note { min-height: 20px; line-height: 20px; font-size: 13px; color: var(--ink-3); text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* My hand */
+.c8-mine { display: flex; flex-direction: column; gap: 4px; margin-top: auto; }
+.c8-actions { min-height: 44px; display: flex; align-items: center; justify-content: center; }
+.c8-hand-label { font-size: 12px; color: var(--ink-3); letter-spacing: 0.04em; text-transform: uppercase; }
+.c8-btn {
+  --rl-depth: 4px;
+  min-height: 44px; min-width: 120px; padding: 0 20px;
+  font: inherit; font-size: 15px; font-weight: 700; cursor: pointer;
+}
+.c8-btn.is-quiet { color: var(--ink-2); }
+.c8-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+/* Dealt from the top of the table, one at a time, with weight. */
+.c8-card { animation: c8-deal 460ms var(--rl-heavy) both; animation-delay: calc(var(--i, 0) * 38ms); }
+@keyframes c8-deal { from { opacity: 0; translate: 0 -150px; scale: 0.75; rotate: -14deg; } 30% { opacity: 1; } to { opacity: 1; translate: 0 0; scale: 1; rotate: 0deg; } }
+.c8-hand {
+  --cw: clamp(46px, 15.5cqw, 78px);
+  display: flex; flex-direction: column; align-items: center; width: 100%;
+  min-height: calc(var(--cw) * 1.4 + 18px); padding-top: 16px;
+}
+.c8-hand.is-two { min-height: calc(var(--cw) * 2.24 + 18px); }
+/* The hand keeps room for two rows from the start, so drawing cards never shrinks the table.
+   A single row sits at the bottom of that room. Short landscape screens keep one row (below). */
+.c8-hand, .c8-hand.is-two { min-height: calc(var(--cw) * 2.66 + 18px); justify-content: flex-end; }
+.c8-row { display: flex; justify-content: center; align-items: flex-end; width: 100%; }
+.c8-hand.is-two .c8-row-1 { margin-top: calc(var(--cw) * -0.56); }
+.c8-card {
+  --cw: clamp(46px, 15.5cqw, 78px);
+  flex: none; display: block; width: var(--cw); padding: 0; border: 0; background: transparent; border-radius: calc(var(--cw) * 0.09);
+  margin-left: min(calc(var(--cw) * -0.22), calc((100% - var(--cw)) / var(--n) - var(--cw)));
+  transform: translateY(var(--dy, 0px)) rotate(var(--rot, 0deg)); transform-origin: 50% 85%;
+  transition: transform 260ms var(--rl-spring), filter var(--t) var(--ease);
+  -webkit-tap-highlight-color: transparent;
+}
+.c8-card:first-child { margin-left: 0; }
+.c8-card .cf-card { --card-w: var(--cw); pointer-events: none; }
+.c8-card:disabled { cursor: default; opacity: 1; }
+.c8-card.is-no { filter: saturate(0.4) brightness(0.62); }
+.c8-card.is-ok { cursor: pointer; }
+.c8-card.is-ok .cf-card.rl-card { box-shadow: 0 0 0 2px var(--brass), var(--cf-sh); }
+.c8-card.is-ok { transform: translateY(calc(var(--dy, 0px) - 5px)) rotate(var(--rot, 0deg)); }
+.c8-card.is-sel { transform: translateY(calc(var(--dy, 0px) - 18px)) rotate(0deg) scale(1.07); z-index: 2; }
+.c8-card.is-sel .cf-card.rl-card { box-shadow: 0 0 0 3px var(--brass), 4px 12px 16px rgba(0, 0, 0, 0.45); }
+.c8-card.is-drawn { animation: c8-pop 320ms var(--ease); }
+.c8-card:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; z-index: 3; }
+@keyframes c8-pop { from { transform: translateY(-26px); } to { transform: none; } }
+
+/* Suit picker */
+.c8-sheet-wrap {
+  position: fixed; inset: 0; z-index: 50; display: flex; align-items: flex-end; justify-content: center;
+  background: rgba(0, 0, 0, 0.55); padding: 12px calc(12px + var(--safe-right)) calc(12px + var(--safe-bottom)) calc(12px + var(--safe-left));
+}
+.c8-sheet {
+  width: min(100%, 420px); display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 16px;
+  border-radius: var(--radius-lg);
+  animation: c8-rise 200ms var(--ease);
+}
+.c8-sheet-title { font-size: 15px; font-weight: 700; }
+.c8-suits { width: 100%; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.c8-suit-btn {
+  min-height: 76px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  --rl-depth: 4px; color: var(--ink);
+  font: inherit; font-size: 12px; cursor: pointer;
+}
+.c8-suit-btn .cf-suit-icon { font-size: 30px; }
+.c8-suit-btn:active { transform: scale(0.96); }
+.c8-suit-btn:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+/* A card in flight from the stock to an opponent. */
+.c8-flight { position: fixed; z-index: 40; pointer-events: none; line-height: 0; }
+@keyframes c8-rise { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .c8-card, .c8-card.is-drawn, .c8-sheet, .c8-stock.is-live .c8-stack { animation: none; }
+  .c8-timer span { animation: none; }
+  .c8-timer { display: none; }
+}
+html.lite .c8-card, html.lite .c8-card.is-drawn, html.lite .c8-sheet, html.lite .c8-stock.is-live .c8-stack { animation: none; }
+html.lite .c8-timer span { animation: none; }
+
+@media (min-width: 700px) {
+  .c8 { gap: 12px; }
+  .c8-turn { font-size: 15px; }
+  .c8-opp-name { font-size: 14px; }
+}
+
+.c8-stock-n { right: 0; }
+.c8-stock { padding: 3px 3px 0 0; }
+
+/* Landscape phones: slim status and opponents, one overlapping row of cards. */
+@media (max-height: 460px) {
+  .c8 { gap: 4px; }
+  .c8-status { min-height: 28px; }
+  .c8-turn { padding: 3px 10px; font-size: 13px; }
+  .c8-opps { min-height: 36px; flex-wrap: nowrap; }
+  .c8-opp { min-height: 36px; padding: 2px 8px 2px 4px; }
+  .c8-avatar { width: 26px; height: 26px; font-size: 12px; }
+  .c8-mini { display: none; }
+  .c8-table { min-height: 92px; --rl-frame: 6px; }
+  .c8-felt { padding: 4px 10px; }
+  .c8-table > * { --c8-pile: clamp(40px, min(32cqw, calc((100cqh - 40px) / 1.4)), 90px); }
+  .c8-note { display: none; }
+  .c8-actions { min-height: 0; }
+  .c8-actions:has(.c8-btn) { min-height: 44px; }
+  .c8-hand-label { display: none; }
+  .c8-hand { --cw: clamp(40px, 9cqw, 54px); min-height: calc(var(--cw) * 1.4 + 18px); padding-top: 14px; }
+  .c8-card { --cw: clamp(40px, 9cqw, 54px); }
+}
+
+/* Deal: cards land face down and turn over in place. Pure CSS (compositor), same timing as before:
+   60 ms apart, starting at 320 ms. The back only exists while dealing. */
+.c8-turn { position: relative; display: block; line-height: 0; transform-style: preserve-3d; }
+.c8-turn > .cf-card { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.c8-turn-back { position: absolute; inset: 0; line-height: 0; transform: rotateY(180deg); backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.c8-hand.is-dealing .c8-turn { animation: c8-turn 520ms cubic-bezier(0.3, 0.6, 0.3, 1) both; animation-delay: calc(var(--i, 0) * 60ms + 320ms); }
+@keyframes c8-turn { from { transform: perspective(700px) rotateY(180deg); } to { transform: perspective(700px) rotateY(0deg); } }
+@media (prefers-reduced-motion: reduce) { .c8-hand.is-dealing .c8-turn { animation: none; } .c8-turn-back { display: none; } }
+html.lite .c8-hand.is-dealing .c8-turn { animation: none; }
+html.lite .c8-turn-back { display: none; }
+
+.c8-note.is-why { color: var(--bad); font-weight: 600; }
+@media (max-height: 460px) { .c8-note.is-why { display: block; position: fixed; left: 8px; right: 8px; bottom: 4px; z-index: 30; padding: 4px 8px; border-radius: var(--radius-sm); background: var(--surface-3); color: var(--ink); } }

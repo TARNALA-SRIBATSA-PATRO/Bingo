@@ -1,0 +1,21 @@
+.cr-turn { flex: none; font-size: 12px; color: var(--ink-2); }
+/* Room for the card, the signs given and a result line from the start, so the feed does not jump. */
+.cr-stage { flex: none; min-height: 200px; justify-content: center; }
+.cr-card { align-self: center; width: min(100%, 340px); }
+.cr-kind { font-size: 12px; font-weight: 600; opacity: 0.75; }
+.cr-mime { align-self: stretch; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.cr-mime li { max-width: 100%; padding: 6px 10px; border-radius: var(--radius); background: var(--ink); color: var(--edge); font-weight: 600; text-align: center; animation: pk-deal 0.3s var(--ease) both; }
+.cr-mime li.is-mime { flex-basis: 100%; }
+.cr-sheet-btn { flex: none; align-self: center; font-size: 13px; }
+.cr-signs li { padding: 2px 0; }
+@media (orientation: landscape) and (max-height: 620px) {
+  .ds-root, .cr-root { max-width: 980px; }
+  .pk-root.cr-root { row-gap: 4px; padding-top: 2px; padding-bottom: 2px; }
+  .pk-root.cr-root { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto auto auto minmax(0, 1fr) auto; }
+  .cr-root > * { grid-column: 2; }
+  .cr-root > .cr-stage { grid-column: 1; grid-row: 1 / span 6; justify-content: center; overflow-y: auto; min-height: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .cr-mime li { animation: none; } }
+html.lite .cr-mime li { animation: none; }
+/* The table stays in place when it has nothing on it, so the feed below does not jump. */
+.cr-root > .cr-stage:empty { display: flex; }

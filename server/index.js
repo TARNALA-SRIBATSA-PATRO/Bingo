@@ -15,6 +15,8 @@ import {
   recordMultiplayerRoomCreated,
   recordMultiplayerGameCompleted,
   savePushSubscription,
+  updatePushSubscription,
+  pushLanguageCounts,
   getVapidPublicKey,
   getAdminDashboardStats,
   sendBroadcastPushNotification,
@@ -44,8 +46,12 @@ import {
   getFunnelReport,
   appendRoundStat,
   getBalanceReport,
-  getStoreHealth
+  getStoreHealth,
+  getStoreKeys,
+  eraseStorePerson,
+  removePushSubscription
 } from './analyticsStore.js';
+import { encodeBackup, redactSecrets, backupFileName } from './backupStore.js';
 import { logEvent, getEvents, restoreEvents, setEventPersistence, eventsBuffered } from './adminEvents.js';
 import {
   handleAdminLogin,
@@ -63,7 +69,14 @@ import { registerModeration, maskAbuse, isChatMuted, isRemovedFrom, REMOVED_MESS
 import {
   registerRoomExtras, accessOf, normalizeAccess, chatAllowed, noteRosterSeat, noteRosterLeave, KICKED_MESSAGE
 } from './roomExtras.js';
-import { registerFriends, noteSeat, notifyTurn } from './friends.js';
+import { registerTrust, chatMuted as trustChatMuted, isBlockedBy, hiddenSocketIds, noteChatLine } from './trust.js';
+import { registerFriends, noteSeat, notifyTurn, inviteToGameRoom, notifyGameAlert, onGameSeatHidden, notifyRoomWaiting, friendsSummary, alertReport } from './friends.js';
+import { countersReport, bumpCounter as bumpRuntimeCounter } from './adminCounters.js';
+import { registerSoftLaunch, markDevicePlayed, noteSoftLaunchClick } from './softLaunch.js';
+import { registerSiteSettings } from './siteSettings.js';
+import { registerGameRooms } from './gameRooms.js';
+import { registerSocial, roomHooks as socialRoomHooks, recordGameRoom as socialRecordGame, recordBingoRound as socialRecordBingo, flushSocial } from './social.js';
+import { createProgress, registerProgress, PROGRESS_KEY } from './progress.js';
 import { registerLeaderboard, recordRound as recordLeaderboardRound } from './leaderboard.js';
 import {
   normalizeSettings, settingsOf, hasWon, goalText, patternHits, freshRoundStats, noteCall, computeAwards
@@ -73,9 +86,14 @@ import {
 } from './spectators.js';
 import { registerMatchmaking, dequeue } from './matchmaking.js';
 import { recordClientError, registerClientErrors, clientErrorAllowed } from './clientErrors.js';
-import { trustProxyHops, requestIp } from './clientIp.js';
+import { trustProxyHops, requestIp, socketIp } from './clientIp.js';
 import { normalizeName } from './names.js';
 import { registerVoice } from './voice.js';
+import { createRuntimeMonitor, createConnectionGuard, createHttpLimiter, installConsoleLogging, installGracefulShutdown } from './runtime.js';
+import { createOriginPolicy, createCsp } from './security.js';
+import { createRunnerLeaderboard } from '../games/runner/leaderboard.js';
+import { createRanked } from './ranked.js';
+import { loadStoreKey as loadRunnerKey, saveStoreKey as saveRunnerKey } from './analyticsStore.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -109,6 +127,9 @@ for (const envCandidate of [
   }
 }
 
+// LOG_LEVEL / LOG_FORMAT=json (runtime.js). Plain text at info level, as before, when unset.
+installConsoleLogging();
+
 // The version the clients compare against must be the version of the bundle we serve, so read it from
 // the built client (client/public/version.json is copied into dist by the build). Fall back to package.json.
 function readServedVersion() {
@@ -134,11 +155,33 @@ app.disable('x-powered-by');
 // Sockets use the same rule (clientIp.js), so both sides agree on the client's address.
 app.set('trust proxy', trustProxyHops());
 
+// Content-Security-Policy (security.js). Inline scripts in the built index.html are allowed by hash,
+// recomputed when the build changes. Origins allowed to open sockets: same host, ALLOWED_ORIGINS, and
+// localhost while not in production.
+const originPolicy = createOriginPolicy();
+const INDEX_HTML = path.join(__dirname, '../client/dist/index.html');
+let cspCache = { mtime: -1, checked: 0, build: createCsp('') };
+function cspFor(host) {
+  const now = Date.now();
+  if (now - cspCache.checked < 5000) return cspCache.build(host);
+  cspCache.checked = now;
+  let mtime = 0;
+  try { mtime = fs.statSync(INDEX_HTML).mtimeMs; } catch {}
+  if (mtime !== cspCache.mtime) {
+    let html = '';
+    try { html = fs.readFileSync(INDEX_HTML, 'utf8'); } catch {}
+    cspCache = { mtime, checked: now, build: createCsp(html) };
+  }
+  return cspCache.build(host);
+}
+
 // Enforce strict security headers (Anti-sniffing, Anti-clickjacking, HSTS, Referrer Policy)
 app.use((req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('X-Frame-Options', 'SAMEORIGIN');
-  res.setHeader('X-XSS-Protection', '1; mode=block');
+  // X-XSS-Protection is obsolete; the Content-Security-Policy below replaces it.
+  res.setHeader('Content-Security-Policy', cspFor(req.headers['x-forwarded-host'] || req.headers.host));
+  res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains; preload');
   res.setHeader('Permissions-Policy', 'camera=(), microphone=(self), geolocation=(), payment=()');
@@ -163,6 +206,24 @@ app.get(['/version.json', '/api/version'], (req, res) => {
   res.send(VERSION_PAYLOAD);
 });
 
+// Digital Asset Links for the Android app (android/, a Trusted Web Activity). When the app's
+// signing key fingerprint is listed here, the app opens full screen with no browser URL bar.
+// ANDROID_SHA256_FINGERPRINTS: comma-separated SHA-256 fingerprints (Play App Signing key, plus
+// the upload or debug key if wanted). ANDROID_PACKAGE overrides the package id. See docs/ANDROID.md.
+app.get('/.well-known/assetlinks.json', (req, res) => {
+  const fingerprints = String(process.env.ANDROID_SHA256_FINGERPRINTS || '')
+    .split(',').map(s => s.trim().toUpperCase()).filter(s => /^([0-9A-F]{2}:){31}[0-9A-F]{2}$/.test(s));
+  res.setHeader('Cache-Control', 'public, max-age=3600');
+  res.json(fingerprints.length ? [{
+    relation: ['delegate_permission/common.handle_all_urls'],
+    target: {
+      namespace: 'android_app',
+      package_name: process.env.ANDROID_PACKAGE || 'in.khelo.online',
+      sha256_cert_fingerprints: fingerprints
+    }
+  }] : []);
+});
+
 // Plain HTML content pages for search engines (client/public/*.html), served at clean URLs so the
 // SPA fallback below never answers for them.
 for (const page of ['bingo-rules', 'play-bingo-online-with-friends']) {
@@ -172,25 +233,40 @@ for (const page of ['bingo-rules', 'play-bingo-online-with-friends']) {
   });
 }
 
-// Static assets with aggressive caching for hashed files and zero-cache for critical files
-app.use(express.static(path.join(__dirname, '../client/dist'), {
+// Static assets with aggressive caching for hashed files and zero-cache for critical files.
+// API calls skip it: otherwise every /api request costs a file-system lookup in dist first.
+const serveStatic = express.static(path.join(__dirname, '../client/dist'), {
   maxAge: '1y',
   immutable: true,
   setHeaders: (res, filePath) => {
     if (
       filePath.endsWith('sw.js') ||
       filePath.endsWith('version.json') ||
-      filePath.endsWith('manifest.json') ||
+      /manifest[^/\\]*\.json$/.test(filePath) ||
       filePath.endsWith('.html')
     ) {
       res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
       res.setHeader('Pragma', 'no-cache');
       res.setHeader('Expires', '0');
+    } else if (!/[/\\]assets[/\\]/.test(filePath)) {
+      // Only Vite's content-hashed bundle (dist/assets) is immutable. Unhashed files (robots.txt,
+      // sitemap, sounds, icons) may change under the same name: one day, then revalidate.
+      res.setHeader('Cache-Control', 'public, max-age=86400');
     }
   }
-}));
+});
+app.use((req, res, next) => (req.path.startsWith('/api/') ? next() : serveStatic(req, res, next)));
 
-app.use(cors());
+app.use(cors({ origin: originPolicy.corsOrigin }));
+
+// runtime.js: a per-address request budget for the public API (KHELO_API_PER_MIN, default 600 a
+// minute, generous for many phones behind one carrier address). The admin API has its own login
+// lockout and sessions; /api/version is the update check and stays free.
+app.use('/api', createHttpLimiter({
+  ipOf: requestIp,
+  skip: (req) => req.path.startsWith('/admin/') || req.path === '/version',
+  onLimit: () => bumpRuntimeCounter('limit-http-api')
+}));
 
 const httpServer = createServer(app);
 
@@ -198,10 +274,15 @@ const httpServer = createServer(app);
 httpServer.keepAliveTimeout = 65000;
 httpServer.headersTimeout = 66000;
 
+// runtime.js: CPU and event-loop delay, and the handshake guard (process and per-address socket
+// caps, refusal while overloaded or restarting). Limits and env overrides: docs/SCALING.md.
+const runtimeMonitor = createRuntimeMonitor();
+const connectionGuard = createConnectionGuard({ monitor: runtimeMonitor, onRefuse: (kind) => bumpRuntimeCounter(`socket-refused-${kind}`) });
+
 // High-performance Socket.IO configuration optimized for 500+ users on Render free tier (512MB RAM)
 const io = new Server(httpServer, {
   cors: {
-    origin: '*',
+    origin: originPolicy.corsOrigin,
     methods: ['GET', 'POST']
   },
   // CRITICAL: Disabling perMessageDeflate eliminates per-connection zlib stream allocations,
@@ -209,11 +290,16 @@ const io = new Server(httpServer, {
   perMessageDeflate: false,
   httpCompression: false,
   maxHttpBufferSize: 64 * 1024, // 64KB max packet size prevents memory exhaustion
+  // Handshake guard (runtime.js): process and per-address caps, refusal while overloaded or
+  // restarting. A refused client retries by itself with backoff.
+  allowRequest: originPolicy.wrapAllowRequest(connectionGuard.allowRequest),
   pingInterval: 25000,
   pingTimeout: 20000,
   cleanupEmptyChildNamespaces: true,
   connectionStateRecovery: { maxDisconnectionDuration: 2 * 60 * 1000 }
 });
+
+connectionGuard.track(io, socketIp);
 
 // Protect single-threaded Node.js event loop from packet flood / spam
 const socketRateMap = new Map();
@@ -263,6 +349,8 @@ const MAX_LEFT_PLAYERS = 10;
 const SEAT_TIMEOUT_MS = 60 * 1000;          // away between rounds
 const AWAY_LIMIT_MS = 10 * 60 * 1000;       // away during a round
 const TURN_SKIP_MS = 20 * 1000;             // an away player's turn passes after this
+const TURN_CLOCK_MS = Number(process.env.BINGO_TURN_CLOCK_MS) > 0 ? Number(process.env.BINGO_TURN_CLOCK_MS) : 30 * 1000; // Classic/Blitz: a player who is here but idle gets a number called for them
+const AUTO_FAST_MS = Number(process.env.BINGO_AUTO_FAST_MS) > 0 ? Number(process.env.BINGO_AUTO_FAST_MS) : 3 * 1000; // after two timeouts in a row the player is auto-playing: turns go quicker
 // When everyone else in a running round is away, the one player still there wins after this long.
 // Long enough that a network blip does not end the round; an explicit leave ends it at once.
 const FORFEIT_MS = Number(process.env.BINGO_FORFEIT_MS) > 0 ? Number(process.env.BINGO_FORFEIT_MS) : 90 * 1000;
@@ -626,27 +714,21 @@ function pickCreator(room) {
   return next ? next.id : null;
 }
 
-// Find the winner from the last game in the room (if they are still active in the room)
-function getLastWinnerPlayer(room) {
-  if (!room.gameHistory || room.gameHistory.length === 0) return null;
-  const lastGame = room.gameHistory[room.gameHistory.length - 1];
-  if (!lastGame || !Array.isArray(lastGame.winners) || lastGame.winners.length === 0) return null;
-  // A draw has no single winner; fall back to the random start
-  if (lastGame.draw || lastGame.winners.length > 1) return null;
-
-  const validWinners = [];
-  for (const w of lastGame.winners) {
-    if (w.id && room.players[w.id]) {
-      validWinners.push(room.players[w.id]);
-    } else if (w.name) {
-      const found = Object.values(room.players).find(p => p.name === w.name);
-      if (found) validWinners.push(found);
-    }
+// Turn order for a new round. The seats keep last round's order (newcomers join at the end) and
+// the first call moves one seat on each round, so no one (say, the last winner) always starts.
+// The first round, or one after the history is gone, is shuffled.
+function nextRoundOrder(room, playerIds) {
+  const last = (room.gameHistory || [])[(room.gameHistory || []).length - 1];
+  const prevSeats = last && Array.isArray(last.seats) ? last.seats : [];
+  if (!last || !last.starterId || !prevSeats.length) return shuffleArray(playerIds);
+  const seats = [...prevSeats, ...shuffleArray(playerIds.filter(id => !prevSeats.includes(id)))];
+  const from = Math.max(0, seats.indexOf(last.starterId));
+  const order = [];
+  for (let k = 1; k <= seats.length; k++) {
+    const id = seats[(from + k) % seats.length];
+    if (playerIds.includes(id) && !order.includes(id)) order.push(id);
   }
-
-  if (validWinners.length === 0) return null;
-  // If multiple tied winners, pick randomly among the tied winners
-  return validWinners[Math.floor(Math.random() * validWinners.length)];
+  return order.length === playerIds.length ? order : shuffleArray(playerIds);
 }
 
 // Optimized personalized broadcast: prepares shared data once per room broadcast
@@ -662,6 +744,8 @@ function broadcastRoom(room) {
     bingoLines: Array.from(p.bingoLines || []),
     wins: p.wins || 0,
     connected: p.connected !== false,
+    // Two or more timeouts in a row: the server is calling for this player (they get a shorter clock).
+    autoPlaying: (p.autoStreak || 0) >= 2,
     awaySince: p.connected === false ? (p.awaySince || null) : null,
     seatExpiresAt: p.connected === false ? (p.seatExpiresAt || null) : null,
     // Pattern mode: how many of the pattern's cells are marked (a count only; the card stays hidden).
@@ -715,8 +799,11 @@ function broadcastRoom(room) {
       nextReady: bp.nextReady,
       board: bp.id === p.id ? bp._rawBoard : [],
       markedCells: bp.markedCells,
-      bingoLines: bp.bingoLines,
+      // Opponents get a line count only: line ids would tell which rows and columns of a hidden card
+      // are complete.
+      bingoLines: bp.id === p.id ? bp.bingoLines : bp.bingoLines.map((_, i) => 'line-' + i),
       wins: bp.wins,
+      autoPlaying: bp.autoPlaying,
       connected: bp.connected,
       awaySince: bp.awaySince,
       seatExpiresAt: bp.seatExpiresAt,
@@ -815,11 +902,12 @@ function armSeatTimer(room, player) {
 // When the player whose turn it is has dropped out, the turn passes after TURN_SKIP_MS so the table
 // is not blocked, as long as someone is there to play.
 //
-// Speed mode (settings.turnSeconds) puts every turn on that clock: when it runs out for a player who
-// is here, the server calls a random open number for them (applyCall with auto). Unrelated events
-// (a chat, someone else reconnecting) do not restart a Speed turn clock.
+// Every turn of a player who is here is on a clock: settings.turnSeconds in Speed mode, otherwise
+// TURN_CLOCK_MS. When it runs out the server calls a random open number for them (applyCall with
+// auto). After two timeouts in a row the player is auto-playing and their clock is AUTO_FAST_MS until
+// they call by hand. Unrelated events (a chat, someone else reconnecting) do not restart the clock.
 function armTurnTimer(room) {
-  const speedMs = settingsOf(room).turnSeconds ? settingsOf(room).turnSeconds * 1000 : 0;
+  const speedMs = settingsOf(room).turnSeconds ? settingsOf(room).turnSeconds * 1000 : TURN_CLOCK_MS;
   const cur0 = room.status === 'playing' && room.turnOrder.length ? currentTurnPlayer(room) : null;
   const turnKey = cur0 ? `${room.currentGameIndex}|${room.calledNumbers.length}|${room.currentTurnIndex}|${cur0.id}|${cur0.connected !== false}` : null;
   if (speedMs && room.turnTimer && turnKey && room.turnKey === turnKey) {
@@ -839,7 +927,9 @@ function armTurnTimer(room) {
   if (current.connected !== false && !speedMs) return;
   if (connectedPlayers(room).length === 0) return;
 
-  const waitMs = speedMs || TURN_SKIP_MS;
+  const waitMs = current.connected === false
+    ? TURN_SKIP_MS
+    : ((current.autoStreak || 0) >= 2 ? Math.min(AUTO_FAST_MS, speedMs) : speedMs);
   room.turnDeadline = Date.now() + waitMs;
   room.turnTotalMs = waitMs;
   room.turnKey = turnKey;
@@ -853,11 +943,11 @@ function armTurnTimer(room) {
     if (!p) return;
     if (p.connected !== false) {
       // Speed mode: time ran out for a player who is here; a random open number is called for them.
-      if (!speedMs) return;
       const open = [];
       for (let n = 1; n <= 25; n++) if (!cur.calledNumbers.includes(n)) open.push(n);
       if (!open.length) return;
       const number = open[Math.floor(Math.random() * open.length)];
+      p.autoStreak = (p.autoStreak || 0) + 1;
       cur.turnAutoFor = { id: p.id, name: p.name, number };
       logEvent('info', 'turn-auto-called', `${p.name} ran out of time in ${cur.id}; ${number} was called for them`, {
         roomId: cur.id,
@@ -942,6 +1032,9 @@ function finishRound(room, winners, draw, { reason, leftNames } = {}) {
   room.gameHistory.push({
     gameIndex: room.currentGameIndex,
     winners: winners.map(w => ({ name: w.name, id: w.id })),
+    // Seat order and who called first, so the next round starts at the next seat.
+    starterId: room.roundStarterId || null,
+    seats: (room.roundSeats || []).slice(),
     ...(draw ? { draw: true, tied: winners.map(w => ({ name: w.name, id: w.id })) } : {}),
     reason,
     ...(reason === 'opponent-left' ? { leftNames } : {}),
@@ -991,6 +1084,7 @@ function finishRound(room, winners, draw, { reason, leftNames } = {}) {
   }
   // Weekly friends leaderboard and the invite reward (leaderboard.js); never throws.
   recordLeaderboardRound(room, winners, draw, reason);
+  socialRecordBingo(room, winners, draw, reason); // recent players and head-to-head (social.js)
 
   armTurnTimer(room);
   // The round held every seat; from here on an away seat is held for the between-round time,
@@ -1165,6 +1259,8 @@ function removeSeat(room, playerId, reason = 'left') {
   if (room.status === 'playing' && room.turnOrder.includes(playerId)) {
     room.roundLeavers = [...(room.roundLeavers || []), player.name];
   }
+  // Admin funnel: where people quit (counts only).
+  if (room.status !== 'finished') khelo.countQuit('bingo', room.status === 'playing' ? 'mid' : Object.keys(room.players).length > 1 ? 'setup' : 'lobby');
   rememberLeftPlayer(room, player);
   noteRosterLeave(room, player);
   delete room.players[playerId];
@@ -1302,6 +1398,7 @@ function newRoomRecord(roomId, creator) {
 // when a Speed turn runs out (auto). Marks every card, finishes the round when someone meets the
 // room's goal (gameModes.js hasWon; Classic: five lines), otherwise passes the turn.
 function applyCall(room, player, number, { auto = false } = {}) {
+  if (!auto) player.autoStreak = 0;
   room.calledNumbers.push(number);
   room.calledHistory.push({ number, calledById: player.id });
   const settings = settingsOf(room);
@@ -1536,6 +1633,7 @@ io.on('connection', (socket) => {
     const player = makePlayer(name, { socketId: socket.id });
     room.players[player.id] = player;
     attachSocket(socket, room, player);
+    notifyRoomWaiting(room, player); // friends.js: the others who are away hear the room is waiting
     markChanged(room);
     touchRoomActivity(room);
     incrementFunnel('roomsJoined');
@@ -1636,18 +1734,14 @@ io.on('connection', (socket) => {
       p.markedCells = new Set();
       p.bingoLines = new Set();
       p.nextReady = false;
+      p.autoStreak = 0;
     }
 
     room.status = 'playing';
     const playerIds = ready.map(p => p.id);
-    const lastWinner = getLastWinnerPlayer(room);
-
-    if (lastWinner && playerIds.includes(lastWinner.id)) {
-      const otherPlayers = shuffleArray(playerIds.filter(id => id !== lastWinner.id));
-      room.turnOrder = [lastWinner.id, ...otherPlayers];
-    } else {
-      room.turnOrder = shuffleArray(playerIds);
-    }
+    room.turnOrder = nextRoundOrder(room, playerIds);
+    room.roundStarterId = room.turnOrder[0];
+    room.roundSeats = room.turnOrder.slice();
 
     room.currentTurnIndex = 0;
     room.calledNumbers = [];
@@ -1805,6 +1899,7 @@ io.on('connection', (socket) => {
     if (kind === 'reaction' && !CHAT_REACTIONS.has(clean)) return cb({ success: false, error: 'Unknown reaction.' });
     if (Array.from(clean).length > CHAT_MAX_LENGTH) return cb({ success: false, error: `Keep messages to ${CHAT_MAX_LENGTH} characters.` });
     if (isChatMuted(room, player)) return cb({ success: false, error: 'The admin muted your chat in this room.' });
+    if (trustChatMuted(socket.data.deviceId)) return cb({ success: false, error: 'Your chat is paused for now.' }); // trust.js
     // The host's chat switch (roomExtras.js) covers reactions too.
     if (!chatAllowed(room)) return cb({ success: false, error: 'The host turned chat off in this room.', chatOff: true });
     const shown = kind === 'text' ? maskAbuse(clean).text : clean; // see moderation.js
@@ -1844,11 +1939,13 @@ io.on('connection', (socket) => {
     if (recipient) {
       socket.emit('chat:message', message);
       const target = io.sockets.sockets.get(recipient.socketId);
-      if (target) target.emit('chat:message', message);
+      // A player who blocked the sender never sees it (trust.js); the sender is not told.
+      if (target && !isBlockedBy(target.data?.deviceId, socket.data.deviceId)) target.emit('chat:message', message);
     } else {
       // Public messages and reactions also reach watchers (read-only); private ones never do.
-      io.to(room.id).to(watchRoomName(room.id)).emit('chat:message', message);
+      io.to(room.id).to(watchRoomName(room.id)).except(hiddenSocketIds(socket.data.deviceId)).emit('chat:message', message);
     }
+    if (kind === 'text') noteChatLine('bingo', room.id, socket.data.deviceId, player.name, clean); // report evidence
     cb({ success: true, id: message.id });
   });
 
@@ -1916,15 +2013,26 @@ io.on('connection', (socket) => {
   });
 });
 
-// Write the last snapshot before the process goes, so a deploy restart loses nothing.
-for (const signal of ['SIGTERM', 'SIGINT']) {
-  process.once(signal, () => {
-    try { flushRoomsNow(); flushStoreNow(); } catch {}
-    process.exit(0);
-  });
-}
+// SIGTERM (Render deploy) and SIGINT: refuse new sockets, tell clients the server is restarting
+// (they reconnect by themselves, to the new instance), write the last snapshots so a restart loses
+// nothing, close every socket and the bot workers, exit (runtime.js; at most KHELO_SHUTDOWN_GRACE_MS).
+installGracefulShutdown({
+  io,
+  httpServer,
+  guard: connectionGuard,
+  flush: () => {
+    try { khelo.flushStats(); } catch {}
+    try { runnerBoard.flush(); } catch {}
+    try { flushSocial(); } catch {}
+    flushRoomsNow();
+    flushStoreNow();
+  },
+  closers: [() => khelo.close()]
+});
 
+// Load balancer health check: 503 while draining for a restart, so no new traffic is sent here.
 app.get('/health', (req, res) => {
+  if (connectionGuard.draining()) return res.status(503).send('draining');
   res.status(200).send('OK');
 });
 
@@ -1980,6 +2088,7 @@ app.post('/api/analytics/push-click', (req, res) => {
   const pushId = req.query.id || req.body?.pushId;
   const userId = req.body?.userId;
   recordPushClick({ pushId, userId });
+  noteSoftLaunchClick(pushId); // softLaunch.js counts clicks on its intro pushes
   res.json({ success: true });
 });
 
@@ -2016,14 +2125,58 @@ registerModeration(app, io, {
 
 // Friends, presence, invites and turn pushes, see friends.js
 registerFriends(app, io, { getRoom: (id) => rooms[id] || null, ready: roomsReady });
+// Recovery codes, block and report for every room, see trust.js
+registerTrust(app, io, { ready: roomsReady, getBingoRoom: (id) => rooms[id] || null });
 
 // Push-to-talk voice: signaling relay between seats of one room and presence, see voice.js
 registerVoice(app, io, { getRoom: (id) => rooms[id] || null });
 // Weekly friends leaderboard and the invite reward (leaderboard:week, progress:sync), see leaderboard.js
 registerLeaderboard(io, { ready: roomsReady });
 
+// Gali Runner / Pahadi Dash weekly distance board (runner:board), fed by verified finished runs.
+const runnerBoard = createRunnerLeaderboard({
+  load: () => loadRunnerKey('runnerBoard'),
+  save: (data) => saveRunnerKey('runnerBoard', data),
+  filterName: (v) => maskAbuse(normalizeName(v)).text
+});
+runnerBoard.register(io, { ready: roomsReady });
+
+// Ranked play: per-game Glicko-2 tiers for quick matches between people (rank:me, rank:board), see ranked.js
+const rankedPlay = createRanked({
+  load: () => loadRunnerKey('ranked_data'),
+  save: (data) => saveRunnerKey('ranked_data', data),
+  filterName: (v) => maskAbuse(normalizeName(v)).text,
+  minGameMs: Number(process.env.KHELO_RANKED_MIN_MS) >= 0 && process.env.KHELO_RANKED_MIN_MS ? Number(process.env.KHELO_RANKED_MIN_MS) : undefined,
+  // Tests and a one-machine local check only: never set these in production.
+  extraGames: process.env.NODE_ENV === 'test' && process.env.KHELO_TEST_GAME ? ['fake'] : [],
+  allowSameIp: process.env.KHELO_RANKED_SAME_IP === '1' && process.env.HOST === '127.0.0.1'
+});
+rankedPlay.register(io, { ready: roomsReady });
+
 // Quick match queue (match:find / match:cancel / match:found), see matchmaking.js
 registerMatchmaking(io, { createMatchRoom, ready: roomsReady, logEvent });
+
+// XP, levels, daily goals and the daily challenge (progress.js)
+const progress = createProgress({ load: () => loadRunnerKey(PROGRESS_KEY), save: (v) => saveRunnerKey(PROGRESS_KEY, v) });
+registerProgress(app, progress, { ready: roomsReady });
+
+// Khel Mandi games (games/registry.js): g:* socket events and /api/admin/games, see gameRooms.js
+const khelo = registerGameRooms(app, io, {
+  ranked: rankedPlay,
+  ready: roomsReady, logEvent, requireAdminAuth, inviteFriend: inviteToGameRoom,
+  // friends.js pushes for every game (turn, rematch, quick match, room waiting); softLaunch.js
+  // stops intro pushes for a device once it plays a game other than Bingo.
+  alerts: { notify: notifyGameAlert, onHidden: onGameSeatHidden, onPlayed: markDevicePlayed },
+  onFinished: (room) => { runnerBoard.recordRoom(room); progress.recordRoom(room); socialRecordGame(room); },
+  social: socialRoomHooks, // watching a friend's room (social.js)
+  onBotResult: (deviceId, result) => progress.recordOffline(deviceId, result)
+});
+// Recent players, head-to-head records, watching a friend's room (social.js)
+registerSocial(io, { ready: roomsReady, khelo });
+
+// Soft launch of the other games to Bingo's push subscribers (admin switch, off by default).
+registerSoftLaunch(app, { requireAdminAuth, ready: roomsReady });
+registerSiteSettings(app, { requireAdminAuth });
 
 // Web Push APIs
 app.get('/api/push/vapid-public-key', (req, res) => {
@@ -2032,10 +2185,34 @@ app.get('/api/push/vapid-public-key', (req, res) => {
 });
 
 app.post('/api/push/subscribe', (req, res) => {
-  const { userId, subscription } = req.body || {};
-  const saved = savePushSubscription({ userId, subscription });
+  const { userId, subscription, lang, playedOther } = req.body || {};
+  const saved = savePushSubscription({ userId, subscription, lang, playedOther: playedOther === true });
   res.json({ success: saved });
 });
+
+// The app language changed, or this device played a game other than Bingo (softLaunch.js stops
+// intro pushes then). Only a subscription the server already has is changed.
+app.post('/api/push/update', (req, res) => {
+  const { endpoint, lang, playedOther } = req.body || {};
+  if (typeof endpoint !== 'string' || endpoint.length > 1000) return res.status(400).json({ success: false });
+  res.json({ success: true, changed: updatePushSubscription({ endpoint, lang, playedOther: playedOther === true }) });
+});
+
+// A player turns broadcast and intro pushes off. Friend and turn alerts have their own switch.
+app.post('/api/push/unsubscribe', (req, res) => {
+  const { endpoint } = req.body || {};
+  if (typeof endpoint !== 'string' || !endpoint || endpoint.length > 1000) return res.status(400).json({ success: false });
+  removePushSubscription(endpoint);
+  res.json({ success: true });
+});
+
+// Hindi text for an admin push: { hi: { title, message } } or titleHi / messageHi.
+function hindiText(body = {}) {
+  const title = typeof body.hi?.title === 'string' ? body.hi.title : body.titleHi;
+  const message = typeof body.hi?.message === 'string' ? body.hi.message : body.messageHi;
+  return typeof title === 'string' && typeof message === 'string' && title.trim() && message.trim()
+    ? { title: title.trim().slice(0, 120), message: message.trim().slice(0, 300) } : null;
+}
 
 // Admin Authentication Endpoints
 app.post('/api/admin/login', handleAdminLogin);
@@ -2054,7 +2231,7 @@ app.post('/api/admin/push/send', requireAdminAuth, async (req, res) => {
   if (!title || !message) {
     return res.status(400).json({ success: false, error: 'Notification title and message are required' });
   }
-  const result = await sendBroadcastPushNotification({ title, message, url });
+  const result = await sendBroadcastPushNotification({ title, message, url, hi: hindiText(req.body) });
   res.json(result);
 });
 
@@ -2071,7 +2248,8 @@ app.post('/api/admin/push/schedule', requireAdminAuth, async (req, res) => {
       message,
       url,
       scheduledAt,
-      source: 'manual'
+      source: 'manual',
+      hi: hindiText(req.body)
     });
     res.json({ success: true, scheduledItem: result.scheduledItem });
   } catch (err) {
@@ -2090,7 +2268,8 @@ app.delete('/api/admin/push/scheduled/:id', requireAdminAuth, (req, res) => {
 
 app.put('/api/admin/push/scheduled/:id', requireAdminAuth, (req, res) => {
   const { title, message, url, scheduledAt } = req.body || {};
-  const updated = updateScheduledNotification(req.params.id, { title, message, url, scheduledAt });
+  const hiProvided = req.body && ('hi' in req.body || 'titleHi' in req.body || 'messageHi' in req.body);
+  const updated = updateScheduledNotification(req.params.id, { title, message, url, scheduledAt, ...(hiProvided ? { hi: hindiText(req.body) } : {}) });
   if (!updated) {
     return res.status(404).json({ success: false, error: 'Scheduled notification not found or cannot be modified.' });
   }
@@ -2149,6 +2328,28 @@ app.get('/api/admin/ai-push/notices', requireAdminAuth, (req, res) => {
 app.get('/api/admin/backup/export', requireAdminAuth, (req, res) => {
   res.setHeader('Content-Disposition', `attachment; filename="bingo-analytics-vault-${Date.now()}.json"`);
   res.json({ success: true, backup: getBackupPayload() });
+});
+
+// Every store key as gzip JSON, the file tools/backup/restore.mjs reads (docs/OPERATIONS.md).
+const fullBackupLimiter = createHttpLimiter({ perMinute: 3, ipOf: requestIp });
+app.get('/api/admin/backup/full', requireAdminAuth, fullBackupLimiter, (req, res) => {
+  res.setHeader('Content-Type', 'application/gzip');
+  res.setHeader('Cache-Control', 'no-store');
+  res.setHeader('Content-Disposition', `attachment; filename="${backupFileName()}"`);
+  res.send(encodeBackup(redactSecrets(getStoreKeys()), 'admin-download'));
+});
+
+// Delete one person's data (privacy policy). Body { id, confirm }; without confirm: true it only counts.
+app.post('/api/admin/privacy/erase', requireAdminAuth, async (req, res) => {
+  const { id, confirm } = req.body || {};
+  try {
+    runnerBoard.flush(); // its newest rows are only in its own memory
+    const { removed, notFound, pending } = await eraseStorePerson(id, { dryRun: confirm !== true });
+    if (confirm === true && !notFound) logEvent('info', 'privacy-erase', 'Player data deleted', { removed });
+    res.json({ success: true, deleted: confirm === true && !notFound, removed, notFound, pending: Boolean(pending) });
+  } catch (err) {
+    res.status(400).json({ success: false, error: err.message });
+  }
 });
 
 app.post('/api/admin/backup/restore', requireAdminAuth, (req, res) => {
@@ -2254,9 +2455,29 @@ app.get('/api/admin/health', requireAdminAuth, (req, res) => {
     rooms: list.length,
     roomsPlaying: list.filter(r => r.status === 'playing').length,
     eventLoopLagMs,
+    // runtime.js: CPU and event-loop delay over the last 5 s, and the socket guard's counts.
+    runtime: { ...runtimeMonitor.snapshot(), guard: connectionGuard.stats() },
     db: getStoreHealth(),
     lastSnapshotAt,
-    eventsBuffered: eventsBuffered()
+    eventsBuffered: eventsBuffered(),
+    // Khelo game rooms (gameRooms.js) and the bot worker pool (botPool.js).
+    gameRooms: khelo.roomCount(),
+    bots: (() => { try { return khelo.botStats(); } catch { return null; } })()
+  });
+});
+
+// Admin: friends and presence, push subscribers by language, game alert pushes per game, and the
+// in-memory abuse and rate-limit counters, in one call (Players & Friends, Notifications, System).
+app.get('/api/admin/platform', requireAdminAuth, (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  let friends = null;
+  try { friends = friendsSummary(); } catch {}
+  res.json({
+    success: true,
+    friends,
+    push: { languages: pushLanguageCounts(), alerts: alertReport(req.query.days) },
+    counters: countersReport(),
+    generatedAt: Date.now()
   });
 });
 
@@ -2299,7 +2520,7 @@ process.on('unhandledRejection', (reason, promise) => {
 const PORT = process.env.PORT || 3001;
 const HOST = process.env.HOST || '0.0.0.0';
 httpServer.listen(PORT, HOST, () => {
-  console.log(`Bingo server listening on http://${HOST === '0.0.0.0' ? 'localhost' : HOST}:${PORT}`);
+  console.log(`Khel Mandi server listening on http://${HOST === '0.0.0.0' ? 'localhost' : HOST}:${PORT}`);
   logEvent('info', 'server-started', `Server v${CURRENT_VERSION} started on port ${PORT}`, {
     version: CURRENT_VERSION,
     port: Number(PORT),

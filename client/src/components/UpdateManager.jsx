@@ -141,7 +141,8 @@ export default function UpdateManager() {
     // Check every 60s (+/- 12s jitter) in lobby/home, throttled to 180s during gameplay
     const baseInterval = isPlayingOrInRoom ? 180000 : 60000;
     const jitter = Math.floor(Math.random() * 24000) - 12000;
-    const interval = setInterval(checkForUpdates, baseInterval + jitter);
+    // Skip while the app is in the background (battery); the visibility handler checks on return.
+    const interval = setInterval(() => { if (!document.hidden) checkForUpdates(); }, baseInterval + jitter);
 
     const handleOnline = () => checkForUpdates();
     const handleVisibility = () => {

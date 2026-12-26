@@ -1,0 +1,257 @@
+/* Game-feel kit (src/play/feel): player avatars, turn banner, result badge, confetti, emotes,
+   screen entrances. Tokens only. Every moving part stands still for reduced motion and html.lite
+   (end of file), and everything that appears is absolutely placed, so nothing shifts the layout. */
+
+/* ---- player avatar ---------------------------------------------------------------------------- */
+.pa {
+  --pa-size: 30px;
+  --seat: var(--ink-3);
+  position: relative;
+  flex-shrink: 0;
+  width: var(--pa-size);
+  height: var(--pa-size);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.pa-face {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  /* A lacquered counter in the seat colour: lit top-left, a groove ring, visible thickness and a
+     contact shadow, like the discs on the boards (play/real .rl-disc). */
+  background:
+    radial-gradient(circle at 50% 50%, transparent 60%, color-mix(in srgb, var(--seat) 62%, var(--edge)) 63%, color-mix(in srgb, var(--seat) 80%, var(--ink)) 67%, transparent 70%),
+    radial-gradient(circle at 34% 28%, color-mix(in srgb, var(--seat) 55%, var(--ink)) 0%, var(--seat) 44%, color-mix(in srgb, var(--seat) 70%, var(--edge)) 100%);
+  color: color-mix(in srgb, var(--seat) 12%, var(--edge));
+  /* Never under 12 px (phones); two initials still fit a 20 px counter at that size. */
+  font-size: max(12px, calc(var(--pa-size) * 0.4));
+  font-weight: 800;
+  letter-spacing: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  line-height: 1;
+  user-select: none;
+  text-shadow: 0 1px 0 color-mix(in srgb, var(--seat) 60%, var(--ink));
+  box-shadow:
+    inset 1px 1px 1px color-mix(in srgb, var(--ink) 40%, transparent),
+    inset -1px -1.5px 2px color-mix(in srgb, var(--edge) 30%, transparent),
+    0 2px 0 color-mix(in srgb, var(--seat) 48%, var(--edge)),
+    0.5px 3px 1px color-mix(in srgb, var(--edge) 50%, transparent),
+    1px 5px 6px color-mix(in srgb, var(--edge) 30%, transparent);
+}
+html.lite .pa-face { background: var(--seat); text-shadow: none; box-shadow: 0 2px 0 color-mix(in srgb, var(--edge) 35%, transparent); }
+.pa.is-bot .pa-face { border-radius: 30%; }
+.pa.is-away .pa-face { filter: grayscale(1); opacity: 0.6; }
+
+/* The ring sits 4px outside the face, inside the parent's padding; it never takes space. */
+.pa-ring {
+  position: absolute;
+  inset: -4px;
+  width: calc(100% + 8px);
+  height: calc(100% + 8px);
+  transform: rotate(-90deg);
+  pointer-events: none;
+  overflow: visible;
+}
+.pa-ring circle { fill: none; stroke-width: 2.6; }
+.pa-ring-track { stroke: transparent; }
+.pa.is-active .pa-ring-track { stroke: color-mix(in srgb, var(--brass-deep) 55%, var(--edge)); stroke-width: 3.4; }
+/* The active seat wears a glowing brass bezel; the clock drains around it. */
+.pa.is-active .pa-ring { filter: drop-shadow(0 0 3px color-mix(in srgb, var(--brass) 70%, transparent)); }
+.pa-ring-on { stroke: var(--brass); stroke-width: 3; animation: pa-breathe 1.6s ease-in-out infinite; }
+.pa-ring-clock {
+  stroke: var(--brass);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dashoffset: 0;
+  animation-name: pa-drain;
+  animation-timing-function: linear;
+  animation-fill-mode: both;
+}
+.pa.is-low .pa-ring-clock { stroke: var(--bad); }
+@keyframes pa-drain { from { stroke-dashoffset: 0; } to { stroke-dashoffset: var(--pa-c); } }
+@keyframes pa-breathe { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+
+.pa-crown {
+  position: absolute;
+  top: -6px;
+  right: -7px;
+  transform: rotate(18deg);
+  fill: var(--brass);
+  stroke: var(--brass-deep);
+  stroke-width: 1;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 1px 0 color-mix(in srgb, var(--edge) 35%, transparent));
+}
+
+.pa-think {
+  position: absolute;
+  right: -6px;
+  bottom: -4px;
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px 4px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--line-strong);
+}
+.pa-think i {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--ink-2);
+  animation: pa-dot 1s ease-in-out infinite;
+}
+.pa-think i:nth-child(2) { animation-delay: 0.15s; }
+.pa-think i:nth-child(3) { animation-delay: 0.3s; }
+@keyframes pa-dot { 0%, 60%, 100% { transform: translateY(0); opacity: 0.5; } 30% { transform: translateY(-2px); opacity: 1; } }
+
+.pa-presence {
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 2px solid var(--surface);
+}
+.pa-presence.is-on { background: var(--ok); }
+.pa-presence.is-off { background: var(--ink-3); }
+
+/* In the room's players strip: room for the ring and crown without growing the chip. */
+.room-player .pa { margin: 0 2px; }
+
+/* ---- your turn -------------------------------------------------------------------------------- */
+.fx-turn {
+  position: absolute;
+  top: 8px;
+  left: 0;
+  right: 0;
+  z-index: 30;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+.fx-turn-pill {
+  /* An engraved brass plaque (rl-mat rl-brass rl-plaque) that drops onto the table. */
+  padding: 8px 22px;
+  border-radius: var(--radius-sm);
+  background-color: var(--brass);
+  color: var(--brass-ink);
+  font-weight: 800;
+  font-size: 1rem;
+  letter-spacing: 0.04em;
+  text-shadow: 0 1px 0 color-mix(in srgb, var(--ink) 40%, transparent);
+  box-shadow:
+    inset 1px 1px 0 color-mix(in srgb, var(--ink) 50%, transparent),
+    inset -1px -1px 0 color-mix(in srgb, var(--edge) 30%, transparent),
+    0 3px 0 var(--brass-deep),
+    0 4px 0 color-mix(in srgb, var(--brass-deep) 50%, var(--edge)),
+    2px 12px 20px color-mix(in srgb, var(--edge) 45%, transparent);
+  animation: fx-turn 1400ms var(--ease) both;
+}
+@keyframes fx-turn {
+  0% { opacity: 0; transform: translateY(-22px) scale(1.04); animation-timing-function: cubic-bezier(0.55, 0, 0.85, 0.35); }
+  12% { opacity: 1; transform: translateY(0) scale(1.05, 0.92); }
+  20% { transform: translateY(-2px) scale(0.99, 1.02); }
+  26% { transform: translateY(0) scale(1); }
+  80% { opacity: 1; transform: translateY(0) scale(1); }
+  100% { opacity: 0; transform: translateY(-6px) scale(0.98); }
+}
+/* Your chip glows once when the turn arrives. */
+.room-player.is-me.is-active .pa-face { animation: fx-me-pulse 700ms var(--ease) 1; }
+@keyframes fx-me-pulse {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--seat) 70%, transparent); }
+  100% { box-shadow: 0 0 0 10px color-mix(in srgb, var(--seat) 0%, transparent); }
+}
+
+/* ---- result ----------------------------------------------------------------------------------- */
+.fx-badge { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 100%; height: 100%; }
+.fx-trophy .fx-cup, .fx-trophy .fx-stem, .fx-trophy .fx-base { fill: currentColor; }
+.fx-trophy .fx-handles { stroke: currentColor; stroke-width: 3; stroke-linecap: round; }
+.fx-trophy .fx-shine { stroke: var(--brass); stroke-width: 2.2; stroke-linecap: round; opacity: 0.9; }
+.fx-stars {
+  position: absolute;
+  left: 50%;
+  top: -22px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  pointer-events: none;
+}
+.fx-star { fill: var(--brass); stroke: var(--brass-deep); stroke-width: 1; animation: fx-star 520ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+.fx-star.s0 { animation-delay: 260ms; transform-origin: 50% 50%; }
+.fx-star.s1 { animation-delay: 380ms; margin-bottom: 6px; }
+.fx-star.s2 { animation-delay: 500ms; }
+@keyframes fx-star { 0% { opacity: 0; transform: scale(0) rotate(-40deg); } 100% { opacity: 1; transform: none; } }
+.fx-badge.is-draw svg circle { stroke: currentColor; }
+.fx-badge.is-draw .fx-half { fill: currentColor; }
+.fx-badge.is-lose .fx-ribbon { fill: color-mix(in srgb, var(--ink-3) 70%, transparent); }
+.fx-badge.is-lose .fx-medal { fill: var(--ink-2); }
+.fx-badge.is-lose .fx-medal-in { stroke: var(--surface-2); stroke-width: 2; }
+.fx-badge.is-lose, .fx-badge.is-draw { animation: fx-soft 500ms var(--ease) both; }
+@keyframes fx-soft { 0% { opacity: 0; transform: translateY(6px); } 100% { opacity: 1; transform: none; } }
+
+.fx-confetti {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 1300;
+  pointer-events: none;
+}
+
+/* ---- emotes ----------------------------------------------------------------------------------- */
+.fx-emote { position: relative; display: inline-flex; flex-shrink: 0; }
+.fx-emote-btn[aria-expanded="true"] { color: var(--brass); border-color: var(--brass); }
+.fx-emote-menu { left: auto; right: 0; transform: none; z-index: 60; animation: fx-pop 160ms var(--ease) both; }
+@keyframes fx-pop { 0% { opacity: 0; transform: translateY(-4px) scale(0.96); } 100% { opacity: 1; transform: none; } }
+
+.room-page .room-main { position: relative; }
+.fx-react-layer {
+  position: absolute;
+  z-index: 35;
+  display: flex;
+  gap: 6px;
+  pointer-events: none;
+}
+.fx-react-layer.is-free { top: 56px; left: 0; right: 0; justify-content: center; }
+.fx-react-cell { position: relative; flex: 1 1 0; min-width: 0; }
+.fx-react-layer.is-free .fx-react-cell { flex: 0 0 auto; }
+
+/* ---- calm modes ------------------------------------------------------------------------------- */
+/* App.css cuts every animation to 0.01ms for reduced motion and lite mode. The turn clock is
+   information, not decoration, so it keeps its real duration; the turn pill fades in and out
+   instead of moving; everything else stands still. */
+@media (prefers-reduced-motion: reduce) {
+  .pa .pa-ring-clock { animation-duration: var(--pa-dur) !important; }
+  .fx-turn .fx-turn-pill { animation: fx-fade 1400ms linear both !important; }
+}
+html.lite .pa .pa-ring-clock { animation-duration: var(--pa-dur) !important; }
+html.lite .fx-turn .fx-turn-pill { animation: fx-fade 1400ms linear both !important; }
+@keyframes fx-fade { 0% { opacity: 0; } 10%, 80% { opacity: 1; } 100% { opacity: 0; } }
+
+/* The turn cue in the shell's status line (pages/GameRoom.jsx): the words drop in and settle.
+   It sits in its own row, so it never covers a board's header or score bar. */
+.room-status-text.is-flash {
+  display: inline-block;
+  max-width: 100%;
+  animation: fx-turn-hit 650ms var(--ease) both;
+}
+@keyframes fx-turn-hit {
+  0% { opacity: 0; transform: translateY(-8px) scale(1.08); }
+  45% { opacity: 1; transform: translateY(0) scale(1.06, 0.94); }
+  70% { transform: translateY(-1px) scale(0.99, 1.02); }
+  100% { opacity: 1; transform: none; }
+}
+
+/* Wide screens show the chat column with its own reaction row (pages/GameRoom.css, 1000px):
+   the header emote button would only repeat it. */
+@media (min-width: 1000px) {
+  .room-page.has-side .fx-emote { display: none; }
+}

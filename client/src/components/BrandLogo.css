@@ -1,0 +1,18 @@
+.brand-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--brand-size, 32px) * 0.3);
+  user-select: none;
+  min-width: 0;
+}
+.brand-mark { flex-shrink: 0; display: block; }
+.brand-logo-word {
+  font-size: calc(var(--brand-size, 32px) * 0.58);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--ink);
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+.brand-logo-rest { color: var(--brass); }
+.brand-logo-art { display: block; flex: 0 1 auto; min-width: 0; max-width: 100%; height: auto; }

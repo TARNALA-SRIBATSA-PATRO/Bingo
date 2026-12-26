@@ -163,6 +163,13 @@ export async function setPersistentPlayerName(name) {
   await requestPersistentStorage();
 }
 
+// Forget the name in every tier (the identity moved to another device with a recovery code).
+export async function clearPersistentPlayerName() {
+  try { localStorage.removeItem(STORAGE_KEY_NAME); } catch {}
+  setCookie(STORAGE_KEY_NAME, '', -1);
+  try { await idbSet('player_name', ''); } catch {}
+}
+
 // Check if user has declined the initial install name prompt
 export async function isNamePromptDeclined() {
   try {

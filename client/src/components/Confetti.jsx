@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 
-const COLORS = ['#f0b63a', '#f3efe4', '#e8775d', '#5fb3e6', '#63cfa3'];
+const COLORS = ['#ffb627', '#f7f4ff', '#ee6a4f', '#3d8bf2', '#27c2a0', '#f07ccf'];
 
 // A short burst of paper from the top of the screen, drawn on a canvas.
 // Skipped entirely when the OS asks for reduced motion.

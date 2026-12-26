@@ -1,0 +1,18 @@
+.wl-goal { flex: none; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 13px; color: var(--ink-2); }
+.wl-ladder { flex: 1 1 0; align-self: stretch; min-height: 52px; overflow-y: auto; padding: 8px; display: flex; flex-direction: column; }
+.wl-rungs { margin-top: auto; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.wl-word { flex: none; display: flex; gap: 4px; }
+.wl-tile { width: 38px; height: 38px; font-size: 20px; }
+.wl-tile.home { background-color: var(--ok); }
+.wl-tile.changed { outline: 2px solid var(--brass); outline-offset: 1px; }
+.wl-word.is-target .wl-tile { width: 30px; height: 30px; font-size: 16px; background-color: var(--brass); }
+.wl-word.is-entry .wl-tile { background-color: var(--surface-2); color: var(--ink); box-shadow: inset 2px 2px 5px rgba(0, 0, 0, 0.35), 0 0 0 1px var(--brass); }
+@media (max-height: 640px) { .wl-tile { width: 32px; height: 32px; font-size: 18px; } .wl-rungs { gap: 6px; } }
+
+.wl-word.is-entry .wl-tile:not(.blank) { animation: wk-pop 0.14s ease-out; }
+@media (min-width: 900px) and (min-height: 800px) {
+  .wl-tile { width: 52px; height: 52px; font-size: 28px; }
+  .wl-word.is-target .wl-tile { width: 40px; height: 40px; font-size: 21px; }
+}
+@media (prefers-reduced-motion: reduce) { .wl-word.is-entry .wl-tile { animation: none; } }
+html.lite .wl-word.is-entry .wl-tile { animation: none; }

@@ -10,9 +10,13 @@ import { BookIcon, InfoIcon, ShareIcon, DownloadIcon, ChevronRightIcon } from '.
 import LegalModal from './LegalModal';
 import SupportModal from './SupportModal';
 import { FriendsMenuItem, TurnNotifyToggle } from './FriendsMenuItems';
+import { RecoveryMenuItem } from './TrustLayer';
 import { ProfileMenuItem, ProfileLayer, VibrationToggle } from './ProfileMenuItems';
 import { TutorialMenuItem } from './TutorialLayer';
 import { useT, LANGUAGES } from '../i18n';
+import BrandLogo from './BrandLogo';
+import { openWhatsNew } from '../utils/whatsNew';
+import { announcementsOn, setAnnouncements } from '../services/analytics';
 import './AppMenu.css';
 
 const APP_VERSION = typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '';
@@ -21,6 +25,16 @@ function SupportIcon({ size = 18 }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+    </svg>
+  );
+}
+
+function HelpIcon({ size = 18 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="10" />
+      <path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3" />
+      <line x1="12" y1="17" x2="12.01" y2="17" />
     </svg>
   );
 }
@@ -52,6 +66,7 @@ export default function AppMenu({ open, onClose, onShare, canInstall = false, on
   const [lang, setLang] = useSetting('lang');
   const t = useT();
   const [sfxMuted, setSfxMutedState] = useState(() => isSfxMuted());
+  const [announce, setAnnounce] = useState(announcementsOn);
   const [supportOpen, setSupportOpen] = useState(false);
   const [legalOpen, setLegalOpen] = useState(false);
   const panelRef = useRef(null);
@@ -115,7 +130,7 @@ export default function AppMenu({ open, onClose, onShare, canInstall = false, on
             onClick={(e) => e.stopPropagation()}
           >
             <header className="app-menu-head">
-              <span className="app-menu-title">{t('menu.title')}</span>
+              <BrandLogo size={28} className="app-menu-brand" />
               <button className="icon-btn sm plain" type="button" onClick={close} aria-label={t('menu.closeMenu')} title={t('common.close')}>
                 <CloseIcon />
               </button>
@@ -127,9 +142,19 @@ export default function AppMenu({ open, onClose, onShare, canInstall = false, on
                 <span>{t('common.howToPlay')}</span>
                 <ChevronRightIcon size={16} className="app-menu-chevron" />
               </button>
-              <TutorialMenuItem onNavigate={close} />
+              <button type="button" className="app-menu-item" onClick={() => { close(); openWhatsNew(); }}>
+                <InfoIcon size={18} />
+                <span>{t('menu.whatsNew')}</span>
+                <ChevronRightIcon size={16} className="app-menu-chevron" />
+              </button>
               <ProfileMenuItem onNavigate={close} />
               <FriendsMenuItem onNavigate={close} />
+              <RecoveryMenuItem onNavigate={close} />
+              <button type="button" className="app-menu-item" onClick={() => go('/help')}>
+                <HelpIcon />
+                <span>{t('menu.help')}</span>
+                <ChevronRightIcon size={16} className="app-menu-chevron" />
+              </button>
               <button type="button" className="app-menu-item" onClick={openSupport}>
                 <SupportIcon />
                 <span>{t('menu.support')}</span>
@@ -155,14 +180,6 @@ export default function AppMenu({ open, onClose, onShare, canInstall = false, on
             <section className="app-menu-section" aria-labelledby="app-menu-settings">
               <h2 id="app-menu-settings" className="app-menu-eyebrow">{t('menu.settings')}</h2>
               <label className="app-menu-toggle">
-                <span className="app-menu-toggle-text">
-                  <span>{t('menu.coach')}</span>
-                  <small>{t('menu.coachHint')}</small>
-                </span>
-                <input type="checkbox" role="switch" checked={Boolean(coach)} onChange={(e) => setCoach(e.target.checked)} />
-              </label>
-              <TurnNotifyToggle />
-              <label className="app-menu-toggle">
                 <span className="app-menu-toggle-text"><span>{t('menu.music')}</span></span>
                 <input type="checkbox" role="switch" checked={!isMuted} onChange={toggleMute} />
               </label>
@@ -171,6 +188,15 @@ export default function AppMenu({ open, onClose, onShare, canInstall = false, on
                 <input type="checkbox" role="switch" checked={!sfxMuted} onChange={toggleSfx} />
               </label>
               <VibrationToggle />
+              {/* Alerts for every game (friends.js on the server): turn, rematch, match found, room waiting. */}
+              <TurnNotifyToggle />
+              <label className="app-menu-toggle">
+                <span className="app-menu-toggle-text">
+                  <span>{t('menu.announcements')}</span>
+                  <small>{t('menu.announcementsHint')}</small>
+                </span>
+                <input type="checkbox" role="switch" checked={announce} onChange={(e) => { setAnnounce(e.target.checked); setAnnouncements(e.target.checked); }} />
+              </label>
               <label className="app-menu-toggle">
                 <span className="app-menu-toggle-text">
                   <span>{t('menu.phoneLayout')}</span>
@@ -202,9 +228,21 @@ export default function AppMenu({ open, onClose, onShare, canInstall = false, on
               </label>
             </section>
 
+            <section className="app-menu-section" aria-labelledby="app-menu-bingo">
+              <h2 id="app-menu-bingo" className="app-menu-eyebrow">{t('menu.bingo')}</h2>
+              <TutorialMenuItem onNavigate={close} />
+              <label className="app-menu-toggle">
+                <span className="app-menu-toggle-text">
+                  <span>{t('menu.coach')}</span>
+                  <small>{t('menu.coachHint')}</small>
+                </span>
+                <input type="checkbox" role="switch" checked={Boolean(coach)} onChange={(e) => setCoach(e.target.checked)} />
+              </label>
+            </section>
+
             <footer className="app-menu-foot">
               <InfoIcon size={14} />
-              <span>{t('menu.version', { version: APP_VERSION })}</span>
+              <span>{t('hub.brand')} {t('menu.version', { version: APP_VERSION })}</span>
               <span aria-hidden="true">&middot;</span>
               <span>&copy; {new Date().getFullYear()} Tarnala Sribatsa Patro</span>
             </footer>

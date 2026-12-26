@@ -1,0 +1,303 @@
+/* Sea Battle board. Flat sea tiles from the app tokens; markers are SVG. */
+.sb {
+  --sb-size: min(100%, 50dvh, 500px);
+  --sb-sea: color-mix(in srgb, var(--info) 15%, var(--bg-raised));
+  --sb-sea-line: color-mix(in srgb, var(--info) 30%, var(--line));
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  min-height: 0;
+  font-family: var(--font);
+  color: var(--ink);
+}
+.sb.is-placing { --sb-size: min(100%, 46dvh, 480px); }
+.sb.ph-play, .sb.ph-over { --sb-size: min(100%, 40dvh, 500px); }
+
+.sb-head {
+  width: var(--sb-size);
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.sb-status { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.sb-turn { font-size: 15px; font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
+.sb-turn.is-turn { color: var(--brass); }
+.sb-turn.is-good { color: var(--ok); }
+.sb-last { font-size: 12.5px; color: var(--ink-3); line-height: 1.25; overflow-wrap: anywhere; }
+
+.sb-inset-btn {
+  flex: none;
+  width: 72px;
+  height: 72px;
+  padding: 3px;
+  border: 3px solid var(--rl-c-wood-dark);
+  border-radius: var(--radius);
+  background: var(--rl-c-wood-dark);
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.2), 0.5px 2px 2px rgba(0, 0, 0, 0.5), 2px 6px 10px rgba(0, 0, 0, 0.35);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--t-fast) var(--ease);
+}
+.sb-inset-btn:active { transform: scale(0.96); }
+.sb-inset-btn:focus-visible, .sb-grid:focus-visible, .sb-chip:focus-visible, .sb-btn:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+.sb-mini { display: block; width: 100%; height: 100%; border-radius: 6px; overflow: hidden; }
+
+.sb-stage { width: 100%; display: flex; justify-content: center; gap: 16px; }
+.sb-slot { display: none; min-width: 0; }
+.sb.main-fleet .sb-slot-fleet, .sb.main-enemy .sb-slot-enemy { display: block; }
+.sb.ph-place .sb-slot-enemy { display: none; }
+.sb-spec { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.sb-spec .sb-grid { --sb-size: min(100%, 30dvh, 300px); }
+.sb-spec .sb-label { display: block; }
+
+.sb-grid {
+  width: var(--sb-size);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border-radius: var(--radius-lg);
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.sb-grid.is-placing { touch-action: none; }
+.sb-grid > svg {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  border: 5px solid var(--rl-c-wood-dark);
+  border-radius: var(--radius-lg);
+  box-shadow: inset 2px 3px 9px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(0, 0, 0, 0.4), 0 2px 0 rgba(255, 255, 255, 0.12), 2px 8px 16px rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+  --rl-tex-size: 160px 160px;
+  animation: sb-light 24s linear infinite;
+}
+@keyframes sb-light { to { background-position: 0 0, 0 0, 160px 80px; } }
+.sb-grid.is-live > svg { cursor: crosshair; }
+.sb-grid.is-placing > svg { cursor: grab; }
+.sb-label {
+  display: none;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  text-align: center;
+}
+
+.sb-defs { position: absolute; width: 0; height: 0; overflow: hidden; pointer-events: none; }
+.sb-g0 { stop-color: color-mix(in srgb, var(--info) 24%, var(--bg-raised)); }
+.sb-g1 { stop-color: color-mix(in srgb, var(--info) 11%, var(--bg)); }
+.sb-sea { fill: url(#sbSea); opacity: 0.5; }
+.sb-mini .sb-sea { fill: var(--sb-sea); }
+.sb-lines { fill: none; stroke: color-mix(in srgb, var(--ink) 55%, var(--sb-sea-line)); stroke-width: 0.22; opacity: 0.5; }
+.sb-wave { fill: none; stroke: var(--info); stroke-width: 0.45; stroke-linecap: round; opacity: 0.2; }
+/* waves */
+.sb-wave.wa { animation: sb-drift 7s linear infinite; }
+.sb-wave.wb { animation: sb-drift-r 9s linear infinite; opacity: 0.13; }
+@keyframes sb-drift { to { transform: translateX(10px); } }
+@keyframes sb-drift-r { from { transform: translateX(10px); } to { transform: translateX(0); } }
+
+/* Ship silhouettes. Colours arrive through custom properties so the same art serves every state. */
+.sb-ship {
+  --hull: color-mix(in srgb, var(--sb-me) 24%, var(--ink-2));
+  --deck: color-mix(in srgb, var(--hull) 62%, var(--surface-3));
+  --acc: var(--sb-me);
+}
+.sb-hull { fill: var(--hull); stroke: var(--edge); stroke-width: 0.5; stroke-linejoin: round; }
+.sb-hull.sb-sub { fill: color-mix(in srgb, var(--hull) 55%, var(--surface-3)); }
+.sb-deck { fill: var(--deck); }
+.sb-acc { fill: var(--acc); }
+.sb-edge { stroke: var(--edge); stroke-width: 0.35; }
+.sb-gun { fill: var(--deck); stroke: var(--edge); stroke-width: 0.35; }
+.sb-barrel { fill: none; stroke: var(--edge); stroke-width: 0.8; stroke-linecap: round; }
+.sb-mark { fill: none; stroke: var(--ink); stroke-opacity: 0.5; stroke-width: 0.4; }
+.sb-plane { fill: none; stroke: var(--acc); stroke-width: 0.8; stroke-linecap: round; }
+.sb-sheen { fill: var(--ink); opacity: 0.16; }
+.sb-plank { opacity: 0.5; pointer-events: none; }
+.sb-gunwale { fill: none; stroke: #fff; stroke-width: 0.35; stroke-linecap: round; opacity: 0.38; }
+.sb-lit { stroke: none; pointer-events: none; }
+.sb-ship-shadow { --hull: #000; --deck: #000; --acc: #000; opacity: 0.3; pointer-events: none; }
+.sb-wake { fill: none; stroke: #fff; stroke-width: 0.5; opacity: 0.22; pointer-events: none; }
+.sb-ship.is-down .sb-wake { opacity: 0.06; }
+.sb-fl .sb-wake, .sb-chip .sb-wake { display: none; }
+.sb-ship.is-down { --hull: color-mix(in srgb, var(--ink-3) 45%, var(--surface-3)); --deck: var(--surface-3); --acc: var(--ink-3); }
+.sb-ship.is-revealed { --hull: color-mix(in srgb, var(--bad) 34%, var(--ink-3)); --deck: color-mix(in srgb, var(--bad) 22%, var(--surface-3)); --acc: var(--bad); animation: sb-rise 360ms var(--ease) both; transform-box: fill-box; }
+.sb-ship.is-survivor { opacity: 0.55; --hull: color-mix(in srgb, var(--ink-2) 50%, var(--surface-3)); --deck: var(--surface-3); }
+.sb-clear { fill: var(--rl-c-paper, var(--ink-2)); opacity: 0.55; pointer-events: none; }
+.sb-ship.is-still { animation: none; }
+.sb-ship.is-ghost { opacity: 0.8; pointer-events: none; }
+.sb-ship.is-ghost.bad { --hull: color-mix(in srgb, var(--bad) 55%, var(--ink-3)); --deck: color-mix(in srgb, var(--bad) 35%, var(--surface-3)); --acc: var(--bad); }
+@keyframes sb-rise { from { opacity: 0; } to { opacity: 1; } }
+
+.sb-miss .sb-ring { fill: none; stroke: #fff; stroke-width: 0.4; opacity: 0.4; }
+.sb-miss .sb-ring.r2 { opacity: 0.2; }
+.sb-miss .sb-drop { fill: #fff; opacity: 0; }
+.sb-scorch { fill: var(--edge); opacity: 0.5; }
+.sb-hole { fill: var(--edge); opacity: 0.55; }
+.sb-peg-sunk .sb-peg-head { filter: brightness(0.62); }
+.sb-peg-head { transform-box: fill-box; transform-origin: 50% 100%; }
+.sb-hit.is-new .sb-peg-head, .sb-miss.is-new .sb-peg-head { animation: sb-peg 420ms cubic-bezier(0.55, 0, 0.85, 0.35) both, sb-peg-settle 260ms var(--rl-out-back, ease-out) 420ms both; }
+.sb-char { fill: none; stroke: var(--ink-3); stroke-width: 0.9; stroke-linecap: round; opacity: 0.85; }
+.sb-puff { fill: var(--ink-3); opacity: 0; transform-box: fill-box; transform-origin: center; animation: sb-puff 1.4s ease-out 380ms both; }
+.sb-puff.p2 { animation-delay: 520ms; }
+.sb-boom { fill: var(--brass); stroke: var(--bad); stroke-width: 0.4; stroke-linejoin: round; transform-box: fill-box; transform-origin: center; animation: sb-boom 380ms var(--ease) both; pointer-events: none; }
+.sb-boom-ring { fill: none; stroke: var(--brass); stroke-width: 0.6; transform-box: fill-box; transform-origin: center; animation: sb-boom-ring 380ms var(--ease) both; }
+@keyframes sb-peg { from { transform: translateY(-9px); opacity: 0; } 15% { opacity: 1; } to { transform: translateY(0); opacity: 1; } }
+@keyframes sb-peg-settle { 0% { transform: scale(1.12, 0.84); } 100% { transform: scale(1); } }
+@keyframes sb-puff { 0% { opacity: 0; transform: translate(0, 0) scale(0.5); } 20% { opacity: 0.5; } 100% { opacity: 0; transform: translate(1.2px, -5px) scale(2.2); } }
+@keyframes sb-boom { 0% { transform: scale(0.2) rotate(-25deg); opacity: 1; } 55% { transform: scale(1.5) rotate(8deg); opacity: 0.95; } 100% { transform: scale(1.9) rotate(15deg); opacity: 0; } }
+@keyframes sb-boom-ring { from { transform: scale(0.3); opacity: 0.9; } to { transform: scale(2); opacity: 0; } }
+
+.sb-miss.is-new .sb-ring { transform-box: fill-box; transform-origin: center; animation: sb-splash 480ms var(--ease) both; }
+.sb-miss.is-new .sb-ring.r2 { animation-delay: 90ms; }
+.sb-miss.is-new .sb-drop { animation: sb-drop 380ms var(--ease) both; }
+@keyframes sb-splash { from { transform: scale(0.3); opacity: 0; } to { transform: scale(1); } }
+@keyframes sb-drop { 0% { opacity: 0.9; transform: translate(0, 0); } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.4); } }
+
+.sb-ghost.ok { fill: var(--ok-soft); stroke: var(--ok); stroke-width: 0.4; }
+.sb-ghost.bad { fill: var(--bad-soft); stroke: var(--bad); stroke-width: 0.4; }
+.sb-aim-ring { fill: none; stroke: var(--brass); stroke-width: 0.6; }
+.sb-aim path { fill: none; stroke: var(--brass); stroke-width: 0.8; stroke-linecap: round; }
+.sb-aim-dot { fill: var(--bad); }
+.sb-reticle { transform-box: fill-box; transform-origin: center; animation: sb-lock 170ms var(--ease) both; }
+.sb-aim { animation: sb-pulse 900ms ease-in-out infinite alternate; }
+@keyframes sb-lock { from { transform: scale(1.9); opacity: 0.2; } to { transform: scale(1); opacity: 1; } }
+@keyframes sb-pulse { from { opacity: 1; } to { opacity: 0.6; } }
+
+.sb-result {
+  position: absolute; left: 50%; top: 50%; translate: -50% -50%;
+  display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px;
+  border-radius: var(--radius); border: 2px solid var(--brass); background: color-mix(in srgb, var(--bg) 82%, transparent);
+  color: var(--brass); font-size: 20px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+  pointer-events: none; animation: sb-pop 320ms var(--ease) both;
+}
+.sb-result.is-lose { border-color: var(--bad); color: var(--bad); }
+.sb-result svg { width: 22px; height: 22px; fill: currentColor; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.sb-result.is-lose svg { fill: none; }
+@keyframes sb-pop { from { opacity: 0; transform: scale(0.7); } to { opacity: 1; transform: scale(1); } }
+.sb-grid { position: relative; }
+
+.sb-tray { width: var(--sb-size); display: flex; flex-direction: column; gap: 8px; }
+.sb-tray > * { flex: none; }
+.sb.ph-play .sb-tray, .sb.ph-over .sb-tray { width: min(100%, 520px); }
+.sb-chips { display: flex; justify-content: space-between; gap: 6px; padding: 6px; border-radius: var(--radius); }
+.sb-chip {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.sb-chip svg { display: block; height: auto; max-width: 100%; aspect-ratio: auto; font-size: 12px; overflow: visible; }
+.sb-chip svg { filter: drop-shadow(1px 2px 1.5px rgba(0, 0, 0, 0.55)); }
+.sb-chip.is-placed { opacity: 0.5; }
+.sb-chip.is-held { opacity: 1; }
+.sb-chip.is-held svg { filter: drop-shadow(2px 6px 4px rgba(0, 0, 0, 0.5)); }
+
+.sb-actions { display: flex; gap: 6px; }
+.sb-btn {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 0;
+  border-radius: var(--radius);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--t-fast) var(--ease), background var(--t-fast) var(--ease);
+}
+.sb-btn.rl-key { --rl-depth: 4px; margin-bottom: 4px; transition: transform 90ms var(--ease), box-shadow 90ms var(--ease); }
+.sb-btn:disabled { opacity: 0.5; cursor: default; }
+.sb-btn svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+.sb-fire { min-height: 48px; }
+
+.sb-fleets { display: flex; flex-direction: column; gap: 6px; padding: 6px 8px; border-radius: var(--radius); }
+.sb-fleet { display: flex; flex-direction: column; gap: 2px; }
+.sb-fleet-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; line-height: 1.1; }
+.sb-fleet-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; color: var(--ink-3); font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
+.sb-fleet-count { flex: none; font-size: 12px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.sb-fleet-ships { display: flex; align-items: center; gap: 6px; }
+.sb-fl { display: block; flex: 1 1 0; min-width: 0; height: auto; aspect-ratio: auto; overflow: visible; }
+.sb-fl.is-down .sb-ship { --hull: color-mix(in srgb, var(--ink-3) 45%, var(--surface-3)); --deck: var(--surface-3); --acc: var(--ink-3); opacity: 0.5; }
+.sb-fl-scorch { fill: var(--edge); opacity: 0.6; }
+.sb-fl-x { fill: none; stroke: var(--bad); stroke-width: 0.9; stroke-linecap: round; }
+.sb-flash { position: absolute; inset: -1px; border-radius: var(--radius); border: 3px solid var(--bad); pointer-events: none; animation: sb-flash 900ms ease-out both; }
+@keyframes sb-flash { 0%, 50% { opacity: 1; } 100% { opacity: 0; } }
+.sb-inset-btn { position: relative; }
+.sb-back { flex: 0 0 auto; padding: 0 14px; }
+
+@media (min-width: 760px) {
+  .sb { --sb-size: min(100%, 62dvh, 520px); }
+  .sb.is-placing { --sb-size: min(100%, 56dvh, 500px); }
+  .sb.ph-play, .sb.ph-over { --sb-size: 100%; }
+  .sb.ph-play .sb-stage, .sb.ph-over .sb-stage { max-width: 1100px; }
+  .sb.ph-play .sb-slot, .sb.ph-over .sb-slot { display: block; flex: 1 1 0; max-width: 520px; }
+  .sb.ph-play .sb-slot .sb-grid, .sb.ph-over .sb-slot .sb-grid { --sb-size: min(100%, 60dvh); width: min(100%, 60dvh); margin: 0 auto; }
+  .sb.ph-play .sb-label, .sb.ph-over .sb-label { display: block; }
+  .sb.ph-play .sb-head, .sb.ph-over .sb-head, .sb.ph-play .sb-tray, .sb.ph-over .sb-tray { width: min(100%, 560px); }
+  .sb.ph-play .sb-inset-btn, .sb.ph-over .sb-inset-btn { display: none; }
+  .sb-turn { font-size: 16px; }
+  .sb-fleets { width: min(100%, 400px); align-self: center; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sb-flash, .sb-wave, .sb-fire, .sb-smoke, .sb-boom, .sb-boom-ring, .sb-miss.is-new .sb-ring, .sb-miss.is-new .sb-drop, .sb-aim, .sb-reticle, .sb-ship.is-revealed, .sb-result { animation: none; }
+  .sb-boom, .sb-boom-ring { display: none; }
+}
+html.lite .sb-flash, html.lite .sb-wave, html.lite .sb-fire, html.lite .sb-smoke, html.lite .sb-boom, html.lite .sb-boom-ring, html.lite .sb-miss.is-new .sb-ring,
+html.lite .sb-miss.is-new .sb-drop, html.lite .sb-aim, html.lite .sb-reticle, html.lite .sb-ship.is-revealed, html.lite .sb-result { animation: none; }
+html.lite .sb-boom, html.lite .sb-boom-ring { display: none; }
+
+@media (max-width: 420px) {
+  .sb-btn { padding: 0 4px; font-size: 13px; }
+  .sb-actions .sb-btn:not(.sb-fire) svg { display: none; }
+}
+
+/* Upright phones: the sea takes every pixel the controls leave, so squares are as big as they
+   can be. */
+@media (orientation: portrait) and (max-width: 600px) {
+  .sb.is-placing { --sb-size: min(calc(100vw - 24px), calc(100dvh - 338px), 480px); }
+  .sb.ph-play, .sb.ph-over { --sb-size: min(calc(100vw - 24px), calc(100dvh - 352px), 500px); }
+}
+
+/* Short landscape screens: the sea is small, so the placing buttons get their own wider row */
+@media (max-height: 520px) and (min-width: 560px) {
+  .sb.ph-place .sb-tray { width: min(100%, 460px); }
+  .sb.ph-place .sb-actions .sb-btn svg { display: none; }
+  .sb.ph-place .sb-actions .sb-btn { padding: 0 6px; }
+}
+
+/* Realism: sea light stops under lite / reduced motion */
+@media (prefers-reduced-motion: reduce) { .sb-grid > svg, .sb-puff, .sb-hit.is-new .sb-peg-head, .sb-miss.is-new .sb-peg-head { animation: none; } }
+html.lite .sb-grid > svg, html.lite .sb-puff, html.lite .sb-hit.is-new .sb-peg-head, html.lite .sb-miss.is-new .sb-peg-head { animation: none; }
+html.lite .sb-puff { display: none; }
+html.lite .sb-plank, html.lite .sb-wake, html.lite .sb-ship-shadow { display: none; }
+
+/* Short upright phones: a smaller mini map keeps the fire button on screen. */
+@media (orientation: portrait) and (max-height: 700px) {
+  .sb { gap: 6px; }
+  .sb-inset-btn { width: 52px; height: 52px; }
+}

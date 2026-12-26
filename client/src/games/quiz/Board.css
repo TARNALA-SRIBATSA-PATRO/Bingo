@@ -1,0 +1,279 @@
+/* Quiz Antakshari board. Tokens from App.css only; player colours arrive as --pc. */
+.qz-board {
+  display: flex; flex-direction: column; gap: 8px;
+  width: 100%; max-width: 560px; height: 100%; min-height: 0;
+  margin: 0 auto; padding: 8px 10px 10px; box-sizing: border-box;
+  font-family: var(--font); color: var(--ink);
+  user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+}
+.qz-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex: none; font-size: 13px; color: var(--ink-2); }
+.qz-cat {
+  padding: 3px 12px; border-radius: 999px; background: var(--brass-soft); color: var(--brass);
+  font-weight: 700; font-size: 13px; letter-spacing: 0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0;
+}
+.qz-progress { font-weight: 600; white-space: nowrap; flex: none; }
+.qz-level { color: var(--ink-3); font-weight: 500; }
+
+.qz-chips { display: grid; grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); gap: 6px; margin: 0; padding: 0; list-style: none; flex: none; }
+.qz-chips.qz-n3, .qz-chips.qz-n5, .qz-chips.qz-n6 { --cols: 3; }
+.qz-chips.qz-n4 { --cols: 4; }
+.qz-chip {
+  position: relative; display: flex; flex-direction: column; gap: 1px; min-width: 0;
+  padding: 5px 8px; border-radius: var(--radius);
+  background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--pc);
+  transition: background var(--t) var(--ease), border-color var(--t) var(--ease);
+}
+.qz-chip.is-me { background: var(--surface-2); }
+.qz-chip-name { font-size: 12px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.qz-chip-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.qz-chip-score { font-size: 18px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.qz-chip-st { display: inline-flex; width: 16px; height: 16px; color: var(--ink-3); flex: none; }
+.qz-chip-st svg { width: 100%; height: 100%; }
+.qz-chip.st-answered { background: var(--info-soft); }
+.qz-chip.st-answered .qz-chip-st { color: var(--info); }
+.qz-chip.st-correct { background: var(--ok-soft); }
+.qz-chip.st-correct .qz-chip-st { color: var(--ok); }
+.qz-chip.st-wrong { background: var(--bad-soft); }
+.qz-chip.st-wrong .qz-chip-st { color: var(--bad); }
+.qz-chip.st-left { opacity: 0.5; }
+.qz-chip.is-picker { border-color: var(--brass); background: var(--brass-soft); }
+.qz-chip.st-thinking .qz-chip-st svg { animation: qz-pulse 1.2s ease-in-out infinite; }
+.qz-pop {
+  position: absolute; top: -8px; right: 6px; padding: 1px 7px; border-radius: 999px;
+  font-size: 12px; font-weight: 800; background: var(--pc); color: var(--edge);
+  animation: qz-pop 560ms var(--ease) both; pointer-events: none;
+}
+
+.qz-card {
+  position: relative; flex: 1 1 auto; min-height: 96px; display: flex; align-items: center; justify-content: center;
+  padding: 12px 12px 12px 72px; border-radius: var(--radius-lg);
+  background: var(--surface-2); border: 1px solid var(--line-strong); box-shadow: inset 0 -3px 0 var(--edge); overflow: hidden;
+}
+.qz-card.is-urgent { border-color: var(--bad); }
+.qz-ring { position: absolute; left: 10px; top: 50%; width: 52px; height: 52px; transform: translateY(-50%); }
+.qz-ring svg { width: 100%; height: 100%; }
+.qz-ring-bg { fill: var(--surface); stroke: var(--line-strong); stroke-width: 4; }
+.qz-ring-fg { fill: none; stroke: var(--brass); stroke-width: 4; stroke-linecap: round; transition: stroke-dashoffset 120ms linear; }
+.qz-card.is-urgent .qz-ring-fg { stroke: var(--bad); }
+.qz-ring-num { position: absolute; inset: 0; display: grid; place-items: center; font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.qz-final { position: absolute; top: 6px; right: 10px; font-size: 12px; font-weight: 700; color: var(--brass); letter-spacing: 0.04em; }
+.qz-q {
+  width: 100%; max-height: 100%; overflow-y: auto; text-align: left;
+  font-size: clamp(16px, 4.4vw, 24px); font-weight: 600; line-height: 1.3; overflow-wrap: anywhere;
+  animation: qz-in 220ms var(--ease) both;
+}
+.qz-load { font-size: 14px; color: var(--ink-3); font-weight: 500; }
+.qz-retry {
+  min-height: 44px; padding: 0 14px; border-radius: var(--radius); border: 1px solid var(--line-strong);
+  background: var(--surface); color: var(--ink); font: inherit; font-weight: 600; cursor: pointer;
+}
+
+.qz-msg { flex: none; min-height: 20px; text-align: center; font-size: 14px; font-weight: 600; color: var(--ink-2); }
+.qz-msg.ok { color: var(--ok); }
+.qz-msg.bad { color: var(--bad); }
+.qz-msg.info { color: var(--info); }
+
+.qz-bottom { flex: none; }
+/* Room for the three-topic picker from the start, so the card above keeps its size when it appears. */
+@media (min-height: 521px) { .qz-bottom { min-height: calc(3 * 56px + 2 * 8px); } }
+.qz-opts { display: grid; grid-template-columns: 1fr; gap: 8px; }
+.qz-opt {
+  position: relative; display: flex; align-items: center; gap: 10px; width: 100%; min-height: 56px;
+  padding: 8px 12px 8px 8px; box-sizing: border-box; text-align: left;
+  border-radius: var(--radius); border: 1px solid var(--line-strong); background: var(--surface);
+  box-shadow: inset 0 -3px 0 var(--edge); color: var(--ink); font: inherit; font-size: 16px; font-weight: 600; cursor: pointer;
+  transition: background var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease), transform var(--t-fast) var(--ease), opacity var(--t) var(--ease);
+}
+.qz-opt:not(:disabled):active { transform: translateY(2px); box-shadow: none; }
+.qz-opt:disabled { cursor: default; }
+.qz-letter {
+  flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: var(--radius-sm);
+  font-weight: 800; font-size: 16px; color: var(--edge); background: var(--c, var(--ink-2));
+}
+.qz-opt.o0 { --c: var(--info); }
+.qz-opt.o1 { --c: var(--brass); }
+.qz-opt.o2 { --c: var(--ok); }
+.qz-opt.o3 { --c: var(--bad); }
+.qz-opt-text { flex: 1; min-width: 0; line-height: 1.2; overflow-wrap: anywhere; }
+.qz-opt.is-mine { border-color: var(--info); background: var(--info-soft); }
+.qz-opt.is-right {
+  border-color: var(--ok); background: var(--ok-soft);
+  box-shadow: 0 0 0 2px var(--ok), 0 0 18px var(--ok-soft); animation: qz-glow 900ms var(--ease) 2;
+}
+.qz-opt.is-wrong { border-color: var(--bad); background: var(--bad-soft); }
+.qz-opt.is-dim { opacity: 0.55; }
+.qz-dots { display: flex; gap: 3px; flex: none; }
+.qz-dot { width: 10px; height: 10px; border-radius: 50%; border: 1px solid var(--edge); }
+@media (hover: hover) { .qz-opt:not(:disabled):hover { background: var(--surface-2); } }
+.qz-opt:focus-visible, .qz-pick:focus-visible, .qz-retry:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+
+.qz-picker { display: grid; grid-template-columns: 1fr; gap: 8px; }
+.qz-pick {
+  min-height: 56px; padding: 0 14px; border-radius: var(--radius-lg); border: 1px solid var(--brass-deep);
+  background: var(--brass-soft); color: var(--brass); font: inherit; font-size: 17px; font-weight: 700;
+  box-shadow: inset 0 -3px 0 var(--edge); cursor: pointer; animation: qz-in 220ms var(--ease) both;
+}
+.qz-pick:not(:disabled):active { transform: translateY(2px); box-shadow: none; }
+.qz-pick:disabled { opacity: 0.5; cursor: default; color: var(--ink-2); border-color: var(--line-strong); background: var(--surface); }
+
+.qz-rank { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; max-height: 100%; overflow-y: auto; }
+.qz-rank-row {
+  display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border-radius: var(--radius);
+  background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--pc);
+}
+.qz-rank-row.win { border-color: var(--brass); background: var(--brass-soft); border-left-color: var(--pc); }
+.qz-rank-n { width: 18px; font-weight: 700; color: var(--ink-3); }
+.qz-res-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--pc); flex: none; }
+.qz-rank-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.qz-rank-pts { font-weight: 800; font-size: 18px; font-variant-numeric: tabular-nums; }
+
+@keyframes qz-pulse { 50% { opacity: 0.35; } }
+@keyframes qz-pop { 0% { transform: translateY(8px) scale(0.7); opacity: 0; } 40% { transform: translateY(-2px) scale(1.1); opacity: 1; } 100% { transform: translateY(0) scale(1); opacity: 1; } }
+@keyframes qz-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes qz-glow { 50% { box-shadow: 0 0 0 2px var(--ok), 0 0 26px var(--ok); } }
+
+@media (max-height: 600px) {
+  .qz-board { gap: 6px; padding-top: 6px; }
+  .qz-card { min-height: 80px; padding-top: 8px; padding-bottom: 8px; }
+  .qz-opt, .qz-pick { min-height: 56px; }
+  .qz-opts { gap: 6px; }
+}
+@media (min-width: 700px) and (min-height: 700px) {
+  .qz-board { max-width: 640px; gap: 12px; }
+  .qz-opts { grid-template-columns: 1fr 1fr; }
+  .qz-opt { font-size: 18px; min-height: 72px; }
+  .qz-q { font-size: 26px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .qz-board *, .qz-board *::before, .qz-board *::after { animation: none !important; transition: none !important; }
+}
+html.lite .qz-board *, html.lite .qz-board *::before, html.lite .qz-board *::after { animation: none !important; transition: none !important; }
+
+/* Game-show set: spotlight, chasing marquee bulbs, lozenge answer plates with lettered badges */
+.qz-card {
+  border: 2px solid var(--brass-deep);
+  background:
+    radial-gradient(ellipse 85% 75% at 50% -10%, color-mix(in srgb, var(--brass) 24%, transparent), transparent 70%),
+    linear-gradient(180deg, color-mix(in srgb, var(--info) 9%, var(--surface-2)), var(--bg-raised));
+  box-shadow: 0 3px 0 var(--edge), inset 0 0 26px color-mix(in srgb, var(--edge) 55%, transparent);
+}
+.qz-card::before, .qz-card::after {
+  content: ''; position: absolute; left: 10px; right: 10px; height: 6px; pointer-events: none;
+  background: radial-gradient(circle at 50% 50%, var(--brass) 0 2.2px, transparent 2.8px) 0 0 / 16px 6px repeat-x;
+  animation: qz-bulb 900ms steps(1) infinite;
+}
+.qz-card::before { top: 5px; }
+.qz-card::after { bottom: 5px; animation-delay: 450ms; }
+.qz-card.is-urgent::before, .qz-card.is-urgent::after { background-image: radial-gradient(circle at 50% 50%, var(--bad) 0 2.2px, transparent 2.8px); animation-duration: 400ms; }
+.qz-ph-reveal .qz-card::before, .qz-ph-reveal .qz-card::after, .qz-ph-over .qz-card::before, .qz-ph-over .qz-card::after { animation: none; }
+.qz-ring { z-index: 1; }
+.qz-ring-bg { fill: var(--bg); }
+.qz-q { padding: 8px 0; text-shadow: 0 0 18px color-mix(in srgb, var(--brass) 28%, transparent); }
+@keyframes qz-bulb { 0% { opacity: 1; } 50% { opacity: 0.3; } }
+
+.qz-opt {
+  border-radius: 999px; padding-right: 18px;
+  background: linear-gradient(180deg, var(--surface-2), var(--surface));
+  box-shadow: 0 3px 0 var(--edge), inset 0 1px 0 color-mix(in srgb, var(--ink) 8%, transparent);
+}
+.qz-opt:not(:disabled):active { box-shadow: 0 1px 0 var(--edge); transform: translateY(2px); }
+.qz-letter { width: 38px; height: 38px; border-radius: 50%; box-shadow: inset 0 -3px 0 color-mix(in srgb, var(--edge) 22%, transparent), inset 0 1px 0 color-mix(in srgb, var(--ink) 35%, transparent); }
+.qz-opt.is-mine { border-color: var(--brass); background: linear-gradient(180deg, var(--brass-soft), var(--surface)); box-shadow: 0 0 0 2px var(--brass), 0 3px 0 var(--edge); }
+.qz-opt.is-right { background: linear-gradient(180deg, color-mix(in srgb, var(--ok) 26%, var(--surface)), var(--surface)); }
+.qz-opt.is-wrong { animation: qz-shake 300ms var(--ease); }
+@keyframes qz-shake { 20% { transform: translateX(-6px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(3px); } }
+.qz-chip { box-shadow: 0 2px 0 var(--edge); }
+.qz-pick { border-radius: 999px; }
+.qz-opt.is-mine.is-right { border-color: var(--ok); box-shadow: 0 0 0 2px var(--ok), 0 3px 0 var(--edge); }
+.qz-opt.is-mine.is-wrong { border-color: var(--bad); box-shadow: 0 0 0 2px var(--bad), 0 3px 0 var(--edge); background: linear-gradient(180deg, var(--bad-soft), var(--surface)); }
+
+/* Landscape phones: two columns of answers, tighter card and chips so nothing is cut */
+@media (max-height: 520px) and (min-width: 560px) {
+  .qz-board { gap: 4px; padding: 4px 10px 6px; }
+  .qz-top { font-size: 12px; }
+  .qz-cat { padding: 1px 10px; font-size: 12px; }
+  .qz-chip { padding: 2px 8px; }
+  .qz-chip-score { font-size: 15px; }
+  .qz-card { min-height: 0; padding: 4px 8px 4px 56px; }
+  .qz-card::before, .qz-card::after { display: none; }
+  .qz-ring { width: 42px; height: 42px; left: 8px; }
+  .qz-ring-num { font-size: 15px; }
+  .qz-q { font-size: clamp(14px, 3.4cqh, 18px); padding: 2px 0; }
+  .qz-msg { min-height: 16px; font-size: 13px; }
+  .qz-opts { grid-template-columns: 1fr 1fr; gap: 6px; }
+  .qz-opt { min-height: 48px; padding-top: 4px; padding-bottom: 4px; font-size: 15px; }
+  .qz-letter { width: 32px; height: 32px; font-size: 14px; }
+  .qz-picker { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .qz-pick { min-height: 48px; font-size: 15px; }
+}
+
+/* ---- Realism pass: a printed question card under a stage light, buzzer plates for answers ----- */
+.qz-card.qz-card {
+  border: 0;
+  border-radius: 8px;
+  background-color: var(--rl-c-paper, var(--ink));
+  background-image: radial-gradient(90% 70% at 40% 20%, color-mix(in srgb, var(--ink) 28%, transparent), color-mix(in srgb, var(--ink) 0%, transparent) 60%), linear-gradient(160deg, color-mix(in srgb, var(--ink) 0%, transparent) 50%, color-mix(in srgb, var(--edge) 12%, transparent)), var(--rl-tex-paper, none);
+  background-size: 100% 100%, 100% 100%, 128px 128px;
+  color: var(--edge);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--edge) 14%, transparent), inset 0 0 0 7px var(--rl-c-paper, var(--ink)), inset 0 0 0 8px color-mix(in srgb, var(--brass-deep) 55%, transparent), 0.5px 1px 1px color-mix(in srgb, var(--edge) 45%, transparent), 2px 10px 22px color-mix(in srgb, var(--edge) 50%, transparent), 0 -30px 60px -10px color-mix(in srgb, var(--brass) 18%, transparent);
+}
+.qz-card.qz-card { padding-top: 18px; padding-bottom: 18px; }
+/* Marquee bulbs along the card's top and bottom edge: lit glass with a hot centre and a glow, in
+   brass sockets; the two rows chase each other. Still under lite and reduced motion. */
+.qz-card.qz-card::before, .qz-card.qz-card::after {
+  height: 10px;
+  left: 12px;
+  right: 12px;
+  background:
+    radial-gradient(circle at 45% 40%, var(--ink) 0 1px, color-mix(in srgb, var(--brass) 60%, var(--ink)) 1.6px, var(--brass) 2.6px, color-mix(in srgb, var(--brass-deep) 70%, var(--edge)) 3.3px, transparent 3.8px) 0 50% / 18px 10px repeat-x;
+  filter: drop-shadow(0 0 3px color-mix(in srgb, var(--brass) 80%, transparent));
+}
+.qz-card.qz-card::before { top: 3px; }
+.qz-card.qz-card::after { bottom: 3px; }
+.qz-card.qz-card.is-urgent::before, .qz-card.qz-card.is-urgent::after {
+  background-image: radial-gradient(circle at 45% 40%, var(--ink) 0 1px, color-mix(in srgb, var(--bad) 60%, var(--ink)) 1.6px, var(--bad) 2.6px, color-mix(in srgb, var(--bad) 60%, var(--edge)) 3.3px, transparent 3.8px);
+  filter: drop-shadow(0 0 3px color-mix(in srgb, var(--bad) 80%, transparent));
+}
+html.lite .qz-card.qz-card::before, html.lite .qz-card.qz-card::after { filter: none; animation: none; }
+/* Score counters flip like scoreboard cards; the points chip is a stamped token. */
+.qz-chip { background: color-mix(in srgb, var(--rl-c-wood-dark, var(--surface)) 75%, var(--surface)); border-color: color-mix(in srgb, var(--edge) 40%, transparent); box-shadow: inset 1px 1px 0 color-mix(in srgb, var(--ink) 12%, transparent), 0.5px 2px 2px color-mix(in srgb, var(--edge) 50%, transparent); }
+.qz-chip-score { perspective: 200px; }
+.qz-flip { display: inline-block; animation: qz-flip 380ms var(--ease) both; }
+@keyframes qz-flip { 0% { transform: rotateX(-90deg); opacity: 0.2; } 60% { transform: rotateX(12deg); opacity: 1; } 100% { transform: none; } }
+.qz-pop { border-radius: 999px; box-shadow: inset 1px 1px 0 color-mix(in srgb, var(--ink) 50%, transparent), inset -1px -1px 0 color-mix(in srgb, var(--edge) 30%, transparent), 0 2px 0 color-mix(in srgb, var(--pc) 50%, var(--edge)), 1px 4px 6px color-mix(in srgb, var(--edge) 40%, transparent); background-image: radial-gradient(circle at 34% 28%, color-mix(in srgb, var(--ink) 45%, transparent), transparent 60%); }
+@media (prefers-reduced-motion: reduce) { .qz-flip { animation: none; } }
+html.lite .qz-flip { animation: none; }
+.qz-card .qz-q { color: var(--edge); text-shadow: none; }
+.qz-card .qz-ring-num { color: var(--edge); }
+.qz-card .qz-ring-bg { stroke: color-mix(in srgb, var(--edge) 15%, transparent); }
+.qz-card.is-urgent { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--edge) 14%, transparent), inset 0 0 0 7px var(--rl-c-paper, var(--ink)), inset 0 0 0 8px var(--bad), 2px 10px 22px color-mix(in srgb, var(--edge) 50%, transparent); }
+.qz-opt.qz-opt {
+  --k: var(--surface-3);
+  border: 0;
+  background-color: var(--k);
+  background-image: linear-gradient(180deg, color-mix(in srgb, var(--ink) 13%, transparent) 0%, color-mix(in srgb, var(--ink) 2%, transparent) 50%, color-mix(in srgb, var(--edge) 12%, transparent) 100%);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ink) 20%, transparent), inset 0 -1px 0 color-mix(in srgb, var(--edge) 20%, transparent), 0 4px 0 color-mix(in srgb, var(--k) 50%, var(--edge)), 0 6px 6px color-mix(in srgb, var(--edge) 40%, transparent);
+  margin-bottom: 4px;
+  transition: transform 80ms var(--ease), box-shadow 80ms var(--ease);
+}
+.qz-opt.qz-opt.is-mine { transform: translateY(3px); box-shadow: inset 0 2px 4px color-mix(in srgb, var(--edge) 30%, transparent), 0 0 0 2px var(--brass), 0 1px 0 color-mix(in srgb, var(--k) 50%, var(--edge)), 0 0 16px color-mix(in srgb, var(--brass) 40%, transparent); }
+.qz-opt.qz-opt:not(:disabled):active { transform: translateY(3px); box-shadow: inset 0 2px 4px color-mix(in srgb, var(--edge) 30%, transparent), 0 1px 0 color-mix(in srgb, var(--k) 50%, var(--edge)); }
+.qz-opt .qz-letter { background: radial-gradient(circle at 34% 28%, color-mix(in srgb, var(--c) 45%, var(--ink)) 0%, var(--c) 45%, color-mix(in srgb, var(--c) 60%, var(--edge)) 100%); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--brass) 60%, var(--edge)), 0.5px 1.5px 1px color-mix(in srgb, var(--edge) 60%, transparent); }
+.qz-opt.is-mine .qz-letter { box-shadow: inset 0 0 0 2px var(--brass), 0 0 12px var(--c); }
+.qz-cat { border-radius: 4px; background: var(--brass); color: var(--brass-ink); box-shadow: inset 1px 1px 0 color-mix(in srgb, var(--ink) 50%, transparent), 0.5px 1.5px 1px color-mix(in srgb, var(--edge) 50%, transparent); }
+html.lite .qz-card.qz-card { background-image: none; }
+html.lite .qz-opt.qz-opt { background-image: none; box-shadow: 0 3px 0 color-mix(in srgb, var(--edge) 40%, transparent); transition: none; }
+/* The timer as a stopwatch face: cream dial, brass bezel, a drop shadow on the card. */
+.qz-card .qz-ring svg { filter: drop-shadow(1px 2px 2px color-mix(in srgb, var(--edge) 35%, transparent)); }
+.qz-card .qz-ring-bg { fill: color-mix(in srgb, var(--ink) 94%, var(--brass)); stroke: color-mix(in srgb, var(--brass-deep) 75%, var(--edge)); }
+html.lite .qz-card .qz-ring svg { filter: none; }
+/* The points chip pops, then flies into the score and lands there (the score card flips). */
+.qz-pop { animation: qz-pop-fly 1100ms var(--ease) both; }
+@keyframes qz-pop-fly {
+  0% { transform: translateY(8px) scale(0.7); opacity: 0; }
+  25% { transform: translateY(-2px) scale(1.12); opacity: 1; }
+  60% { transform: none; opacity: 1; }
+  100% { transform: translate(-60px, 18px) scale(0.5); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .qz-pop { animation: none; } }
+html.lite .qz-pop { animation: none; }

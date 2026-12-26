@@ -6,13 +6,30 @@ import { useT, tServer } from '../i18n';
 import { ChatIcon, SendIcon, ListIcon, LockIcon } from './Icons';
 import useBackClosable from '../hooks/useBackClosable';
 import { chatOff } from '../utils/roomExtras';
+import { useSocket } from '../context/SocketContext';
+import { useBlockedIn } from '../play/blocks';
+import PlayerSafetySheet from './PlayerSafety';
 import './ChatPanel.css';
 
 // Room chat: quick reactions, preset phrases, free text, and private messages to one player.
 // Only for rooms with other people; a bot game has no chat.
-export default function ChatPanel({ className = 'side-panel' }) {
-  const { roomData, playerId, chatMessages, sendChat, showNotif } = useGame();
+// `source` lets another room screen (pages/GameRoom.jsx) supply { roomData, playerId,
+// chatMessages, sendChat } instead of the Bingo room in GameContext.
+export default function ChatPanel({ className = 'side-panel', source = null }) {
+  const game = useGame();
+  const { showNotif } = game;
+  const { roomData, playerId, chatMessages: allMessages, sendChat } = source || game;
+  const safetyKind = source?.safetyKind || 'bingo';
   const t = useT();
+  const { socket } = useSocket() || {};
+  // Report and block from a sender's name; lines from blocked players are hidden (server/trust.js
+  // already stops new ones).
+  const [safetyFor, setSafetyFor] = useState(null);
+  const blocked = useBlockedIn(socket, safetyKind, roomData?.id, (roomData?.players || []).map(p => p.id).join(','));
+  const chatMessages = useMemo(
+    () => (blocked.size ? (allMessages || []).filter(m => m.fromId === playerId || !blocked.has(m.fromId)) : (allMessages || [])),
+    [allMessages, blocked, playerId]
+  );
   const [text, setText] = useState('');
   const [to, setTo] = useState('all');
   const [presetsOpen, setPresetsOpen] = useState(false);
@@ -97,10 +114,18 @@ export default function ChatPanel({ className = 'side-panel' }) {
           const isPrivate = Boolean(m.to);
           return (
             <div key={m.id} className={`chat-msg ${m.kind === 'reaction' ? 'is-reaction' : ''} ${isPrivate ? 'is-private' : ''}`}>
-              <span className="chat-from" style={!isPrivate ? { color: color?.text } : undefined}>
-                {isPrivate && <LockIcon size={11} />}
-                {nameLine(m)}
-              </span>
+              {m.fromId !== playerId && roomData?.id && !roomData?.isBot && players.some(p => p.id === m.fromId && !p.isBot) ? (
+                <button type="button" className="chat-from chat-from-btn" style={!isPrivate ? { color: color?.text } : undefined}
+                  onClick={() => setSafetyFor({ id: m.fromId, name: m.fromName })} aria-label={t('trust.menuFor', { name: m.fromName })}>
+                  {isPrivate && <LockIcon size={11} />}
+                  {nameLine(m)}
+                </button>
+              ) : (
+                <span className="chat-from" style={!isPrivate ? { color: color?.text } : undefined}>
+                  {isPrivate && <LockIcon size={11} />}
+                  {nameLine(m)}
+                </span>
+              )}
               {m.kind === 'reaction' ? (
                 <span className="chat-reacted">
                   {isPrivate ? t('chat.sent') : t('chat.reacted')}{' '}
@@ -185,6 +210,7 @@ export default function ChatPanel({ className = 'side-panel' }) {
         )}
       </form>
       </>)}
+      {safetyFor && <PlayerSafetySheet kind={safetyKind} room={roomData?.id} player={safetyFor} onClose={() => setSafetyFor(null)} />}
     </section>
   );
 }
